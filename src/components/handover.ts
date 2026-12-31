@@ -6,7 +6,7 @@ import {
   handOver,
   handoverText,
 } from "@/model/handover.ts";
-import { all, enable, focusOn, get, read } from "@/scripts/dom.ts";
+import { all, enable, focusOn, get, read, whenRestored } from "@/scripts/dom.ts";
 
 export interface HandoverData {
   from: string;
@@ -36,4 +36,8 @@ export function startHandover(panel: HTMLElement): void {
     focusOn(note);
   });
   enable(panel);
+  whenRestored(() => {
+    const kept = panel.querySelector<HTMLInputElement>("input:checked");
+    if (kept && kept.value !== state.successor) show(chooseSuccessor(state, kept.value));
+  });
 }

@@ -1,5 +1,5 @@
 import { composeMessage, type HelperCopy, whatsappLink } from "@/model/whatsapp.ts";
-import { get, read } from "@/scripts/dom.ts";
+import { get, read, whenRestored } from "@/scripts/dom.ts";
 
 export interface HelperData extends HelperCopy {
   /** The message without a choice. */
@@ -14,9 +14,11 @@ export function startMessageHelper(helper: HTMLElement): void {
     const input = helper.querySelector<HTMLInputElement>(`[name="${name}"]:checked`);
     return input ? Number(input.value) : null;
   };
-  helper.addEventListener("change", () => {
+  const draw = () => {
     const text = composeMessage({ who: choice("who"), wish: choice("wish") }, copy, general);
     get(helper, "[data-text]").textContent = text;
     get<HTMLAnchorElement>(helper, "[data-send]").href = whatsappLink(phone, text);
-  });
+  };
+  helper.addEventListener("change", draw);
+  whenRestored(draw);
 }

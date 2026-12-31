@@ -1,6 +1,6 @@
 import { act, type Approval, type ApprovalAction, createApproval, setDiscount } from "@/model/approval.ts";
 import { approvalValues, type VisitorChange } from "@/model/change-log.ts";
-import { clicked, create, get, read } from "@/scripts/dom.ts";
+import { clicked, create, get, read, whenRestored } from "@/scripts/dom.ts";
 import { type ApprovalCopy, approvalView } from "./approval-view.ts";
 
 /** The discount that waits for the owner. The door of the room follows the state. */
@@ -46,5 +46,9 @@ export function startApproval(
     if (!action) return;
     if (action !== "revise") changed(action, approvalValues(approval, action, copy));
     show(act(approval, action, copy.rules));
+  });
+  whenRestored(() => {
+    const kept = Number(get<HTMLInputElement>(gate, "[data-discounts] :checked").value);
+    if (kept !== approval.discount) show(setDiscount(approval, kept, copy.rules));
   });
 }

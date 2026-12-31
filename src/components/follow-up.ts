@@ -7,7 +7,7 @@ import {
   postponeText,
   togglePostpone,
 } from "@/model/follow-up.ts";
-import { enable, get, read } from "@/scripts/dom.ts";
+import { enable, get, read, whenRestored } from "@/scripts/dom.ts";
 
 /** Postponing a follow-up asks for a reason. */
 export function startFollowUp(task: HTMLElement): void {
@@ -36,4 +36,8 @@ export function startFollowUp(task: HTMLElement): void {
     toggle.focus({ preventScroll: true });
   });
   enable(task);
+  whenRestored(() => {
+    const kept = task.querySelector<HTMLInputElement>("input:checked");
+    if (kept) show(chooseReason(state, kept.value));
+  });
 }

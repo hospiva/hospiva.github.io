@@ -1,6 +1,6 @@
 import { type CalculatorCopy, calculatorResult, formatAmount } from "@/model/calculator.ts";
 import type { PricePackage, PriceTerms } from "@/model/pricing.ts";
-import { all, clicked, create, get, press, read } from "@/scripts/dom.ts";
+import { all, clicked, create, get, press, read, whenRestored } from "@/scripts/dom.ts";
 
 export interface CalculatorData extends CalculatorCopy {
   terms: PriceTerms;
@@ -32,4 +32,5 @@ export function startCalculator(calculator: HTMLElement): void {
     press(all(choose, "button"), (other) => other === button);
     draw();
   });
+  whenRestored(draw);
 }

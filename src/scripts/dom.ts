@@ -51,6 +51,12 @@ export function press(buttons: readonly HTMLElement[], chosen: (button: HTMLElem
 export const clicked = (event: Event, selector: string): HTMLElement | null =>
   event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
 
+/**
+ * Going back, the browser puts the visitor's choices into the form again, but without an event and only after the
+ * scripts have started. What was drawn from the choices has to be drawn again then.
+ */
+export const whenRestored = (draw: () => void): void => addEventListener("pageshow", draw);
+
 /** Runs now and again while the page stays open, for everything that depends on the time of day. */
 export function everyHalfMinute(update: () => void): void {
   update();
