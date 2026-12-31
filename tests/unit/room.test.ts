@@ -3,9 +3,9 @@ import { roomView } from "../../src/model/room.ts";
 
 const clock = { from: 6, to: 72 };
 const wide = (progress: number) =>
-  roomView({ progress, width: 1440, height: 900, steadyHeight: 900, unit: 900 / 1530, upright: false, clock });
+  roomView({ progress, width: 1440, height: 900, rest: { x: -112, y: 0 }, unit: 900 / 1530, upright: false, clock });
 const upright = (progress: number) =>
-  roomView({ progress, width: 390, height: 844, steadyHeight: 780, unit: 0.45, upright: true, clock });
+  roomView({ progress, width: 390, height: 844, rest: { x: -370, y: 57 }, unit: 0.45, upright: true, clock });
 
 test("the act begins in the room and ends with the person behind the first phone", () => {
   for (const view of [wide, upright]) {
@@ -19,6 +19,11 @@ test("the act begins in the room and ends with the person behind the first phone
       minutes: 72,
     });
   }
+});
+
+test("the camera starts where the style sheet puts the room", () => {
+  expect(wide(0)).toMatchObject({ x: -112, y: 0 });
+  expect(upright(0)).toMatchObject({ x: -370, y: 57 });
 });
 
 test("the opening grows at every step until it fills the screen", () => {

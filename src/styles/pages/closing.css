@@ -27,9 +27,7 @@
   background: var(--night);
 }
 @media (min-width: 640px) {
-  .close .cta .btn,
-  .pg-talk .cta .btn,
-  .pg-lost .cta .btn {
+  .close .cta .btn {
     flex: none;
     padding-inline: 26px;
   }

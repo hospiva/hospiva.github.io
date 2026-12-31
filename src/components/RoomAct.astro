@@ -61,7 +61,7 @@ const holder = (owner: string | null) => copy.interpreters.find(({ name }) => na
         <Picture
           wide={sophieWide}
           small={sophieSmall}
-          when="(max-width: 899px)"
+          when="(max-width: 899px) and (max-aspect-ratio: 1/1)"
           fallback={sophieFallback}
           alt={sophie.picture}
           loading="soon"

@@ -5,30 +5,26 @@ const photo = { width: 2720, height: 1530 };
 /** The opening the camera moves into: the screen of the first phone, on upright screens the lit doorway. */
 const phoneScreen = { left: 905, top: 889, right: 966, bottom: 1021 };
 const doorway = { left: 2117, top: 216, right: 2465, bottom: 1196 };
-/** On upright screens the photograph stands this far below the lower edge of the first screen. */
-const overhang = 34;
 
 export interface RoomInput {
   /** Progress of the whole act. */
   progress: number;
   width: number;
   height: number;
-  /** Height of the screen while the browser bar is shown, so that the picture does not jump when it leaves. */
-  steadyHeight: number;
+  /** Where the photograph stands before the camera moves. */
+  rest: { x: number; y: number };
   unit: number;
   upright: boolean;
   clock: { from: number; to: number };
 }
 
 /** Everything the first act shows at one scroll position. */
-export function roomView({ progress, width, height, steadyHeight, unit, upright, clock }: RoomInput) {
+export function roomView({ progress, width, height, rest, unit, upright, clock }: RoomInput) {
   const open = part(progress, upright ? 0.39 : 0.04, upright ? 0.59 : 0.4);
   const picture = { width: photo.width * unit, height: photo.height * unit };
 
-  const seats = Math.min(width / 2 - 1255 * unit, -760 * unit);
   const door = Math.max(width / 2 - 2290 * unit, width - picture.width);
-  const startX = upright ? mix(seats, door, ease(part(progress, 0.03, 0.25))) : (width - picture.width) * 0.7;
-  const startY = upright ? steadyHeight - picture.height - overhang : (steadyHeight - picture.height) * 0.8;
+  const startX = upright ? mix(rest.x, door, ease(part(progress, 0.03, 0.25))) : rest.x;
 
   // The opening keeps its shape until its edges have left the screen, so it reads as a move into the light.
   const opening = upright ? doorway : phoneScreen;
@@ -40,7 +36,7 @@ export function roomView({ progress, width, height, steadyHeight, unit, upright,
   const grown = scale * (full / near) ** (open * open);
   const move = ease(Math.min(1, open * 1.25));
   const x = Math.max(mix(startX + centre.x, width / 2, move) - centre.x * scale, width - picture.width * scale);
-  const centreY = mix(startY + centre.y, height / 2, move);
+  const centreY = mix(rest.y + centre.y, height / 2, move);
   const y = centreY - centre.y * scale;
   const centreX = x + centre.x * scale;
   const half = { width: (size.width * grown) / 2, height: (size.height * grown) / 2 };

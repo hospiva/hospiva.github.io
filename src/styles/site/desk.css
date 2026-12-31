@@ -53,6 +53,9 @@
 .app-side {
   display: none;
 }
+.app-main {
+  padding-inline: calc(var(--cut) - 8px);
+}
 .desk-sample {
   padding: 14px var(--g) 0;
   color: var(--slate);

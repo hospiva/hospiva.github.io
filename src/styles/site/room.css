@@ -102,12 +102,28 @@
 .waiting span {
   display: block;
 }
+@media (max-aspect-ratio: 1/1) {
+  .waiting span + span {
+    font-size: min(1em, var(--step, 1em));
+  }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 640px) {
+  .waiting span + span {
+    font-size: 1em;
+  }
+}
 @media (max-width: 345px) {
   .waiting li:nth-child(2) {
     top: calc(738 * var(--u) - 34px);
   }
   .waiting b {
     font-size: 19px;
+  }
+  .waiting li:nth-child(2) b {
+    font-size: min(19px, 1.358 * var(--step, 14px));
+  }
+  .waiting li:nth-child(2) span {
+    font-size: min(1em, var(--step, 1em));
   }
 }
 @media (min-width: 640px) {
@@ -124,5 +140,28 @@
   }
   .waiting li {
     font-size: 16px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 899px), (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  .waiting li {
+    font-size: 15px;
+  }
+  .waiting b {
+    font-size: 24px;
+  }
+  /* 48px is half of the label and the space that --cut adds, the label moves in only beside a camera cutout */
+  .waiting li:nth-child(3) {
+    left: min(calc(1572 * var(--u) - var(--in, 0px)), calc(100vw - var(--cut) - 48px));
+  }
+}
+/* the third seat stands half outside, so it stays without a label */
+@media (min-aspect-ratio: 1/1) and (max-width: 779px) {
+  .waiting li:nth-child(3) {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 619px) {
+  .waiting li:nth-child(2) {
+    display: none;
   }
 }

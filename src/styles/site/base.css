@@ -60,7 +60,9 @@
   --surgery: #007D8B;
   --sand: #F6DCB5;
   /* layout */
-  --g: 20px;
+  /* the camera cutout of a phone lying on its side, 8px everywhere else, so that --g wins there */
+  --cut: calc(max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) + 8px);
+  --g: max(20px,var(--cut));
   --bar: 64px;
   --max: 1280px;
   --foot-bar: 0px;
@@ -180,7 +182,7 @@ img {
 }
 .skip {
   position: absolute;
-  left: 12px;
+  left: max(12px, var(--cut));
   top: -90px;
   z-index: 60;
   background: #fff;
@@ -312,7 +314,7 @@ h2 {
 }
 @media (min-width: 640px) {
   :root {
-    --g: 40px;
+    --g: max(40px,var(--cut));
   }
   h1 {
     font-size: clamp(60px, 9.4vw, 84px);
@@ -323,7 +325,7 @@ h2 {
 }
 @media (min-width: 1000px) {
   :root {
-    --g: clamp(40px,5.55vw,80px);
+    --g: max(clamp(40px,5.55vw,80px),var(--cut));
     --bar: 84px;
   }
   body {

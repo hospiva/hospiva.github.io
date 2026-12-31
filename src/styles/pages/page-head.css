@@ -216,6 +216,11 @@
   padding-inline: 10px;
 }
 @media (min-width: 640px) {
+  .pg-talk .cta .btn,
+  .pg-lost .cta .btn {
+    flex: none;
+    padding-inline: 26px;
+  }
   .pg-act .seg {
     max-width: 440px;
   }
@@ -240,10 +245,159 @@
     margin-top: -90px;
   }
 }
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+/* a phone lying on its side gets the wide picture, so words and labels take their wide places too: one unit is --u */
+@media (min-aspect-ratio: 1/1) and (max-width: 899px), (min-aspect-ratio: 1/1) and (max-height: 519px) {
   .pg-head {
     padding-top: 0;
-    --u: max(calc(100vw/2720),calc(94vh/1530));
+    --u: calc(100vw/2720);
+  }
+  .pg-head .pg-pic {
+    margin-top: 0;
+  }
+  .pg-head h1 {
+    position: absolute;
+    left: var(--g);
+    top: var(--bar);
+    font-size: 5.4vw;
+  }
+  .pg-price h1 {
+    font-size: 8.3vw;
+    white-space: nowrap;
+  }
+  .pg-copy {
+    padding-bottom: 26px;
+  }
+  .pg-copy p {
+    max-width: none;
+  }
+  .tags b {
+    font-size: 20px;
+  }
+  .tags span {
+    font-size: 14px;
+  }
+  .tags li {
+    top: auto !important;
+    transform: translate(-50%, 0);
+  }
+  .tags li:nth-child(1) {
+    left: calc(1215 * var(--u));
+    bottom: calc(840 * var(--u));
+  }
+  .tags li:nth-child(2) {
+    left: calc(1620 * var(--u));
+    bottom: calc(792 * var(--u));
+  }
+  .tags li:nth-child(3) {
+    left: calc(2170 * var(--u));
+    bottom: calc(730 * var(--u));
+  }
+  .row-off {
+    left: calc(1180 * var(--u));
+    top: auto;
+    bottom: calc(210 * var(--u));
+    width: calc(780 * var(--u)) !important;
+  }
+  .pg-role .pg-copy {
+    padding: 0;
+  }
+  .pg-role .pg-copy p {
+    position: absolute;
+    left: var(--g);
+    top: calc(var(--bar) + 10.8vw + 8px);
+    width: calc(1010 * var(--u) - var(--g));
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #fff;
+  }
+  .pg-role .pg-act {
+    position: absolute;
+    left: var(--g);
+    bottom: max(14px, calc(1530 * var(--u) - 100svh + 14px));
+    padding: 0;
+    width: min(440px, 52vw);
+  }
+  .who {
+    font-size: 22px;
+  }
+  .who span {
+    top: calc(100% - 815 * var(--u));
+  }
+  .who span:nth-child(1) {
+    left: calc(1240 * var(--u));
+  }
+  .who span:nth-child(2) {
+    left: calc(2330 * var(--u));
+  }
+  .pg-talk .pg-copy {
+    position: absolute;
+    left: var(--g);
+    top: var(--bar);
+    padding: 0;
+    width: calc(1010 * var(--u) - var(--g));
+  }
+  .pg-talk h1 {
+    position: static;
+    white-space: nowrap;
+  }
+  .pg-talk .pg-copy p {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .pg-talk .cta {
+    margin-top: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .pg-talk .cta .btn {
+    min-height: 48px;
+    padding-inline: 18px;
+  }
+  .pg-talk .now {
+    display: none;
+  }
+  .pg-lost {
+    height: 100svh;
+    min-height: 320px;
+  }
+  .pg-lost .pg-pic,
+  .pg-lost .pg-pic > picture {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  .pg-lost .pg-pic > picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+  .pg-lost h1 {
+    --u: max(calc(100vw/2720),calc(100svh/1536));
+    left: calc(50vw + 14 * var(--u));
+    right: auto;
+    transform: translateX(-50%);
+    top: calc(40svh - 1536 * var(--u) * 0.4 + 370 * var(--u));
+    font-size: calc(158 * var(--u));
+    line-height: 1.04;
+    white-space: nowrap;
+  }
+  .pg-lost .pg-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    margin: 0;
+    padding-block: 0;
+  }
+}
+@media (min-width: 900px) and (min-height: 520px) and (min-aspect-ratio: 1/1) {
+  .pg-head {
+    padding-top: 0;
+    --u: max(calc(100vw/2720),calc(94vh/1530),calc(600px/1530));
     height: calc(1530 * var(--u));
     max-height: none;
     min-height: 600px;
@@ -450,7 +604,7 @@
     padding: 0;
   }
 }
-@media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 900px) and (max-width: 1199px) and (min-height: 520px) and (min-aspect-ratio: 1/1) {
   .pg-price .pg-copy p {
     max-width: 236px;
     font-size: 16px;

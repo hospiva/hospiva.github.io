@@ -5,19 +5,24 @@
 .hero {
   position: relative;
   height: 100svh;
-  min-height: 540px;
+  min-height: 440px;
   overflow: clip;
   --u: max(calc(100vw/2720),calc(100svh/1530));
+  /* where the room rests, the script reads it from here */
+  --x0: calc((100vw - 2720*var(--u))*.7);
+  --y0: calc((100svh - 1530*var(--u))*.3);
+  /* the height of a waiting label */
+  --lab: 73px;
 }
 .hero-room {
-  left: calc((100vw - 2720 * var(--u)) * 0.7);
-  top: calc((100svh - 1530 * var(--u)) * 0.8);
+  left: var(--x0);
+  top: var(--y0);
 }
 .hero::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 46%;
+  height: min(46%, calc((100svh - var(--y0) - 1021 * var(--u)) * 1.4));
   background: linear-gradient(to top, rgba(4, 8, 46, 0.9), rgba(4, 8, 46, 0));
   opacity: calc(1 - var(--fade, 0));
   pointer-events: none;
@@ -65,16 +70,31 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .hero::after {
-    height: calc(530 * var(--u) + 34px);
+    height: calc(100svh - var(--y0) - 1000 * var(--u));
     background: linear-gradient(to top, rgba(4, 8, 46, 0.95) 50%, rgba(4, 8, 46, 0.72) 86%, rgba(4, 8, 46, 0));
   }
+  /*
+   * In a low window the room sinks until the headline is clear of the labels, but never into the text, whose height
+   * is --act. When it cannot sink any further the headline shrinks to --fit. Below 620px --step turns from 14px into
+   * nothing and the third line of a label steps back: the minutes and the name stay.
+   */
   .hero {
-    --u: max(calc(100vw/880),calc(100svh/1950));
-    --in: 15px;
+    --u: max(calc(100svh/1950),calc(100vw/960),min(calc(100vw/880),calc((100svh - 360px)/540)));
+    --act: 197px;
+    --step: clamp(0px,calc((100svh - 619px)*99),14px);
+    --in: min(15px,calc(4px + var(--step)));
+    --lab: calc(46px + 1.35*var(--step));
+    --fit: calc((100svh - var(--act) - 283*var(--u) - var(--lab) - var(--bar) - 28px)/3);
+    --h: min(clamp(39px,12.2vw,60px),var(--fit));
+    --x0: min(calc(50vw - 1255*var(--u)),calc(-760*var(--u)));
+    --y0: min(
+      max(calc(100svh - 1530*var(--u) - 34px),calc(var(--bar) + 18px + 3*var(--h) + var(--lab) - 738*var(--u))),calc(
+        100svh - var(--act) - 10px - 1021*var(--u)
+      )
+    );
   }
-  .hero-room {
-    left: min(calc(50vw - 1255 * var(--u)), calc(-760 * var(--u)));
-    top: calc(100svh - 1530 * var(--u) - 34px);
+  .hero h1 {
+    font-size: var(--h);
   }
 }
 .sophie {
@@ -149,8 +169,6 @@
   will-change: transform;
   left: 0;
   top: 0;
-  --x0: calc((100vw - 2720*var(--u))*.7);
-  --y0: calc((100svh - 1530*var(--u))*.8);
   transform: translate(var(--tx, var(--x0)), var(--ty, var(--y0))) scale(var(--s, 1));
 }
 .hero-room::after {
@@ -241,7 +259,8 @@
 }
 .probe {
   position: absolute;
-  top: 0;
+  left: var(--x0);
+  top: var(--y0);
   width: 0;
   height: 100svh;
   visibility: hidden;
@@ -304,8 +323,6 @@
 @media (max-aspect-ratio: 1/1) {
   .motion .hero-room {
     --d: var(--door,0);
-    --x0: min(calc(50vw - 1255*var(--u)),calc(-760*var(--u)));
-    --y0: calc(100svh - 1530*var(--u) - 34px);
   }
   .motion .hero-door {
     display: block;
@@ -327,12 +344,26 @@
     --in: 0px;
   }
 }
+@media (max-aspect-ratio: 1/1) and (min-width: 640px) {
+  .hero {
+    --act: 175px;
+    --lab: 79px;
+    --h: min(clamp(60px,9.4vw,84px),var(--fit));
+  }
+}
 @media (max-width: 345px) {
   .hero {
     --in: 18px;
+    --act: 220px;
+    --lab: calc(44px + 3.78*var(--step));
   }
-  .hero::after {
-    height: calc(530 * var(--u) + 78px);
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 519px) {
+  .hero {
+    --act: 136px;
+  }
+  .hero-act p {
+    display: none;
   }
 }
 @media (min-width: 640px) {
@@ -348,9 +379,28 @@
     font-size: 44px;
   }
 }
+@media (min-aspect-ratio: 1/1) {
+  /* the person, full bleed */
+  .sophie {
+    min-height: 100svh;
+  }
+  .sophie-pic,
+  .sophie-pic picture {
+    position: absolute;
+    inset: 0;
+  }
+  .sophie-pic img,
+  .motion .sophie-pic img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 60% 30%;
+  }
+}
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .hero h1 {
-    font-size: min(6.1vw, 11.4vh, 96px);
+    font-size: min(6.1vw, 11.4vh, 96px, calc((var(--y0) + 738 * var(--u) - var(--lab) - var(--bar) - 3vh - 6px) / 2));
   }
   .hero-copy {
     top: calc(var(--bar) + 3vh);
@@ -402,23 +452,6 @@
   .motion .hero-sample {
     opacity: calc(1 - var(--fade, 0) * 1.3);
   }
-  /* Sophie, full bleed */
-  .sophie {
-    min-height: 100svh;
-  }
-  .sophie-pic,
-  .sophie-pic picture {
-    position: absolute;
-    inset: 0;
-  }
-  .sophie-pic img,
-  .motion .sophie-pic img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: 60% 30%;
-  }
   .motion .sophie-pic img {
     transform: translateX(calc((var(--zoom, 1) - 1) * 15%)) scale(calc(1.36 - 0.36 * var(--zoom, 1)));
     transform-origin: 50% 40%;
@@ -450,5 +483,151 @@
     font-size: 19px;
     margin-top: 18px;
     max-width: 29em;
+  }
+}
+/* below 1200px the light from the door falls on the right half of the floor, so the buttons join the words on the left */
+@media (min-width: 900px) and (max-width: 1199px) and (min-aspect-ratio: 1/1) {
+  .hero-act {
+    grid-template-columns: auto auto;
+    gap: 16px 24px;
+    align-items: center;
+  }
+  .hero-act p {
+    grid-column: 1/-1;
+    grid-row: 1;
+    max-width: 31em;
+  }
+  .hero-act .cta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .hero-act .more {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .hero {
+    --in: min(0px,calc(317*var(--u) - 130px));
+  }
+}
+/* a phone lying on its side and any wide but very low window: words left, the lit seats right, the camera closer */
+@media (min-aspect-ratio: 1/1) and (max-width: 899px), (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  .hero {
+    min-height: 300px;
+    --u: max(calc(100vw/1800),calc(100svh/1530),.44px);
+    --x0: 0px;
+    --y0: clamp(calc(100svh - 1530*var(--u)),calc(max(38.5svh,142px) - 738*var(--u)),0px);
+  }
+  .hero::after {
+    height: 76%;
+    background: linear-gradient(to top, rgba(4, 8, 46, 0.94), rgba(4, 8, 46, 0.78) 56%, rgba(4, 8, 46, 0));
+    -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 49%);
+    mask-image: linear-gradient(90deg, #000 30%, transparent 49%);
+  }
+  .hero h1 {
+    font-size: min(6.3vw, 11.2svh);
+  }
+  .hero h1 span {
+    display: block;
+  }
+  .hero h1 span:nth-child(2)::after {
+    content: none;
+  }
+  .hero-copy {
+    top: var(--bar);
+  }
+  .hero-act,
+  .motion .hero-act {
+    left: var(--g);
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: none;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: start;
+  }
+  .motion .hero-act {
+    bottom: calc(100lvh - 100svh + max(12px, env(safe-area-inset-bottom)));
+  }
+  .hero-act p {
+    grid-column: 1/-1;
+    grid-row: 1;
+    margin: 0;
+    font-size: 16px;
+    max-width: calc(775 * var(--u) - var(--g) - 10px);
+  }
+  .hero-act .cta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .hero-act .cta .btn {
+    min-height: 48px;
+    padding-inline: 18px;
+  }
+  .hero-act .more {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .hero-sample {
+    bottom: 22px;
+  }
+  /* the person moves to the right, the hour stands beside her face */
+  .sophie-pic,
+  .motion .sophie-pic {
+    left: 14vw;
+    right: -14vw;
+  }
+  .motion .sophie-pic img {
+    transform: translateX(calc((var(--zoom, 1) - 1) * 36%)) scale(calc(1.36 - 0.36 * var(--zoom, 1)));
+    transform-origin: 50% 40%;
+  }
+  .sophie-pic::after,
+  .motion .sophie-pic::after {
+    background:
+      linear-gradient(90deg, var(--night), rgba(4, 8, 46, 0.5) 34%, rgba(4, 8, 46, 0) 62%),
+      linear-gradient(to top, rgba(4, 8, 46, 0.72), rgba(4, 8, 46, 0) 40%);
+  }
+  .sophie-copy,
+  .motion .sophie-copy {
+    position: absolute;
+    left: var(--g);
+    right: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 0;
+    max-width: 54vw;
+  }
+  .motion .sophie-copy {
+    bottom: calc(100lvh - 100svh + max(14px, env(safe-area-inset-bottom), calc(var(--foot-bar) - 12px)));
+  }
+  .clock {
+    font-size: min(8.4vw, 17svh);
+  }
+  .sophie h2 {
+    font-size: clamp(22px, 6.9svh, 34px);
+    margin-top: 6px;
+  }
+  .sophie-copy > p:not(.clock) {
+    font-size: 16px;
+    margin-top: 8px;
+    max-width: 25em;
+  }
+  .sophie .more {
+    margin: 0;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 349px) {
+  .hero-act p,
+  .hero-act .more,
+  .sophie-copy > p:not(.clock) {
+    display: none;
+  }
+}
+/* the camera carries the seats up under the headline sooner in a low window, so the labels leave first */
+@media (min-aspect-ratio: 1/1) and (max-height: 799px) {
+  .motion .waiting {
+    opacity: calc(1 - var(--fade, 0) * 2.4);
   }
 }

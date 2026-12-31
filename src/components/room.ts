@@ -19,9 +19,10 @@ export function startRoom(act: HTMLElement): void {
   const room = get(hero, "[data-room-box]");
   const sophie = get(act, "[data-sophie]");
   const minutes = get(act, "[data-clock]");
-  // As tall as the screen with the browser bar shown, whatever the bar does.
+  // Stands where the room rests. The style sheet decides that, for the screen with the browser bar shown.
   const probe = create("i", "probe");
-  pin.append(probe);
+  hero.append(probe);
+  const [rest, size] = [getComputedStyle(probe), getComputedStyle(room)];
 
   const set = (node: HTMLElement, values: Record<string, string>) => {
     for (const [name, value] of Object.entries(values)) node.style.setProperty(name, value);
@@ -31,12 +32,15 @@ export function startRoom(act: HTMLElement): void {
     const box = act.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return;
     const height = pin.clientHeight;
+    // The width of the room in the layout is a whole number. The middle seat on the floor line keeps its place.
+    const unit = room.offsetWidth / photoWidth;
+    const off = Number.parseFloat(size.width) / photoWidth - unit;
     const view = roomView({
       progress: clamp(-box.top / (box.height - height)),
       width: pin.clientWidth,
       height,
-      steadyHeight: probe.offsetHeight,
-      unit: room.offsetWidth / photoWidth,
+      rest: { x: Number.parseFloat(rest.left) + 1255 * off, y: Number.parseFloat(rest.top) + 1530 * off },
+      unit,
       upright: upright.matches,
       clock,
     });

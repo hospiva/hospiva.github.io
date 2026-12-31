@@ -45,7 +45,7 @@
 .film-cap {
   position: absolute;
   z-index: 2;
-  left: 12px;
+  left: max(12px, var(--cut));
   bottom: 12px;
   max-width: calc(100% - 24px);
   padding: 12px 16px 14px;
@@ -177,7 +177,7 @@
     aspect-ratio: 16/9;
   }
   .film-cap {
-    left: 20px;
+    left: max(20px, var(--cut));
     bottom: 20px;
     max-width: 60%;
   }
