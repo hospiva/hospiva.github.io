@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 
-/** What the site may never say, because it is not true or nobody has confirmed it. */
-const forbidden: [claim: string, pattern: RegExp][] = [
-  ["compliance with the data protection law", /(?:KVKK|GDPR)[^.!?]{0,40}(?:uyum|uygun|onayl)/giu],
-  ["a certificate", /sertifika|ISO[ -]?\d{4,}|HIPAA/giu],
-  ["a second step at sign-in", /(?:iki|2|çok) (?:adımlı|aşamalı|faktörlü)|çift doğrulama/giu],
-  ["a menu item that does not exist", /(?:^|\s)Mesajlar(?:\s|$)/gu],
+/** These words need an approval before they go on a page. */
+const needsApproval: [topic: string, pattern: RegExp][] = [
+  ["wording about data protection law", /(?:KVKK|GDPR)[^.!?]{0,40}(?:uyum|uygun|onayl)/giu],
+  ["wording about certificates", /sertifika|ISO[ -]?\d{4,}|HIPAA/giu],
+  ["wording about sign-in steps", /(?:iki|2|çok) (?:adımlı|aşamalı|faktörlü)|çift doğrulama/giu],
+  ["menu name outside the agreed list", /(?:^|\s)Mesajlar(?:\s|$)/gu],
 ];
 
 const pictures = "Görsellerdeki kişiler ve mekânlar yapay zekâ ile üretildi.";
@@ -75,13 +75,13 @@ const files = [...new Bun.Glob("**/*.html").scanSync("dist")].toSorted();
 const pages = new Map(await Promise.all(files.map(async (file) => [file, await read(file)] as const)));
 
 for (const [file, { texts, numbers }] of pages) {
-  test(`${file} makes no claim that nobody can keep`, () => {
-    // Also across elements, so that a claim in several parts does not hide.
+  test(`${file} uses only approved wording`, () => {
+    // Also across elements, so that wording in several parts does not hide.
     const all = [...texts, texts.join(" ")];
-    for (const [claim, pattern] of forbidden)
+    for (const [topic, pattern] of needsApproval)
       expect(
         all.flatMap((one) => one.match(pattern) ?? []),
-        claim,
+        topic,
       ).toEqual([]);
   });
 
