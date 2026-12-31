@@ -1,0 +1,44 @@
+.ref {
+  background: #fff;
+  padding-block: 30px 26px;
+}
+.ref .wrap {
+  display: grid;
+  gap: 22px;
+}
+.ref .dsay {
+  width: 100%;
+  max-width: 700px;
+  height: auto;
+}
+.ref .dsay path,
+.ref .dsay polygon,
+.ref .dsay rect {
+  fill: var(--night);
+}
+.ref h2 {
+  font-size: 32px;
+  line-height: 1.08;
+}
+.ref p {
+  margin-top: 10px;
+  max-width: 32em;
+}
+@media (min-width: 1000px) {
+  /* customer */
+  .ref {
+    padding-block: 130px;
+  }
+  .ref .wrap {
+    grid-template-columns: 7fr 5fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .ref h2 {
+    font-size: 44px;
+    line-height: 1.05;
+  }
+  .ref p {
+    font-size: 20px;
+  }
+}

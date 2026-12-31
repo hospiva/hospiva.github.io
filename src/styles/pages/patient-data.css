@@ -1,0 +1,153 @@
+.roles {
+  background: var(--night);
+  color: #fff;
+  padding-block: 8px 48px;
+}
+.roles .wrap > div {
+  border-top: 1px solid rgba(143, 194, 255, 0.4);
+  padding: 18px 0 22px;
+}
+.roles h2 {
+  font-size: 32px;
+}
+.roles p {
+  margin-top: 8px;
+  color: var(--pale);
+  max-width: 36em;
+}
+.names {
+  background: #fff;
+  padding-block: 48px;
+}
+.names-copy p {
+  margin-top: 14px;
+  max-width: 36em;
+}
+.names-log {
+  margin-top: 28px;
+  border-top: 1.5px solid var(--night);
+  padding-top: 16px;
+}
+.names-log h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.names-log .log-row {
+  border-radius: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.names-log .sample {
+  margin-top: 14px;
+  color: var(--slate);
+}
+.lock {
+  background: var(--mist);
+  padding-block: 44px 48px;
+}
+.lock-n {
+  font-size: 34vw;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  font-weight: 400;
+  color: var(--blue);
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+.lock h2 {
+  margin-top: 18px;
+}
+.lock h2 ~ p {
+  margin-top: 14px;
+  max-width: 36em;
+}
+.upfront {
+  background: #fff;
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  .lock-n {
+    font-size: 220px;
+  }
+}
+@media (min-width: 1000px) {
+  /* patient data */
+  .roles {
+    padding-block: 30px 110px;
+  }
+  .roles .wrap {
+    display: grid;
+    gap: 0;
+  }
+  .roles .wrap > div {
+    display: grid;
+    grid-template-columns: 4.4fr 7.6fr;
+    gap: 56px;
+    align-items: baseline;
+    padding: 26px 0 32px;
+  }
+  .roles h2 {
+    font-size: min(4.4vw, 64px);
+  }
+  .roles p {
+    font-size: 21px;
+    margin: 0;
+  }
+  .names {
+    padding-block: 120px;
+  }
+  .names .wrap {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .names-copy {
+    position: sticky;
+    top: calc(var(--bar) + 36px);
+  }
+  .names-copy p {
+    font-size: 19px;
+    margin-top: 24px;
+  }
+  .names-log {
+    margin: 0;
+  }
+  .names-log .log-row {
+    padding: 20px 0;
+    display: grid;
+    grid-template-columns: 7.4em 11em 1fr;
+    gap: 4px 20px;
+    align-items: baseline;
+  }
+  .names-log .log-row time {
+    float: none;
+  }
+  .names-log .log-row .swap {
+    grid-column: 3;
+    margin: 0;
+  }
+  .names-log .log-row .role {
+    display: block;
+  }
+  .lock {
+    padding-block: 110px;
+  }
+  .lock .wrap {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: min(7vw, 100px);
+    align-items: end;
+  }
+  .lock-n {
+    font-size: min(19.5vw, 300px);
+    line-height: 0.78;
+  }
+  .lock h2 {
+    margin: 0;
+    font-size: min(3.6vw, 54px);
+  }
+  .lock h2 ~ p {
+    font-size: 19px;
+  }
+}

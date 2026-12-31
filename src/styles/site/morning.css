@@ -1,0 +1,107 @@
+.dawn {
+  position: relative;
+  background: var(--mist);
+  padding-bottom: 20px;
+  overflow: clip;
+  --u: max(calc(100vw/860),.45px);
+}
+.dawn-pic {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  --up: calc(360*var(--u));
+  height: calc(1880 * var(--u) - var(--up));
+  margin-bottom: calc(-270 * var(--u));
+}
+.dawn-pic img {
+  position: absolute;
+  left: calc(50vw - 495 * var(--u));
+  top: calc(var(--up) * -1);
+  width: calc(1140 * var(--u));
+  height: calc(1956 * var(--u));
+}
+.dawn-pic::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(rgba(234, 241, 255, 0), var(--mist) 88%);
+}
+.dawn-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #1b2bff, #0a1254 70%, #04082e);
+  mix-blend-mode: multiply;
+  opacity: calc(1 - var(--l, 1));
+}
+.dawn-tag {
+  position: absolute;
+  left: 50vw;
+  top: calc((420 + 742) * var(--u) - var(--up));
+  transform: translate(-50%, -100%);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--night);
+}
+.dawn-tag b {
+  display: block;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.dawn-copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--g);
+  right: var(--g);
+  top: 32px;
+  color: var(--night);
+  opacity: calc(var(--l, 1) * 2.4 - 0.5);
+}
+.dawn-copy h2 span {
+  display: block;
+}
+.dawn-copy p {
+  margin-top: 14px;
+  max-width: 26em;
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .dawn {
+    --u: max(calc(100vw/2720),calc(100vh/1530));
+  }
+  .dawn-pic {
+    --up: 0px;
+    height: calc(1500 * var(--u));
+    margin-bottom: calc(-330 * var(--u));
+  }
+  .dawn-pic img {
+    left: calc((100vw - 2720 * var(--u)) * 0.5);
+    top: 0;
+    width: calc(2720 * var(--u));
+    height: calc(1536 * var(--u));
+  }
+  .dawn-tag {
+    left: calc((100vw - 2720 * var(--u)) * 0.5 + 1255 * var(--u));
+    top: calc(752 * var(--u));
+    font-size: 18px;
+  }
+  .dawn-tag b {
+    font-size: 34px;
+  }
+  .dawn-copy {
+    left: max(var(--g), calc(50vw - var(--max) / 2));
+    right: auto;
+    top: calc(var(--bar) + 6vh);
+    max-width: 60vw;
+  }
+  .dawn-copy h2 {
+    font-size: min(6.6vw, 104px);
+    line-height: 0.98;
+  }
+  .dawn-copy p {
+    font-size: 20px;
+    margin-top: 22px;
+  }
+}

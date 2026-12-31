@@ -1,0 +1,194 @@
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-inline: var(--g);
+  color: #fff;
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+.top[data-tone="light"] {
+  color: var(--night);
+}
+.top.solid[data-tone="light"] {
+  background: #fff;
+}
+html:not(.js) .top {
+  position: absolute;
+}
+.top.solid[data-tone="dark"] {
+  background: var(--night);
+}
+.top.clear {
+  background: none !important;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  margin-right: auto;
+  position: relative;
+  z-index: 2;
+}
+.logo svg {
+  width: 32px;
+  height: 32px;
+}
+.mark-a {
+  fill: var(--mark-a, var(--blue));
+}
+.mark-b {
+  fill: none;
+  stroke: var(--mark-b, #fff);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.top[data-tone="dark"] .logo,
+.foot .logo {
+  --mark-a: #fff;
+  --mark-b: var(--blue);
+}
+.top-cta {
+  display: none;
+}
+.menu-btn {
+  min-width: 88px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  position: relative;
+  z-index: 2;
+}
+.menu {
+  position: fixed;
+  inset: 0;
+  background: var(--blue);
+  color: #fff;
+  padding: calc(var(--bar) + 28px) var(--g) calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.5s var(--out),
+    visibility 0s 0.5s;
+  overflow: auto;
+}
+.menu li a {
+  display: block;
+  padding: 10px 0;
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.menu-foot {
+  display: grid;
+  gap: 10px;
+}
+.menu-foot p {
+  font-size: 16px;
+  margin-top: 6px;
+}
+.menu-open .menu {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.5s var(--out);
+}
+.menu-open .top {
+  color: #fff;
+  background: none;
+  --mark-a: #fff;
+  --mark-b: var(--blue);
+}
+.menu-open .top .logo {
+  --mark-a: #fff;
+  --mark-b: var(--blue);
+}
+.menu-open {
+  overflow: hidden;
+}
+html:not(.js) .menu {
+  display: none;
+}
+.menu-open .bar {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .logo {
+    font-size: 23px;
+  }
+  .logo svg {
+    width: 36px;
+    height: 36px;
+  }
+  .menu-btn {
+    display: none;
+  }
+  .menu,
+  html:not(.js) .menu {
+    display: block;
+    position: static;
+    visibility: visible;
+    clip-path: none;
+    background: none;
+    color: inherit;
+    padding: 0;
+    overflow: visible;
+  }
+  .menu ul {
+    display: flex;
+    gap: 34px;
+    margin-right: 14px;
+  }
+  .menu li a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    min-width: 44px;
+    padding: 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .menu li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+  .menu-foot {
+    display: none;
+  }
+  .top-cta {
+    display: inline-flex;
+    min-height: 48px;
+    border-radius: 14px;
+    padding-inline: 20px;
+    font-size: 16px;
+    background: #fff;
+    color: var(--night);
+  }
+  .top[data-tone="light"] .top-cta {
+    background: var(--blue);
+    color: #fff;
+  }
+  .top-cta:hover {
+    background: var(--warm);
+  }
+  .top[data-tone="light"] .top-cta:hover {
+    background: var(--blue-d);
+  }
+}

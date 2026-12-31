@@ -1,0 +1,234 @@
+.film {
+  position: relative;
+  background: var(--night);
+  color: #fff;
+  padding-top: 32px;
+}
+.film h2 span {
+  display: block;
+}
+.film-head {
+  padding: 0 var(--g) 22px;
+  display: grid;
+  gap: 12px;
+  max-width: calc(var(--max) + 2 * var(--g));
+  margin-inline: auto;
+}
+.film-head p {
+  color: var(--pale);
+  max-width: 38em;
+}
+.film-frame {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 4/5;
+  background: var(--night);
+  isolation: isolate;
+}
+.film-pic img,
+.film-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-frame video {
+  opacity: 0;
+  transition: opacity 0.4s linear;
+}
+.film.live video {
+  opacity: 1;
+}
+/* the words stand on their own ground, the picture stays as it was shot */
+.film-cap {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 12px 16px 14px;
+  border-radius: 14px;
+  background: rgba(4, 8, 46, 0.88);
+  opacity: var(--fade, 1);
+}
+.film-cap [data-voice] {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--pale);
+  margin-bottom: 4px;
+}
+.film-cap p:empty {
+  display: none;
+}
+.film-cap [data-plate] {
+  font-size: clamp(20px, 5.7vw, 24px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.film-light {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: var(--warm);
+  opacity: 0;
+  pointer-events: none;
+}
+.film-end {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: var(--night);
+  text-align: center;
+  padding: var(--g);
+}
+.film-end p {
+  font-size: clamp(34px, 9.6vw, 84px);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.film.ended .film-end {
+  display: flex;
+}
+.film.ended .film-cap {
+  visibility: hidden;
+}
+.film-screen {
+  position: relative;
+}
+.film-ctl {
+  display: flex;
+  gap: 8px;
+  padding: 12px var(--g) 0;
+  background: var(--warm);
+}
+.film-ctl button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--night);
+  background: rgba(4, 8, 46, 0.08);
+  white-space: nowrap;
+}
+.film-ctl svg {
+  width: 20px;
+  height: 20px;
+}
+.film.ended .film-ctl [data-play] {
+  display: none;
+}
+@media (hover: hover) {
+  .film-ctl button:hover {
+    background: rgba(4, 8, 46, 0.16);
+  }
+}
+.film-text {
+  background: var(--warm);
+  color: var(--ink);
+  padding: 4px var(--g) 0;
+  font-size: 16px;
+}
+.film-text summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  list-style: none;
+}
+.film-text summary::-webkit-details-marker {
+  display: none;
+}
+.film-text li {
+  margin-bottom: 14px;
+}
+.film-text li b {
+  font-weight: 600;
+}
+.film-text [lang="fr"] {
+  color: var(--slate);
+}
+@media (min-width: 640px) {
+  .film-frame {
+    aspect-ratio: 16/9;
+  }
+  .film-cap {
+    left: 20px;
+    bottom: 20px;
+    max-width: 60%;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  /* film */
+  .film {
+    padding-top: 120px;
+  }
+  .film-head {
+    gap: 26px;
+    padding-bottom: 64px;
+  }
+  .film-head p {
+    font-size: 20px;
+  }
+  .film-frame {
+    aspect-ratio: auto;
+    height: min(56.25vw, 100vh);
+  }
+  .film-pic img {
+    object-position: 50% 30%;
+  }
+  .film-cap {
+    left: max(var(--g), calc(50vw - var(--max) / 2));
+    bottom: 32px;
+    max-width: min(46%, 680px);
+    padding: 16px 22px 18px;
+  }
+  .film-cap [data-voice] {
+    font-size: 18px;
+  }
+  .film-cap [data-plate] {
+    font-size: clamp(26px, 2.4vw, 36px);
+  }
+  .film-ctl {
+    position: absolute;
+    z-index: 5;
+    right: max(var(--g), calc(50vw - var(--max) / 2));
+    bottom: 32px;
+    padding: 0;
+    background: none;
+    opacity: var(--fade, 1);
+  }
+  .film-ctl button {
+    color: #fff;
+    background: rgba(4, 8, 46, 0.82);
+  }
+  .film.ended .film-ctl button {
+    color: var(--night);
+    background: rgba(4, 8, 46, 0.08);
+  }
+  .film-ctl button:hover {
+    background: rgba(4, 8, 46, 0.94);
+  }
+  .film.ended .film-ctl button:hover {
+    background: rgba(4, 8, 46, 0.16);
+  }
+  .film-text {
+    padding-inline: max(var(--g), calc(50vw - var(--max) / 2));
+  }
+}

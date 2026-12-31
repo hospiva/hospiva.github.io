@@ -1,0 +1,23 @@
+/* Controls that do nothing without the script. */
+html:not(.js) .script-only {
+  display: none !important;
+}
+
+/* The phone bar covers the end of the page, so the footer keeps that much free. */
+@media (max-width: 767px) {
+  html.js[data-bar] {
+    --foot-bar: 84px;
+  }
+}
+
+/* Without the switch between the regions a phone shows all four quarters below each other. */
+@media (max-width: 759px) {
+  html:not(.js) .chart :is(.quad, .tile) {
+    display: flex !important;
+  }
+
+  html:not(.js) .jaw {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

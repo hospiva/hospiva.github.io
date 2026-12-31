@@ -1,0 +1,454 @@
+.act {
+  background: var(--night);
+  color: #fff;
+}
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  --u: max(calc(100vw/2720),calc(100svh/1530));
+}
+.hero-room {
+  left: calc((100vw - 2720 * var(--u)) * 0.7);
+  top: calc((100svh - 1530 * var(--u)) * 0.8);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(to top, rgba(4, 8, 46, 0.9), rgba(4, 8, 46, 0));
+  opacity: calc(1 - var(--fade, 0));
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 1/1) {
+  .hero::after {
+    -webkit-mask-image: linear-gradient(90deg, #000 48%, rgba(0, 0, 0, 0.2) 76%);
+    mask-image: linear-gradient(90deg, #000 48%, rgba(0, 0, 0, 0.2) 76%);
+  }
+}
+.hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--g);
+  right: var(--g);
+  top: calc(var(--bar) + 14px);
+}
+.hero h1 span {
+  display: block;
+}
+.hero-act {
+  position: absolute;
+  z-index: 2;
+  left: var(--g);
+  right: var(--g);
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.hero-act p {
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.hero-act .cta .btn {
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}
+.hero-act .more {
+  margin-top: 4px;
+}
+.hero-sample {
+  display: none;
+}
+.hero-door {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero::after {
+    height: calc(530 * var(--u) + 34px);
+    background: linear-gradient(to top, rgba(4, 8, 46, 0.95) 50%, rgba(4, 8, 46, 0.72) 86%, rgba(4, 8, 46, 0));
+  }
+  .hero {
+    --u: max(calc(100vw/880),calc(100svh/1950));
+    --in: 15px;
+  }
+  .hero-room {
+    left: min(calc(50vw - 1255 * var(--u)), calc(-760 * var(--u)));
+    top: calc(100svh - 1530 * var(--u) - 34px);
+  }
+}
+.sophie {
+  position: relative;
+  background: var(--night);
+  color: #fff;
+  overflow: clip;
+}
+.sophie-pic img {
+  width: 100%;
+  height: min(62svh, 150vw);
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.sophie-pic {
+  position: relative;
+}
+.sophie-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--night), rgba(4, 8, 46, 0) 46%);
+}
+.sophie-copy {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--g) 32px;
+  margin-top: -96px;
+}
+.clock {
+  font-size: clamp(60px, 20.4vw, 120px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  word-spacing: -0.08em;
+  white-space: nowrap;
+}
+.sophie h2 {
+  font-size: clamp(28px, 7.9vw, 44px);
+  margin-top: 12px;
+}
+.sophie-copy > p:not(.clock) {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--pale);
+  max-width: 34em;
+}
+.sophie .more {
+  margin-top: 4px;
+}
+.sophie-glow {
+  display: none;
+}
+/* pinned version: script and motion on */
+.motion .act {
+  height: 440svh;
+}
+.motion .act .pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
+}
+.motion .hero {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.motion .hero-room {
+  will-change: transform;
+  left: 0;
+  top: 0;
+  --x0: calc((100vw - 2720*var(--u))*.7);
+  --y0: calc((100svh - 1530*var(--u))*.8);
+  transform: translate(var(--tx, var(--x0)), var(--ty, var(--y0))) scale(var(--s, 1));
+}
+.hero-room::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 13%;
+  background: linear-gradient(rgba(4, 8, 46, 0), var(--night) 92%);
+}
+.motion .hero-copy {
+  opacity: calc(1 - var(--fade, 0));
+  transform: translateY(calc(var(--fade, 0) * -40px));
+}
+.motion .hero-act {
+  bottom: calc(100lvh - 100svh + 12px + env(safe-area-inset-bottom));
+  opacity: calc(1 - var(--fade, 0) * 1.3);
+}
+.motion .waiting {
+  opacity: calc(1 - var(--fade, 0) * 1.2);
+}
+.motion .sophie {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--portal, inset(50%));
+}
+.motion .sophie-pic,
+.motion .sophie-pic picture {
+  position: absolute;
+  inset: 0;
+}
+.motion .sophie-pic picture {
+  filter: brightness(var(--bright, 1));
+}
+.motion .sophie-pic img {
+  height: auto;
+  aspect-ratio: 900/1257;
+  transform: scale(calc(1.22 - 0.22 * var(--zoom, 1)));
+  transform-origin: 60% 40%;
+}
+.motion .sophie-pic::after {
+  background: linear-gradient(to top, var(--night) 24%, rgba(4, 8, 46, 0.84) 38%, rgba(4, 8, 46, 0) 66%);
+}
+.motion .sophie-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100lvh - 100svh + 14px + var(--foot-bar));
+  margin: 0;
+  padding-bottom: 0;
+}
+.motion .sophie-copy .clock {
+  opacity: var(--say, 1);
+  transform: translateY(var(--down, 13vh));
+  transition: transform 0.8s var(--out);
+}
+.motion .sophie-copy > :not(.clock) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s,
+    visibility 0s 0.5s;
+}
+.motion .hour .sophie-copy > :not(.clock) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s 0.12s;
+}
+.motion .hour .clock {
+  --down: 0px;
+}
+.motion .sophie-glow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--warm);
+  opacity: var(--glow, 1);
+  pointer-events: none;
+}
+.motion .sophie {
+  opacity: var(--come, 1);
+}
+.sophie.gone,
+.hero.gone > :not(.hero-copy) {
+  visibility: hidden;
+}
+.hero.gone {
+  pointer-events: none;
+}
+.probe {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+}
+/* the short start: three phones light up, then the door opens */
+@keyframes lit {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tell {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -78%);
+  }
+}
+@keyframes door {
+  from {
+    --d: 0;
+  }
+}
+.motion .hero .off {
+  animation: lit 0.38s linear both;
+}
+.motion .hero .off-1 {
+  animation-delay: 0.45s;
+}
+.motion .hero .off-2 {
+  animation-delay: 0.95s;
+}
+.motion .hero .off-3 {
+  animation-delay: 1.35s;
+}
+.motion .waiting li {
+  animation: tell 0.7s var(--out) both;
+}
+.motion .waiting li:nth-child(1) {
+  animation-delay: 0.6s;
+}
+.motion .waiting li:nth-child(2) {
+  animation-delay: 1.1s;
+}
+.motion .waiting li:nth-child(3) {
+  animation-delay: 1.5s;
+}
+@media (min-aspect-ratio: 1/1) {
+  .motion .hero-room {
+    animation: door 1.15s cubic-bezier(0.5, 0, 0.15, 1) 2.1s both;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .motion .hero-room {
+    --d: var(--door,0);
+    --x0: min(calc(50vw - 1255*var(--u)),calc(-760*var(--u)));
+    --y0: calc(100svh - 1530*var(--u) - 34px);
+  }
+  .motion .hero-door {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: var(--g);
+    right: var(--g);
+    top: calc(var(--bar) + 14px);
+    font-size: clamp(39px, 12.2vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    opacity: var(--empty, 0);
+  }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .hero {
+    --u: max(calc(100vw/1340),calc(100svh/1950));
+    --in: 0px;
+  }
+}
+@media (max-width: 345px) {
+  .hero {
+    --in: 18px;
+  }
+  .hero::after {
+    height: calc(530 * var(--u) + 78px);
+  }
+}
+@media (min-width: 640px) {
+  .hero-act {
+    right: auto;
+    max-width: 520px;
+  }
+  .hero-act .cta .btn {
+    flex: none;
+    padding-inline: 26px;
+  }
+  .sophie h2 {
+    font-size: 44px;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .hero h1 {
+    font-size: min(6.1vw, 11.4vh, 96px);
+  }
+  .hero-copy {
+    top: calc(var(--bar) + 3vh);
+    right: auto;
+  }
+  .hero h1 span {
+    display: inline;
+  }
+  .hero h1 span:nth-child(2)::after {
+    content: "\A";
+    white-space: pre;
+  }
+  .hero-act {
+    bottom: 36px;
+    max-width: none;
+    right: var(--g);
+    display: grid;
+    grid-template-columns: minmax(0, 31em) auto;
+    gap: 0 40px;
+    align-items: end;
+    justify-content: start;
+  }
+  .motion .hero-act {
+    bottom: 36px;
+  }
+  .hero-act p {
+    font-size: 18px;
+    margin: 0;
+    grid-row: 1/3;
+  }
+  .hero-act .more {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    justify-self: start;
+  }
+  .hero-act .cta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hero-sample {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    right: var(--g);
+    bottom: 36px;
+    color: var(--pale);
+  }
+  .motion .hero-sample {
+    opacity: calc(1 - var(--fade, 0) * 1.3);
+  }
+  /* Sophie, full bleed */
+  .sophie {
+    min-height: 100svh;
+  }
+  .sophie-pic,
+  .sophie-pic picture {
+    position: absolute;
+    inset: 0;
+  }
+  .sophie-pic img,
+  .motion .sophie-pic img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 60% 30%;
+  }
+  .motion .sophie-pic img {
+    transform: translateX(calc((var(--zoom, 1) - 1) * 15%)) scale(calc(1.36 - 0.36 * var(--zoom, 1)));
+    transform-origin: 50% 40%;
+  }
+  .sophie-pic::after,
+  .motion .sophie-pic::after {
+    background:
+      linear-gradient(90deg, rgba(4, 8, 46, 0.66), rgba(4, 8, 46, 0.4) 34%, rgba(4, 8, 46, 0) 60%),
+      linear-gradient(to top, rgba(4, 8, 46, 0.72), rgba(4, 8, 46, 0) 40%);
+  }
+  .sophie-copy,
+  .motion .sophie-copy {
+    position: absolute;
+    left: var(--g);
+    right: auto;
+    bottom: 8vh;
+    margin: 0;
+    padding: 0;
+    max-width: 46vw;
+  }
+  .clock {
+    font-size: min(10.6vw, 22vh);
+  }
+  .sophie h2 {
+    font-size: min(4vw, 56px);
+    margin-top: 20px;
+  }
+  .sophie-copy > p:not(.clock) {
+    font-size: 19px;
+    margin-top: 18px;
+    max-width: 29em;
+  }
+}

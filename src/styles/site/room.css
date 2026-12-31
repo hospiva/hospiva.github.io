@@ -1,0 +1,128 @@
+.room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(2720 * var(--u));
+  height: calc(1530 * var(--u));
+  transform-origin: 0 0;
+}
+.room .ph img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.room .open {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc((2117 - 60 * var(--d)) * var(--u)) calc((216 - 70 * var(--d)) * var(--u)),
+    calc((2465 + 260 * var(--d)) * var(--u)) calc((216 - 70 * var(--d)) * var(--u)),
+    calc((2465 + 260 * var(--d)) * var(--u)) calc(1196 * var(--u)),
+    calc((640 + 2100 * var(--d)) * var(--u)) calc(1531 * var(--u)),
+    calc(620 * var(--u)) calc(1531 * var(--u)),
+    calc((2117 - 60 * var(--d)) * var(--u)) calc(1196 * var(--u))
+  );
+}
+.leaf {
+  position: absolute;
+  left: calc(2116 * var(--u));
+  top: calc(214 * var(--u));
+  width: calc(350 * var(--u));
+  height: calc(982 * var(--u));
+  background: url(../../assets/images/leaf.avif) 0 0/100% 100%;
+  transform-origin: 100% 50%;
+  transform: perspective(calc(1700 * var(--u))) rotateY(calc(var(--d) * -89deg));
+  opacity: clamp(0, (1 - var(--d)) * 14, 1);
+}
+@media (max-aspect-ratio: 1/1) {
+  .room .ph img {
+    left: calc(760 * var(--u));
+    top: calc(-420 * var(--u));
+    width: calc(1960 * var(--u));
+    height: calc(1950 * var(--u));
+  }
+  .room .open {
+    overflow: visible;
+    clip-path: polygon(
+      calc((2117 - 60 * var(--d)) * var(--u)) calc((216 - 70 * var(--d)) * var(--u)),
+      calc((2465 + 260 * var(--d)) * var(--u)) calc((216 - 70 * var(--d)) * var(--u)),
+      calc((2465 + 260 * var(--d)) * var(--u)) calc(1196 * var(--u)),
+      calc((640 + 2100 * var(--d)) * var(--u)) calc(1531 * var(--u)),
+      calc(620 * var(--u)) calc(1531 * var(--u)),
+      calc((2117 - 60 * var(--d)) * var(--u)) calc(1196 * var(--u))
+    );
+  }
+}
+.off {
+  position: absolute;
+  width: calc(360 * var(--u));
+  height: calc(730 * var(--u));
+  top: calc(800 * var(--u));
+  opacity: 0;
+  pointer-events: none;
+}
+.off-1 {
+  left: calc(755 * var(--u));
+}
+.off-2 {
+  left: calc(1075 * var(--u));
+}
+.off-3 {
+  left: calc(1392 * var(--u));
+}
+.waiting li {
+  position: absolute;
+  top: calc(738 * var(--u));
+  transform: translate(-50%, -100%);
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-shadow: 0 0 14px rgba(4, 8, 46, 0.55);
+}
+.waiting li:nth-child(1) {
+  left: calc(935 * var(--u) + var(--in, 0px));
+}
+.waiting li:nth-child(2) {
+  left: calc(1255 * var(--u));
+}
+.waiting li:nth-child(3) {
+  left: calc(1572 * var(--u) - var(--in, 0px));
+}
+.waiting b {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.waiting span {
+  display: block;
+}
+@media (max-width: 345px) {
+  .waiting li:nth-child(2) {
+    top: calc(738 * var(--u) - 34px);
+  }
+  .waiting b {
+    font-size: 19px;
+  }
+}
+@media (min-width: 640px) {
+  .waiting li {
+    font-size: 16px;
+  }
+  .waiting b {
+    font-size: 28px;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .waiting b {
+    font-size: 24px;
+  }
+  .waiting li {
+    font-size: 16px;
+  }
+}

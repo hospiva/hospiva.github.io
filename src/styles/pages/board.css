@@ -1,0 +1,363 @@
+.board-sec {
+  background: #fff;
+  padding-block: 26px 40px;
+}
+.board-seg {
+  position: sticky;
+  top: calc(var(--bar) + 8px);
+  z-index: 5;
+  background: var(--mist);
+  box-shadow: 0 0 0 8px #fff;
+}
+.board-seg button {
+  min-height: 50px;
+}
+.board-seg [aria-pressed="true"] {
+  background: var(--night);
+  color: #fff;
+}
+.col {
+  padding: 26px 0 30px;
+  display: grid;
+  gap: 18px;
+}
+.js .col:not(.shown) {
+  display: none;
+}
+.col h2 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.col-id p {
+  margin-top: 6px;
+}
+.col .amount {
+  display: block;
+}
+.col .amount b {
+  display: block;
+  font-size: clamp(92px, 29vw, 136px);
+  margin-left: -0.05em;
+}
+.col .amount span {
+  display: block;
+  margin-top: 14px;
+  font-size: 19px;
+}
+.col .vat {
+  margin-top: 6px;
+}
+.col .year {
+  margin: 0;
+}
+.col dl {
+  border-top: 1.5px solid var(--night);
+}
+.col dl > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.col dt {
+  font-size: 15px;
+  color: var(--slate);
+}
+.col dd {
+  line-height: 1.4;
+}
+.col dd strong {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.board-sec .price-note {
+  margin-top: 4px;
+}
+.terms {
+  background: var(--mist);
+  padding-block: 44px 48px;
+}
+.terms dl,
+.plain dl {
+  margin-top: 22px;
+  border-bottom: 1.5px solid var(--night);
+}
+.terms dl > div,
+.plain dl > div {
+  border-top: 1.5px solid var(--night);
+  padding: 16px 0 20px;
+  display: grid;
+  gap: 6px;
+}
+.terms dt,
+.plain dt {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.terms dd,
+.plain dd {
+  max-width: 38em;
+}
+.every {
+  background: var(--blue);
+  color: #fff;
+  padding-block: 48px;
+}
+.every ul {
+  margin-top: 20px;
+}
+.every li {
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  padding: 13px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+}
+.every .wrap > p {
+  margin-top: 22px;
+  max-width: 34em;
+}
+.calc {
+  background: #fff;
+  padding-block: 48px;
+}
+.calc .wrap {
+  display: grid;
+  gap: 26px;
+}
+.calc p {
+  margin-top: 14px;
+  max-width: 34em;
+}
+.calc .seg button {
+  min-height: 48px;
+  font-size: 15px;
+}
+.calc-in {
+  display: block;
+  margin-top: 20px;
+}
+.calc-in span {
+  font-weight: 600;
+}
+.calc-in input {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-bottom: 3px solid var(--blue);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: clamp(56px, 17vw, 120px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  color: var(--night);
+  padding: 4px 0 8px;
+  outline: 0;
+  appearance: none;
+}
+.calc-in input::placeholder {
+  color: #8c97be;
+  opacity: 1;
+}
+.calc-in input:focus-visible {
+  border-bottom-color: var(--night);
+  box-shadow: 0 4px 0 -1px var(--night);
+}
+.calc-out {
+  min-height: 84px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+.calc-out strong {
+  font-weight: 600;
+  color: var(--blue);
+}
+.plain {
+  background: #fff;
+  padding-block: 30px 48px;
+}
+.plain dl {
+  margin-top: 0;
+}
+.plain dl > div:first-child {
+  border-top: 0;
+}
+.plain .sample {
+  margin-top: 22px;
+  color: var(--slate);
+}
+@media (min-width: 640px) {
+  .every ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 40px;
+  }
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  .js .col:not(.shown) {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .board-sec {
+    padding-block: 0 90px;
+  }
+  .board-seg {
+    display: none;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(12, auto);
+  }
+  .js .col:not(.shown),
+  .col {
+    display: grid;
+  }
+  .col {
+    grid-row: span 12;
+    grid-template-rows: subgrid;
+    gap: 0;
+    padding: 56px 32px 48px 0;
+    align-content: start;
+  }
+  .col + .col {
+    padding-left: 32px;
+    border-left: 1px solid var(--rule);
+  }
+  .col-featured + .col {
+    border-left: 0;
+    padding-right: 0;
+  }
+  .col-featured {
+    background: var(--blue);
+    color: #fff;
+    border-left: 0 !important;
+    padding-right: 32px;
+    margin-top: -40px;
+    padding-top: 96px;
+    position: relative;
+    z-index: 2;
+  }
+  .col-featured dt {
+    color: #dce4ff;
+  }
+  .col-featured dl {
+    border-color: #fff;
+  }
+  .col-featured dl > div {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .col h2 {
+    font-size: 34px;
+  }
+  .col-id p {
+    min-height: 3em;
+    max-width: 18em;
+  }
+  .col .amount b {
+    font-size: min(8.9vw, 142px);
+    line-height: 0.86;
+    margin-top: 26px;
+  }
+  .col .amount span {
+    font-size: 20px;
+  }
+  .col .year {
+    margin: 18px 0 30px;
+    font-size: 17px;
+  }
+  .col dl {
+    display: grid;
+    grid-row: span 7;
+    grid-template-rows: subgrid;
+    align-self: start;
+  }
+  .col dl > div {
+    padding: 14px 0 16px;
+    font-size: 17px;
+  }
+  .col .btn {
+    margin-top: 28px;
+    justify-self: start;
+  }
+  .board-sec .price-note {
+    margin-top: 48px;
+  }
+  .terms {
+    padding-block: 110px;
+  }
+  .terms .wrap {
+    display: grid;
+    grid-template-columns: 4.4fr 7.6fr;
+    gap: 56px;
+    align-items: start;
+  }
+  .terms dl {
+    margin: 0;
+  }
+  .terms dl > div {
+    grid-template-columns: 11em 1fr;
+    gap: 28px;
+    padding: 22px 0 28px;
+    font-size: 19px;
+  }
+  .terms dt {
+    font-size: 27px;
+  }
+  .terms.upfront dl > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .every {
+    padding-block: 110px;
+  }
+  .every ul {
+    margin-top: 44px;
+    gap: 0 72px;
+  }
+  .every li {
+    font-size: 30px;
+    padding: 20px 0;
+  }
+  .every .wrap > p {
+    margin-top: 36px;
+    font-size: 20px;
+  }
+  .calc {
+    padding-block: 120px;
+  }
+  .calc .wrap {
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+  }
+  .calc h2 {
+    font-size: min(4.2vw, 64px);
+  }
+  .calc-out {
+    font-size: 26px;
+    line-height: 1.35;
+    min-height: 110px;
+  }
+  .calc-in {
+    margin-top: 34px;
+  }
+  /* privacy */
+  .plain {
+    padding-block: 70px 120px;
+  }
+  .plain dl > div {
+    grid-template-columns: 4.4fr 7.6fr;
+    gap: 56px;
+    padding: 26px 0 30px;
+  }
+  .plain dt {
+    font-size: 28px;
+  }
+  .plain dd {
+    font-size: 20px;
+  }
+}

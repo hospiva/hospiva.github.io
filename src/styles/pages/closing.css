@@ -1,0 +1,56 @@
+.close {
+  background: var(--blue);
+  color: #fff;
+  padding-block: 52px 56px;
+}
+.close .wrap {
+  display: grid;
+  gap: 18px;
+}
+.close p {
+  max-width: 36em;
+}
+.close .cta {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.close .cta .btn {
+  flex: 1 1 auto;
+  padding-inline: 12px;
+}
+.close .more {
+  margin-top: 8px;
+}
+.hand + .close,
+.every + .close {
+  background: var(--night);
+}
+@media (min-width: 640px) {
+  .close .cta .btn,
+  .pg-talk .cta .btn,
+  .pg-lost .cta .btn {
+    flex: none;
+    padding-inline: 26px;
+  }
+}
+@media (min-width: 1000px) {
+  /* end */
+  .close {
+    padding-block: 120px;
+  }
+  .close .wrap {
+    grid-template-columns: 7fr 5fr;
+    gap: 80px;
+    align-items: end;
+  }
+  .close h2 {
+    font-size: min(6.2vw, 96px);
+    line-height: 0.98;
+  }
+  .close p {
+    font-size: 20px;
+  }
+  .close .cta {
+    margin-top: 28px;
+  }
+}

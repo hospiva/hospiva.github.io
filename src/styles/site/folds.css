@@ -1,0 +1,32 @@
+/* a phone folds the details away, but only when the script can open them again */
+.fold {
+  display: none;
+}
+@media (max-width: 999px) {
+  .js .fold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .fold::after {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 0.3s var(--out);
+  }
+  .fold[aria-expanded="true"]::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .js .folded:not(.open) {
+    display: none;
+  }
+}

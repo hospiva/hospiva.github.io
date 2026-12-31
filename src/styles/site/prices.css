@@ -1,0 +1,254 @@
+.prices {
+  background: linear-gradient(#fff, var(--mist) 30%);
+  padding-block: 30px 24px;
+}
+.prices-copy p {
+  margin-top: 12px;
+  max-width: 38em;
+}
+.packs {
+  margin: 20px calc(var(--g) * -1) 0;
+}
+.pack {
+  position: relative;
+  padding: 18px var(--g) 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "id size" "who who" "price price" "btn fold" "work work";
+  gap: 0 12px;
+  border-top: 1.5px solid var(--night);
+}
+.pack-id {
+  display: contents;
+}
+.pack h3 {
+  grid-area: id;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.pack-who {
+  grid-area: who;
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.pack-tag {
+  display: none;
+}
+.pack-size {
+  grid-area: size;
+  text-align: right;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.pack-price {
+  grid-area: price;
+  margin-top: 16px;
+}
+.amount {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  white-space: nowrap;
+}
+.amount b {
+  font-size: clamp(70px, 22.6vw, 132px);
+  line-height: 0.8;
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  margin-left: -0.04em;
+  padding-bottom: 0.02em;
+}
+.amount span {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.amount i {
+  font-style: normal;
+  display: block;
+}
+.vat {
+  margin-top: 12px;
+}
+.year {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.year strong {
+  font-weight: 600;
+}
+.pack .btn {
+  grid-area: btn;
+  margin-top: 14px;
+  padding-inline: 14px;
+}
+.pack .fold {
+  grid-area: fold;
+  margin-top: 14px;
+  min-height: 56px;
+  padding-inline: 8px 4px;
+}
+.pack-work {
+  grid-area: work;
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.pack-work dt {
+  font-size: 15px;
+  color: var(--slate);
+}
+.pack-work dd {
+  line-height: 1.4;
+}
+.pack-featured {
+  background: var(--blue);
+  color: #fff;
+  border-top: 0;
+}
+.pack-featured + .pack {
+  border-top: 0;
+}
+.pack-featured .pack-work dt {
+  color: #dce4ff;
+}
+.pack:last-child {
+  border-bottom: 1.5px solid var(--night);
+}
+@media (max-width: 345px) {
+  .amount b {
+    font-size: 64px;
+  }
+  .pack {
+    grid-template-areas: "id size" "who who" "price price" "btn btn" "fold fold" "work work";
+  }
+  .pack .fold {
+    margin-top: 4px;
+    padding-inline: 0;
+  }
+}
+.prices-end {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.price-note {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.4;
+  max-width: 30em;
+}
+.prices-end .btn {
+  margin-top: 4px;
+  width: 100%;
+}
+@media (min-width: 1000px) {
+  /* prices */
+  .prices {
+    padding-block: 130px 110px;
+  }
+  .prices-copy h2 {
+    font-size: min(8.5vw, 124px);
+    line-height: 0.96;
+    white-space: nowrap;
+  }
+  .prices-copy p {
+    margin: 34px 0 0 calc((100% - 80px) * 3.1 / 12.8 + 40px);
+    font-size: 20px;
+    max-width: 34em;
+  }
+  .packs {
+    margin: 72px calc(var(--g) * -1) 0;
+  }
+  .pack {
+    grid-template-columns: minmax(0, 3.1fr) minmax(0, 6.3fr) minmax(0, 3.4fr);
+    grid-template-areas: "id price work" "size price work" "btn price work";
+    gap: 18px 40px;
+    padding: 44px var(--g) 46px;
+    align-items: start;
+  }
+  .pack-id {
+    display: block;
+    grid-area: id;
+  }
+  .pack-id p {
+    margin-top: 6px;
+    max-width: 26em;
+  }
+  .pack-tag {
+    display: block;
+    font-weight: 600;
+  }
+  .pack-price,
+  .pack-work {
+    margin-top: 0;
+  }
+  .pack-size {
+    text-align: left;
+  }
+  .pack .btn {
+    margin-top: 0;
+    padding-inline: 24px;
+    align-self: end;
+    justify-self: start;
+  }
+  .pack h3 {
+    font-size: 34px;
+  }
+  .pack-who {
+    font-size: 18px;
+  }
+  .amount b {
+    font-size: min(13.6vw, 212px);
+    line-height: 0.8;
+  }
+  .amount {
+    display: block;
+  }
+  .amount span {
+    display: block;
+    font-size: 24px;
+    margin-top: 22px;
+  }
+  .amount i {
+    display: inline;
+  }
+  .vat {
+    margin-top: 10px;
+    font-size: 20px;
+  }
+  .year {
+    margin-top: 10px;
+    font-size: 18px;
+  }
+  .pack-size {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 24px;
+  }
+  .pack-work {
+    gap: 16px;
+    padding-top: 4px;
+  }
+  .pack-featured {
+    padding-block: 60px 62px;
+  }
+  .prices-end {
+    grid-template-columns: 5fr 3.4fr 4fr;
+    gap: 56px;
+    margin-top: 52px;
+    align-items: start;
+  }
+  .prices-end .btn {
+    margin-top: 16px;
+  }
+  .price-note {
+    font-size: 26px;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+}
