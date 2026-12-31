@@ -19,7 +19,7 @@ import {
   visitsOf,
 } from "@/model/offer.ts";
 import { euro, fill } from "@/model/text.ts";
-import { all, clicked, copyOf, create, enable, focusOn, get, press, read } from "@/scripts/dom.ts";
+import { all, clicked, copyOf, create, enable, focusOn, get, press, read, whenRestored } from "@/scripts/dom.ts";
 import { motion, whenSeen } from "@/scripts/stages.ts";
 import { offerLine } from "./offer-line.ts";
 
@@ -139,6 +139,9 @@ export function startOffer(panel: HTMLElement): void {
   drawChoice();
   drawLines();
   enable(panel);
+  whenRestored(() => {
+    if (markedVisit() !== offer.visit) show(selectVisit(offer, markedVisit()));
+  });
   if (motion && !guided) playOnce();
 
   /** The plan writes itself when the chart comes into view. Any touch ends the play with the finished plan. */

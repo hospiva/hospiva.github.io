@@ -92,3 +92,21 @@ test("the choices a browser restores and the result belong together", async ({ p
   const restored = await panel.getByRole("radio", { name: "Can Demir" }).isChecked();
   await expect(panel.locator("[data-confirm]")).toBeEnabled({ enabled: restored });
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const)
+  test(`a treatment goes to the visit that a browser restores, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    const offer = page.locator("#teklif");
+    const third = offer.getByRole("radio", { name: "3. geliş" });
+    await third.check();
+    await page.goto("/gizlilik/");
+    await page.goBack();
+    await page.waitForLoadState("load");
+    const restored = await third.isChecked();
+    test.info().annotations.push({ type: "restored", description: String(restored) });
+    await offer.locator('[data-tooth="11"]').press("Enter");
+    await offer.locator('[data-treatment="extraction"]').press("Enter");
+    await expect(third).toBeChecked({ checked: restored });
+    await expect(offer.locator(".visit-head.v-3")).toHaveCount(restored ? 1 : 0);
+  });
