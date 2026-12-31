@@ -1,0 +1,141 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { createLeadList, type Lead, nextAction, tonesOf, waitingText } from "@/model/leads.ts";
+import { toneOf, waitingLabel } from "@/model/waiting.ts";
+import Avatar from "./Avatar.astro";
+import Choice from "./Choice.astro";
+
+interface Props {
+  copy: SiteCopy;
+  leads: readonly Lead[];
+  /** Unique on the page. Groups the choices of the contact form. */
+  id: string;
+  /** The first lead starts with its form open. */
+  open?: boolean;
+  /** False for a list that only shows the waiting time. */
+  actions?: boolean;
+  /** Shows how the waiting times are spread. */
+  spread?: boolean;
+}
+
+const { copy, leads, id, open = false, actions = true, spread = false } = Astro.props;
+const { interpreters } = copy;
+const text = copy.leads;
+const form = text.contactForm;
+const list = createLeadList(leads);
+const [ownerBefore, ownerAfter] = text.owner.split("{name}");
+---
+
+{/* The parent carries data-leads with what the script needs. */}
+<div class="panel-head">
+  <h3>{text.title}</h3>
+  <p data-count>{waitingText(list, text)}</p>
+  {spread && (
+    <div class="dist" data-spread aria-hidden="true">
+      {tonesOf(list)
+        .toReversed()
+        .map((tone) => (
+          <i class={`t-${tone}`}></i>
+        ))}
+    </div>
+  )}
+</div>
+<p class="log-line" data-status role="status"></p>
+<ul data-rows>
+  {list.leads.map((lead) => {
+    const action = nextAction(lead);
+    const label = open ? text.cancel : text[action];
+    return (
+      <li class={`row t-${toneOf(lead.minutes)}`} data-lead={lead.id}>
+        <div class="row-main">
+          <Avatar name={lead.name} />
+          <div>
+            <p class="row-name">{lead.name}</p>
+            <p class="row-sub">
+              {lead.country}, {lead.language}
+            </p>
+            <p class="row-sub">
+              <span data-holder>
+                {lead.owner ? (
+                  <Fragment>
+                    {ownerBefore}
+                    <strong>{lead.owner}</strong>
+                    {ownerAfter}
+                  </Fragment>
+                ) : (
+                  text.unassigned
+                )}
+              </span>
+            </p>
+          </div>
+          <div class="row-wait">
+            <b data-waited>{waitingLabel(lead.minutes, text.units)}</b>
+            <span class="pill" data-tone-name>
+              {text.tones[toneOf(lead.minutes)]}
+            </span>
+          </div>
+          {actions && (
+            <button
+              type="button"
+              class:list={["pbtn", open && "alt"]}
+              data-toggle
+              aria-expanded={open}
+              aria-label={`${lead.name}, ${label}`}
+              disabled
+            >
+              {label}
+            </button>
+          )}
+        </div>
+        {actions && (
+          <>
+            <div class="sheet" data-sheet="assign" hidden={!(open && action === "assign")}>
+              <p class="q">{text.assignQuestion}</p>
+              <div class="chips">
+                {interpreters.map(({ name }) => (
+                  <button type="button" class="chip" data-owner={name} disabled>
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <button type="button" class="pbtn alt cancel" data-cancel disabled>
+                {text.cancel}
+              </button>
+            </div>
+            <div class="sheet" data-sheet="contact" hidden={!(open && action === "contact")}>
+              <Choice
+                question={form.channel.question}
+                answers={form.channel.answers}
+                name={`${id}-${lead.id}-channel`}
+                preselected={0}
+              />
+              <Choice
+                question={form.result.question}
+                answers={form.result.answers}
+                name={`${id}-${lead.id}-result`}
+                preselected={0}
+              />
+              <Choice
+                question={form.next.question}
+                answers={form.next.answers}
+                name={`${id}-${lead.id}-next`}
+                preselected={form.next.preselected}
+                data-next
+              />
+              <button type="button" class="pbtn full" data-save disabled>
+                {form.save}
+              </button>
+              <button type="button" class="pbtn alt cancel" data-cancel disabled>
+                {text.cancel}
+              </button>
+            </div>
+          </>
+        )}
+      </li>
+    );
+  })}
+</ul>
+<div class="done" data-done hidden>
+  <b>{text.done.title}</b>
+  <p class="row-sub">{text.done.text}</p>
+</div>

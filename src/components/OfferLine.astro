@@ -1,0 +1,32 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { offerLine, type OfferLineView } from "./offer-line.ts";
+import type { PlanLine } from "@/model/offer.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  copy: SiteCopy["offer"];
+  line: PlanLine;
+  /** The empty form for lines that the script adds. */
+  template?: boolean;
+}
+
+const { copy, line, template = false } = Astro.props;
+const empty: OfferLineView = { name: "", teeth: "", count: "", amount: "", remove: "" };
+const view = template ? empty : offerLine(line, copy);
+---
+
+<div class="ln">
+  <span class={template ? "ic" : `ic ic-${line.kind}`}>
+    <Icon name={line.kind} />
+  </span>
+  <div>
+    <b>{view.name}</b>
+    <small>{view.teeth}</small>
+    <small>{view.count}</small>
+  </div>
+  <span class="amt">{view.amount}</span>
+  <button type="button" data-remove aria-label={view.remove || undefined} disabled={!template}>
+    <Icon name="remove" />
+  </button>
+</div>

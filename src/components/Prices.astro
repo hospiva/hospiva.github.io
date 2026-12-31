@@ -1,0 +1,86 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
+import { priceLabels } from "@/model/pricing.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+import PriceAmount from "./PriceAmount.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { contact, home, pricing } = copy;
+const work = ["setup", "import", "training"] as const;
+---
+
+<section class="prices" id="fiyatlar" aria-labelledby="h-fiyat" data-tone="light">
+  <div class="wrap">
+    <div class="prices-copy">
+      <h2 id="h-fiyat">{pricing.heading}</h2>
+      <p>{pricing.text}</p>
+    </div>
+    <div class="packs">
+      {pricing.packages.map((one, index) => {
+        const price = priceLabels(one, pricing.labels, pricing.terms);
+        const title = `paket-${index + 1}`;
+        const details = `paket-${index + 1}-dahil`;
+        return (
+          <article class:list={["pack", one.label && "pack-featured"]} aria-labelledby={title}>
+            <div class="pack-id">
+              <h3 id={title}>{one.name}</h3>
+              {one.label && <p class="pack-tag">{one.label}</p>}
+              <p class="pack-who wide">{one.audience}</p>
+            </div>
+            <div class="pack-price">
+              <PriceAmount copy={pricing.labels} monthly={price.monthly} gross={price.monthlyGross} />
+              <p class="year">
+                <strong>{price.yearly}</strong>
+                <br />
+                {price.yearlyGross}
+              </p>
+            </div>
+            <div class="pack-size">
+              <p>{price.users}</p>
+              <p>{one.features.branches}</p>
+            </div>
+            <dl class="pack-work folded" id={details}>
+              {work.map((feature) => (
+                <div>
+                  <dt>{pricing.featureNames[feature]}</dt>
+                  <dd>{one.features[feature]}</dd>
+                </div>
+              ))}
+            </dl>
+            <a
+              class:list={["btn", one.label ? "btn-light" : "btn-main"]}
+              data-primary
+              href={whatsappLink(contact.phone, one.whatsappText)}
+            >
+              {one.action}
+            </a>
+            <button type="button" class="fold script-only" data-fold aria-expanded="false" aria-controls={details}>
+              {home.prices.fold}
+              <span class="vh">, {one.name}</span>
+            </button>
+          </article>
+        );
+      })}
+    </div>
+    <div class="prices-end">
+      <p class="price-note">{pricing.note}</p>
+      <div>
+        <p>{home.prices.setup}</p>
+        <a class="more" href={paths.pricing}>
+          {home.prices.link}
+        </a>
+      </div>
+      <div>
+        <p class="wide">{pricing.between}</p>
+        <a class="btn btn-edge" data-primary href={whatsappLink(contact.phone, contact.messages.undecided)}>
+          {pricing.undecided}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

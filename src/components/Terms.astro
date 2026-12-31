@@ -1,0 +1,30 @@
+---
+import Hours from "./Hours.astro";
+
+interface Props {
+  id: string;
+  heading: string;
+  /** A text may have a place for {hours}. */
+  items: readonly { title: string; text: string }[];
+  hours: string;
+  class?: string;
+}
+
+const { id, heading, items, hours, class: className } = Astro.props;
+---
+
+<section class:list={["terms", className]} aria-labelledby={id} data-tone="light">
+  <div class="wrap">
+    <h2 id={id}>{heading}</h2>
+    <dl>
+      {items.map(({ title, text }) => (
+        <div>
+          <dt>{title}</dt>
+          <dd>
+            <Hours hours={hours} text={text} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

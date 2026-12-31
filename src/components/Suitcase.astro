@@ -1,0 +1,36 @@
+---
+import suitcase from "@/assets/images/suitcase.avif";
+import fallback from "@/assets/images/suitcase.jpg";
+import small from "@/assets/images/suitcase-m.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import Picture from "./Picture.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { suitcase: text } = copy.home;
+---
+
+<section class="case" id="bavul" aria-labelledby="h-bavul" data-tone="dark">
+  <div class="pin">
+    <div class="case-pic">
+      <Picture wide={suitcase} small={small} when="(max-width: 999px)" fallback={fallback} alt={text.picture} />
+      <span class="case-dark" aria-hidden="true"></span>
+    </div>
+    <div class="case-copy">
+      <h2 id="h-bavul">{text.heading}</h2>
+      <p>{text.text}</p>
+      <dl>
+        {copy.offer.extras.map(({ name, value }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="sample">{text.note}</p>
+    </div>
+  </div>
+</section>

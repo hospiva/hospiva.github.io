@@ -1,173 +1,100 @@
 ---
-import type { ImageMetadata } from "astro";
-import { getImage } from "astro:assets";
+import poster from "@/assets/images/answer.avif";
+import posterFallback from "@/assets/images/answer.jpg";
+import posterSmall from "@/assets/images/answer-m.avif";
 import type { SiteCopy } from "@/content/index.ts";
 import type { FilmData } from "./film.ts";
-import type { FilmFootage, FilmPosters } from "./film-files.ts";
+import { type FilmSize, filmFiles } from "./film-files.ts";
+import Heading from "./Heading.astro";
+import Icon from "./Icon.astro";
+import Picture from "./Picture.astro";
 
 interface Props {
-  posters: FilmPosters;
-  copy: SiteCopy["film"];
-  /** Without footage the poster stands alone, with one caption and no buttons. */
-  footage?: FilmFootage | null;
+  copy: SiteCopy;
+  /** Name of the files in src/assets/film. */
+  name: string;
 }
 
-const { posters, copy, footage } = Astro.props;
-const caption = copy.cues[copy.posterCue];
-if (!caption) throw new Error("The poster needs a cue");
-
-const data: FilmData = {
-  cues: copy.cues,
-  labels: { play: copy.play, pause: copy.pause, mute: copy.mute, unmute: copy.unmute },
-};
-
-async function images(src: ImageMetadata, sizes: number[]) {
-  const widths = sizes.filter((width) => width <= src.width);
-  const options = { src, width: src.width, widths, layout: "none" as const };
-  const [avif, jpeg] = await Promise.all([
-    getImage({ ...options, format: "avif" }),
-    getImage({ ...options, format: "jpeg" }),
-  ]);
-  return { avif: avif.srcSet.attribute || avif.src, jpeg: jpeg.srcSet.attribute || jpeg.src, src: jpeg.src };
-}
-
-const mobile = await images(posters.mobile, [540, 810, 1080]);
-const desktop = await images(posters.desktop, [960, 1440, 1920]);
-const wide = "(min-width: 640px)";
-const wideSize = { width: posters.desktop.width, height: posters.desktop.height };
-
-const types = { av1: 'video/mp4; codecs="av01.0.08M.08"', h264: 'video/mp4; codecs="avc1.640028"' };
-const sources =
-  footage &&
-  (["mobile", "desktop"] as const).flatMap((size) =>
-    (["av1", "h264"] as const).map((codec) => ({ size, src: footage.files[size][codec], type: types[codec] })),
-  );
+const { copy, name } = Astro.props;
+const { film, messaging } = copy;
+const files = filmFiles(name);
+const sizes: FilmSize[] = ["desktop", "mobile"];
+const { cues, closesAt, play, pause, mute, unmute } = film;
+const data: FilmData = { cues, closesAt, labels: { play, pause, mute, unmute } };
+const posterCue = cues[film.posterCue];
+if (!posterCue) throw new Error("The poster needs a cue");
 ---
 
-<div data-film={JSON.stringify(data)}>
-  <figure aria-label={footage ? copy.label : undefined}>
-    <div class="picture">
-      <picture>
-        <source media={wide} type="image/avif" srcset={desktop.avif} sizes="100vw" {...wideSize} />
-        <source media={wide} srcset={desktop.jpeg} sizes="100vw" {...wideSize} />
-        <source type="image/avif" srcset={mobile.avif} sizes="100vw" />
-        <img
-          src={mobile.src}
-          srcset={mobile.jpeg}
-          sizes="100vw"
-          width={posters.mobile.width}
-          height={posters.mobile.height}
-          alt={copy.posterAlt}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      {/* The script gives the sources their address, so that nothing loads before it is wanted. */}
-      {sources && (
-        <video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true">
-          {sources.map(({ size, src, type }) => (
-            <source data-size={size} data-src={src} type={type} />
-          ))}
-        </video>
-      )}
-      <div class="caption" aria-hidden="true" data-caption>
-        <p lang={caption.voice?.lang} data-voice>
-          {caption.voice?.text}
+{/* The film: night turns into light. Without footage the poster with its line stays. */}
+<section class="film" id="film" aria-labelledby="h-film" data-film={JSON.stringify(data)} data-tone="dark">
+  <div class="film-head">
+    <Heading as="h2" id="h-film" lines={film.heading} />
+    <p>
+      {messaging.whoTalks} <span class="wide">{film.text}</span>
+    </p>
+  </div>
+  <div class="film-screen">
+    <figure class="film-frame" aria-label={film.label} data-frame>
+      <Picture
+        class="film-pic"
+        wide={poster}
+        small={posterSmall}
+        when="(max-width: 639px)"
+        fallback={posterFallback}
+        alt={film.posterAlt}
+      />
+      <video muted playsinline preload="none" tabindex="-1">
+        {sizes.map((size) => (
+          <>
+            <source data-src={files[size].av1} type='video/mp4; codecs="av01.0.08M.10"' data-size={size} />
+            <source data-src={files[size].h264} type="video/mp4" data-size={size} />
+          </>
+        ))}
+      </video>
+      <div class="film-cap" data-caption>
+        <p lang={posterCue.voice?.lang} data-voice>
+          {posterCue.voice?.text}
         </p>
-        <p>
-          <span data-text>{caption.text}</span>
-        </p>
+        <p data-plate>{posterCue.text}</p>
       </div>
+      <span class="film-light" aria-hidden="true" data-light></span>
+      <div class="film-end">
+        <p>{film.closing.text}</p>
+        <a class="btn btn-main" href="#ekran">
+          {film.closing.link}
+        </a>
+      </div>
+    </figure>
+    <div class="film-ctl script-only">
+      <button type="button" data-play>
+        <Icon name="play" />
+        <span>{play}</span>
+      </button>
+      <button type="button" data-replay>
+        <Icon name="replay" />
+        <span>{film.replay}</span>
+      </button>
+      <button type="button" data-sound>
+        <Icon name="mute" />
+        <span>{unmute}</span>
+      </button>
     </div>
-    {footage && (
-      <div class="controls">
-        <button type="button" data-play hidden>
-          {copy.play}
-        </button>
-        {footage.sound && (
-          <button type="button" data-sound hidden>
-            {copy.unmute}
-          </button>
-        )}
-      </div>
-    )}
-  </figure>
-  <details>
-    <summary>{copy.textTitle}</summary>
+  </div>
+  <details class="film-text">
+    <summary>{film.textTitle}</summary>
     <ol>
-      {copy.cues.map((cue) => (
+      {cues.map((cue) => (
         <li>
-          <p>{cue.picture}</p>
-          {cue.voice && <p lang={cue.voice.lang}>{cue.voice.text}</p>}
-          <p>
-            <strong>{cue.text}</strong>
-          </p>
+          <b>{cue.speaker}</b>
+          {cue.voice && (
+            <p lang={cue.voice.lang} data-voice>
+              {cue.voice.text}
+            </p>
+          )}
+          <p data-plate>{cue.text}</p>
         </li>
       ))}
     </ol>
+    <p>{film.fictional}</p>
   </details>
-</div>
-
-<script>
-  import { startFilm } from "@/components/film.ts";
-
-  for (const film of document.querySelectorAll<HTMLElement>("[data-film]")) startFilm(film);
-</script>
-
-<style>
-  figure {
-    margin: 0;
-  }
-
-  .picture {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-  }
-
-  img,
-  video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* The poster stays until the first frame is there. */
-  video {
-    opacity: 0;
-  }
-
-  [data-started] video {
-    opacity: 1;
-  }
-
-  .caption {
-    position: absolute;
-    inset: auto 0 1rem;
-    padding-inline: 1rem;
-    text-align: center;
-  }
-
-  .caption p {
-    margin: 0;
-    color: CanvasText;
-  }
-
-  .caption p:empty {
-    display: none;
-  }
-
-  .caption p,
-  .caption span {
-    background: Canvas;
-  }
-
-  /* The width where the wide cut begins also stands in film.ts. */
-  @media (min-width: 640px) {
-    .picture {
-      aspect-ratio: 16 / 9;
-    }
-  }
-</style>
+</section>

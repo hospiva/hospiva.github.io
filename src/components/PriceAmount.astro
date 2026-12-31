@@ -1,0 +1,22 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+
+interface Props {
+  copy: SiteCopy["pricing"]["labels"];
+  /** The net monthly amount and the gross one. */
+  monthly: string;
+  gross: string;
+  /** Keeps the unit and the month on one line at every width. */
+  oneLine?: boolean;
+}
+
+const { copy, monthly, gross, oneLine = false } = Astro.props;
+---
+
+<p class="amount">
+  <b>{monthly}</b>{" "}
+  <span>
+    {copy.unit} {oneLine ? copy.perMonth : <i>{copy.perMonth}</i>}
+  </span>
+</p>
+<p class="vat">{gross}</p>

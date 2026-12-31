@@ -1,0 +1,62 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+import Hours from "./Hours.astro";
+import type { HelperData } from "./message-helper.ts";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { contact, helper } = copy;
+const { who, wish, opening } = helper;
+const { general } = contact.messages;
+const data: HelperData = { who, wish, opening, general, phone: contact.phone };
+const questions = [
+  { name: "who", ...who },
+  { name: "wish", ...wish },
+];
+---
+
+<div class="helper" data-message-helper={JSON.stringify(data)}>
+  <div class="helper-q script-only">
+    <h3>{helper.heading}</h3>
+    <p>
+      {helper.text} <span class="wide">{helper.editable}</span>
+    </p>
+    {questions.map(({ name, question, answers }) => (
+      <fieldset>
+        <legend>{question}</legend>
+        <div class="picks">
+          {answers.map(({ label }, index) => (
+            <label>
+              <input type="radio" name={name} value={index} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <div class="helper-m">
+    <p class="helper-t" id="mesaj">
+      {helper.label}
+    </p>
+    <p class="helper-msg" data-text aria-live="polite" aria-labelledby="mesaj">
+      {general}
+    </p>
+    <a class="btn btn-main" data-primary data-send href={whatsappLink(contact.phone, general)}>
+      {helper.open}
+    </a>
+    <p class="helper-s">{helper.note}</p>
+    <p class="helper-c">
+      <a href={`tel:${contact.phone}`}>
+        {contact.call}: {contact.phoneLabel}
+      </a>
+      <span>
+        <Hours hours={contact.hoursLabel} />
+      </span>
+    </p>
+  </div>
+</div>

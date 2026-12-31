@@ -1,0 +1,21 @@
+---
+import logo from "@/assets/dentasay.svg?raw";
+import type { SiteCopy } from "@/content/index.ts";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { firstCustomer } = Astro.props.copy.home;
+const drawing = logo.replace("<svg ", `<svg class="dsay" role="img" aria-label="${firstCustomer.name}" `);
+---
+
+<section class="ref" id="musteri" aria-labelledby="h-ref" data-tone="light">
+  <div class="wrap">
+    <Fragment set:html={drawing} />
+    <div>
+      <h2 id="h-ref">{firstCustomer.heading}</h2>
+      <p>{firstCustomer.text}</p>
+    </div>
+  </div>
+</section>

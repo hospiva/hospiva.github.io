@@ -1,0 +1,76 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { createApproval } from "@/model/approval.ts";
+import { approvalView } from "./approval-view.ts";
+import Room from "./Room.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { approval } = copy;
+const { approval: text } = copy.home;
+const start = createApproval(approval.start, approval.rules);
+const view = approvalView(start, approval);
+---
+
+{/* Night, once more: the door the owner opens. */}
+<section
+  class="gate"
+  id="onay"
+  aria-labelledby="h-onay"
+  data-approval={JSON.stringify(approval)}
+  data-state={view.status}
+  data-at={view.at}
+  data-tone="dark"
+>
+  <Room class="gate-room" alt="">
+    <span slot="door" class="paper" aria-hidden="true">
+      <b data-version>{view.sheet.version}</b>
+      <span data-discount>{view.sheet.discount}</span>
+      <strong data-amount>{view.sheet.amount}</strong>
+      <em>{approval.waitingLabel}</em>
+    </span>
+  </Room>
+  <div class="gate-in">
+    <h2 id="h-onay">{text.heading}</h2>
+    <p>{text.text}</p>
+    <div class="panel gate-panel">
+      <div class="script-only" role="group" aria-labelledby="q-indirim">
+        <p class="q" id="q-indirim">
+          {approval.question}
+        </p>
+        <div class="seg" data-discounts>
+          {approval.discounts.map((discount) => (
+            <label>
+              <input type="radio" name="discount" value={discount} checked={discount === approval.start.discount} />
+              <span>%{discount}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <p class={`note t-${view.tone}`} data-note role="status">
+        {view.text}
+      </p>
+      <div class="acts script-only" data-actions>
+        {view.actions.map(({ action, label }, index) => (
+          <button type="button" class:list={["pbtn", index > 0 && "alt"]} data-action={action}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+    <button type="button" class="fold script-only" data-fold aria-expanded="false" aria-controls="kurallar">
+      {approval.rulesTitle}
+    </button>
+    <div class="gate-rules folded" id="kurallar">
+      <p>{approval.approvalDrops}</p>
+      <p>{approval.lockedVersion}</p>
+    </div>
+    <p class="sample">{approval.note}</p>
+  </div>
+</section>
+<div class="spill" aria-hidden="true">
+  <span></span>
+</div>

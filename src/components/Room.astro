@@ -1,0 +1,54 @@
+---
+import closedSmall from "@/assets/images/room-closed-m.avif";
+import closed from "@/assets/images/room-closed.avif";
+import fallback from "@/assets/images/room-open.jpg";
+import openSmall from "@/assets/images/room-open-m.avif";
+import open from "@/assets/images/room-open.avif";
+import first from "@/assets/images/off-1.avif";
+import second from "@/assets/images/off-2.avif";
+import third from "@/assets/images/off-3.avif";
+import Picture from "./Picture.astro";
+
+interface Props {
+  class: string;
+  alt: string;
+  /** The room of the first screen loads at once. */
+  first?: boolean;
+}
+
+const { class: className, alt, first: isFirst = false } = Astro.props;
+const when = "(max-aspect-ratio: 1/1)";
+const loading = isFirst ? "soon" : "lazy";
+---
+
+{/* The same photograph twice: the lit room lies over the closed one and shows through the moving door. */}
+<div class:list={["room", className]} data-room-box>
+  <Picture
+    class="ph"
+    wide={closed}
+    small={closedSmall}
+    when={when}
+    fallback={fallback}
+    alt=""
+    loading={isFirst ? "first" : "lazy"}
+  />
+  <div class="open">
+    <Picture class="ph" wide={open} small={openSmall} when={when} fallback={fallback} alt={alt} loading={loading} />
+  </div>
+  <span class="leaf">
+    <slot name="door" />
+  </span>
+  {/* A dark screen for each phone, shown when its patient no longer waits. */}
+  {[first, second, third].map((picture, index) => (
+    <img
+      class={`off off-${index + 1}`}
+      src={picture.src}
+      alt=""
+      width={picture.width}
+      height={picture.height}
+      loading={isFirst ? undefined : "lazy"}
+      decoding="async"
+    />
+  ))}
+  <slot />
+</div>

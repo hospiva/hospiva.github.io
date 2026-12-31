@@ -1,0 +1,86 @@
+---
+import sophieWide from "@/assets/images/sophie.avif";
+import sophieFallback from "@/assets/images/sophie.jpg";
+import sophieSmall from "@/assets/images/sophie-m.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import { waitingLabel } from "@/model/waiting.ts";
+import ContactButtons from "./ContactButtons.astro";
+import Heading from "./Heading.astro";
+import Picture from "./Picture.astro";
+import Room from "./Room.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { room, sophie } = copy.home;
+const holder = (owner: string | null) => copy.interpreters.find(({ name }) => name === owner)?.at ?? room.unassigned;
+---
+
+{/* Night: the room, then the person behind the first phone. */}
+<div
+  class="act"
+  id="salon"
+  data-act={JSON.stringify({ clock: sophie.clock, units: copy.leads.units })}
+  data-tone="dark"
+>
+  <div class="pin">
+    <section class="hero" aria-labelledby="h-salon" data-hero>
+      <Room class="hero-room" alt={room.picture} first>
+        <ul class="waiting" aria-label={room.listLabel}>
+          {copy.leads.sample.map((lead) => (
+            <li>
+              <b>{waitingLabel(lead.minutes, copy.leads.units)}</b>
+              <span>
+                {lead.name.split(" ")[0]}, {lead.country}
+              </span>
+              <span>{holder(lead.owner)}</span>
+            </li>
+          ))}
+        </ul>
+      </Room>
+      <div class="hero-copy">
+        <Heading as="h1" id="h-salon" lines={room.heading} />
+      </div>
+      <div class="hero-act">
+        <p>{room.lead}</p>
+        <ContactButtons copy={copy.contact} message="general" ground="dark" />
+        <a class="more" href="#fiyatlar">
+          {copy.contact.seePrices}
+        </a>
+      </div>
+      <p class="hero-door" aria-hidden="true">
+        {room.door}
+      </p>
+      <p class="sample hero-sample">{copy.notes.sample}</p>
+    </section>
+
+    <section class="sophie" aria-labelledby="h-sophie" data-sophie>
+      <div class="sophie-pic">
+        <Picture
+          wide={sophieWide}
+          small={sophieSmall}
+          when="(max-width: 899px)"
+          fallback={sophieFallback}
+          alt={sophie.picture}
+          loading="soon"
+        />
+      </div>
+      <div class="sophie-copy">
+        <p class="clock">
+          <span data-clock aria-hidden="true">
+            {waitingLabel(sophie.clock.to, copy.leads.units)}
+          </span>
+          <span class="vh">{sophie.clock.spoken}</span>
+        </p>
+        <h2 id="h-sophie">{sophie.heading}</h2>
+        <p>{sophie.text}</p>
+        <a class="more" href="#ekran">
+          {sophie.link}
+        </a>
+      </div>
+      <span class="sophie-glow" aria-hidden="true"></span>
+    </section>
+  </div>
+</div>

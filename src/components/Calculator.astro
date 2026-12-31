@@ -1,0 +1,39 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import type { CalculatorData } from "./calculator.ts";
+
+interface Props {
+  copy: SiteCopy["pricing"];
+}
+
+const { calculator, packages, terms } = Astro.props.copy;
+const data: CalculatorData = {
+  terms,
+  packages: packages.map(({ name, monthly }) => ({ name, monthly })),
+  preselected: calculator.preselected,
+  result: calculator.result,
+};
+---
+
+<section class="calc script-only" aria-labelledby="h-hesap" data-calculator={JSON.stringify(data)} data-tone="light">
+  <div class="wrap">
+    <div>
+      <h2 id="h-hesap">{calculator.heading}</h2>
+      <p>{calculator.note}</p>
+    </div>
+    <div class="calc-do">
+      <div class="seg" role="group" aria-label={calculator.packageQuestion} data-packages>
+        {packages.map(({ name }, index) => (
+          <button type="button" data-package={index} aria-pressed={index === calculator.preselected}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <label class="calc-in">
+        <span>{calculator.field}</span>
+        <input type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="0" />
+      </label>
+      <p class="calc-out" role="status" data-result></p>
+    </div>
+  </div>
+</section>
