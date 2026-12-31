@@ -61,8 +61,8 @@ export const patientData = {
         text: "Röntgen görüntüleyici yakınlaştırır, parlaklığı ve kontrastı ayarlar. Yorum hekiminizindir.",
       },
       {
-        title: "Sunucu ve sözleşme bu sayfada yazmıyor.",
-        text: "Verinin nerede tutulduğunu, nasıl silineceğini ve sözleşmeyi görüşmede sorun.",
+        title: "Sunucuyu ve sözleşmeyi görüşmede sorun.",
+        text: "Verinin nerede tutulduğunu ve nasıl silineceğini de orada konuşuruz.",
       },
     ],
   },
