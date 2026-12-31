@@ -394,6 +394,25 @@
     padding-block: 0;
   }
 }
+/*
+ * The demo page on the narrower of these phones, from 812px on the two lines fit: headline and sentence take one line
+ * each across the wall, so both buttons end above the skirting board. The labels shrink with the picture.
+ */
+@media (min-aspect-ratio: 1/1) and (min-width: 560px) and (max-width: 811px) {
+  .pg-talk .pg-copy {
+    right: var(--g);
+    width: auto;
+  }
+  .pg-talk h1 span {
+    display: inline;
+  }
+  .pg-talk .pg-copy p {
+    margin-top: 6px;
+  }
+  .pg-talk .who {
+    font-size: min(22px, 3.2vw);
+  }
+}
 @media (min-width: 900px) and (min-height: 520px) and (min-aspect-ratio: 1/1) {
   .pg-head {
     padding-top: 0;

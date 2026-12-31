@@ -54,3 +54,23 @@ for (const [state, time] of [
       expect.soft(await faintWords(page, hours, 4.5), `${width}x${height}`).toEqual({});
     }
   });
+
+test("/demo/ on a phone lying on its side: the phone button can be read and both buttons are in the window", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [667, 375],
+    [740, 360],
+  ] as const) {
+    await open(page, "/demo/", width, height);
+    const call = page.locator(".pg-talk .cta a[href^='tel:']");
+    expect.soft(await faintWords(page, call, 4.5), `${width}x${height}`).toEqual({});
+  }
+  await open(page, "/demo/", 568, 320);
+  const buttons = await page.locator(".pg-talk .cta a").all();
+  expect(buttons).toHaveLength(2);
+  for (const button of buttons) {
+    await expect.soft(button).toBeInViewport({ ratio: 1 });
+    expect.soft((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+});
