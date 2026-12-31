@@ -56,7 +56,14 @@ const waiting = [
         <Moment id={id} moment={moment} />
         <div class="mo-ui">
           <div class="panel" data-leads={leadsData(copy.leads, sophieAt(moment.lead))}>
-            <LeadsPanel copy={copy} leads={sophieAt(moment.lead)} id={id} actions={actions} open={actions} />
+            <LeadsPanel
+              copy={copy}
+              leads={sophieAt(moment.lead)}
+              id={id}
+              actions={actions}
+              open={actions}
+              nextFollowUp={copy.howItWorks.nextFollowUp}
+            />
           </div>
           <p class="sample">{notes.sample}</p>
         </div>

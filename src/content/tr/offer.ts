@@ -67,5 +67,5 @@ export const offer = {
   foldEmpty: "Henüz satır yok",
   note: "Örnek veri, tutarlar kurgudur.",
   /** Follows the note where there is room. */
-  screenNote: "Hospiva bugün bilgisayar ekranı için tasarlandı; telefonda şemayı bölge bölge gösteriyoruz.",
+  screenNote: "Hospiva bilgisayar ekranı için tasarlandı; telefonda şemayı bölge bölge gösteriyoruz.",
 };

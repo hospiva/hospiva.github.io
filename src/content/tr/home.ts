@@ -72,13 +72,12 @@ export const home = {
     items: [
       {
         question: "Telefondan kullanılır mı?",
-        answer:
-          "Telefonda açılır, ama günlük iş için bilgisayar gerekir. Hospiva bugün bilgisayar ekranı için tasarlandı.",
+        answer: "Telefonda açılır, ama günlük iş için bilgisayar gerekir. Hospiva bilgisayar ekranı için tasarlandı.",
       },
       {
         question: "Klinik programımın yerine geçer mi?",
         answer:
-          "Hayır. Hospiva bir sağlık turizmi CRM’idir, talepten teklife kadarki işi tutar. Kliniğinizin hasta takip programı çalışmaya devam eder.",
+          "Hayır. Hospiva bir sağlık turizmi CRM’idir, talepten teklife kadarki işi yürütür. Kliniğinizin hasta takip programı çalışmaya devam eder.",
       },
       { question: messaging.importQuestion, answer: messaging.importAnswer },
       {

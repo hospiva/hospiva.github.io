@@ -53,7 +53,7 @@ export const tr = {
   privacy,
   notFound: {
     meta: { title: "Sayfa bulunamadı | Hospiva", description: "Aradığınız sayfa burada değil." },
-    heading: ["Bu sandalye", "boş."],
+    heading: ["Bu koltuk", "boş."],
     picture: "Karanlık bekleme salonunda boş bir koltuk.",
     lead: "Aradığınız sayfa burada değil. Adres değişmiş ya da yanlış yazılmış olabilir.",
     back: "Ana sayfaya dönün",

@@ -7,8 +7,17 @@ test("how it works: Sophie is assigned, called, and leaves the list", async ({ p
   await assignment.getByRole("button", { name: "Elif Kaya" }).click();
   await expect(assignment.getByRole("status")).toHaveText("Sophie Martin, Elif Kaya adlı tercümana atandı.");
   await call.getByRole("button", { name: "Kaydet ve Hastalar’a taşı" }).click();
-  await expect(call.getByRole("status")).toHaveText("Sophie Martin Hastalar’a geçti. Sonraki takip: yarın 10:00.");
+  await expect(call.getByRole("status")).toHaveText("Sophie Martin Hastalar’a geçti. Sonraki takip: 2 gün sonra.");
   await expect(call.getByText("Hepsiyle ilk temas kuruldu")).toBeVisible();
+});
+
+test("how it works: the preselected follow-up is the day on which the story goes on", async ({ page }) => {
+  await page.goto("/nasil-calisir/");
+  const day = (id: string) => page.locator(".mo", { has: page.locator(`#${id}`) }).locator(".when i");
+  await expect(day("an-3")).toHaveText("Salı");
+  await expect(day("an-4")).toHaveText("Perşembe");
+  for (const id of ["an-2", "an-3"])
+    await expect(page.locator(`[name^="${id}-"][name$="-next"]:checked`)).toHaveValue("2 gün sonra");
 });
 
 test("how it works: postponing needs a reason", async ({ page }) => {

@@ -38,7 +38,7 @@ const team: PricePackage = {
   users: 8,
   features: {
     branches: oneBranch,
-    setup: "Ayrıca aşamaları kendi işleyişinize göre düzenleriz",
+    setup: "Tek Klinik kurulumuna ek olarak aşamaları kendi işleyişinize göre düzenleriz",
     import: "Excel listenizden 2.000 kayda kadar",
     form: "Bir formun API bağlantısında yazılımcınıza destek veririz",
     training: "4 saat, çevrimiçi",
@@ -55,7 +55,7 @@ const branches: PricePackage = {
   users: 20,
   features: {
     branches: "5 şubeye kadar",
-    setup: "Ayrıca şubelerinizi ve her şubenin ekibini tanımlarız",
+    setup: "Geniş Ekip kurulumuna ek olarak şubelerinizi ve her şubenin ekibini tanımlarız",
     import: "Excel listenizden 5.000 kayda kadar",
     form: "Üç forma kadar API bağlantısında yazılımcınıza destek veririz",
     training: "8 saat, çevrimiçi, şubelere bölünebilir",
@@ -103,7 +103,7 @@ export const pricing = {
   },
   /** Stands directly below the packages in the size of the body text. */
   note: "Fiyatlar bilgi içindir. Kesin teklifi görüşmeden sonra yazılı veririz.",
-  undecided: "Kararsızsanız sorun",
+  undecided: "Kararsızsanız bize sorun",
   payment: {
     heading: "Ödemenin iki yolu var.",
     rows: [

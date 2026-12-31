@@ -21,6 +21,8 @@ export const howItWorks = {
       "Sophie Fransa’dan yazdı. Talebi havuza düştü, tercümana atandı, takibi yapıldı, teklifi diş şemasından çıktı. Hospiva’yı ekranlarıyla adım adım görün.",
   },
   heading: ["Sophie yazdı.", "Sonra ne oldu?"],
+  /** The preselected answer about the next follow-up: two days later, because the story goes on on Thursday. */
+  nextFollowUp: 2,
   lead: "Sophie Fransa’dan iki implant soruyor. Talebinden teklifine kadar altı an var; hepsini Hospiva’nın ekranlarından izleyin. Bazılarında işi siz yaparsınız.",
   picture: "Karanlık bekleme salonunda bir el, koltukta ışık veren telefonu alıyor.",
   /** Sophie's six moments, in order. `minutes` is how long she has waited, `owner` who is responsible. */
@@ -109,7 +111,7 @@ export const howItWorks = {
   },
   record: {
     heading: "Hepsi aynı kayıtta durur.",
-    text: "Dosya, röntgen, teklif ve geçmiş hastanın kaydındadır. Pazartesi işi başka bir tercüman devralsa, bu listeyi okuyup devam eder.",
+    text: "Dosya, röntgen, teklif ve geçmiş hastanın kaydındadır. Pazartesi işi başka bir tercüman devralırsa, bu listeyi okuyup devam eder.",
     title: `${people.sophie}, Geçmiş`,
     rows: [
       { time: times.request, text: "Web sitesinden talep geldi." },

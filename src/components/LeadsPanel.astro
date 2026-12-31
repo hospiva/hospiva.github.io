@@ -14,11 +14,13 @@ interface Props {
   open?: boolean;
   /** False for a list that only shows the waiting time. */
   actions?: boolean;
+  /** The preselected answer about the next follow-up, when the example needs another one. */
+  nextFollowUp?: number;
   /** Shows how the waiting times are spread. */
   spread?: boolean;
 }
 
-const { copy, leads, id, open = false, actions = true, spread = false } = Astro.props;
+const { copy, leads, id, open = false, actions = true, nextFollowUp, spread = false } = Astro.props;
 const { interpreters } = copy;
 const text = copy.leads;
 const form = text.contactForm;
@@ -119,7 +121,7 @@ const [ownerBefore, ownerAfter] = text.owner.split("{name}");
                 question={form.next.question}
                 answers={form.next.answers}
                 name={`${id}-${lead.id}-next`}
-                preselected={form.next.preselected}
+                preselected={nextFollowUp ?? form.next.preselected}
                 data-next
               />
               <button type="button" class="pbtn full" data-save disabled>
