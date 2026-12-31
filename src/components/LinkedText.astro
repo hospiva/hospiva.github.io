@@ -1,0 +1,21 @@
+---
+import { splitAtPlaces } from "@/model/text.ts";
+
+interface Props {
+  /** May have places for links, such as {email}. */
+  text: string;
+  links: Record<string, { href: string; text: string }>;
+}
+
+const { text, links } = Astro.props;
+---
+
+{splitAtPlaces(text, links).map((part) =>
+  typeof part === "string" ? (
+    part
+  ) : (
+    <a class="nb" href={part.href}>
+      {part.text}
+    </a>
+  ),
+)}

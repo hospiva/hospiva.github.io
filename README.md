@@ -31,6 +31,7 @@ bunx playwright install chromium webkit
 
 - `src/pages` holds the routes and nothing else.
 - `src/layouts` holds the page frame: head, meta tags, header, footer and contact bar.
+- `src/layouts/TextPage.astro` is the frame of the pages of plain text, Turkish first and English below.
 - `src/components` holds one `.astro` file per part, with its browser code in a `.ts` file beside it.
 - `src/content` holds every text of the site, typed, one folder per language.
 - `src/content/tr/contact.ts` is the only place with contact data and `src/content/tr/pricing.ts` the only place with prices.

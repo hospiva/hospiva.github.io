@@ -1,0 +1,74 @@
+/* pages of plain text: the title on the pale ground of the light pages, below it the rows of the privacy page */
+.text-head {
+  padding-block: calc(var(--bar) + 28px) 22px;
+}
+#english .text-head {
+  padding-top: 40px;
+}
+.text-head :is(h1, h2) {
+  font-size: clamp(34px, 9.5vw, 52px);
+  line-height: 1.03;
+}
+.text-head p {
+  margin-top: 16px;
+  max-width: 34em;
+}
+.text-head .more {
+  margin-top: 8px;
+}
+.rows :is(h2, h3) {
+  word-spacing: normal;
+}
+.rows a,
+.text-head p a {
+  overflow-wrap: anywhere;
+}
+.row-text {
+  max-width: 34em;
+}
+.row-text > * + * {
+  margin-top: 14px;
+}
+.row-text ul {
+  list-style: disc;
+}
+.row-text ol {
+  list-style: decimal;
+}
+.row-text :is(ul, ol) {
+  padding-left: 1.4em;
+}
+.row-text li + li {
+  margin-top: 8px;
+}
+.row-text li::marker {
+  color: var(--blue);
+}
+.rows + .more,
+.rows + .sample + .more {
+  margin-top: 14px;
+}
+@media (min-width: 640px) {
+  .text-head :is(h1, h2) {
+    font-size: 56px;
+  }
+}
+@media (min-width: 1000px) {
+  .text-head {
+    padding-block: calc(var(--bar) + 56px) 48px;
+  }
+  #english .text-head {
+    padding-top: 72px;
+  }
+  .text-head p {
+    margin-top: 22px;
+    font-size: 20px;
+  }
+  .row-text {
+    font-size: 20px;
+  }
+  /* a row without a title keeps the line of the texts */
+  .row-text:only-child {
+    grid-column: 2;
+  }
+}

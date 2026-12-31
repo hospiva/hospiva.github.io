@@ -53,7 +53,7 @@ function followTone(header: HTMLElement): void {
     // Over a pinned picture, and at the start of a page, the header has no ground of its own.
     const fillsScreen = under.getBoundingClientRect().bottom > innerHeight - 2;
     const pinned = under.matches(".act") || (wide.matches && under.matches(".case"));
-    const atStart = under.matches(".pg-head") && scrollY < 8;
+    const atStart = under.matches(".pg-head, .text-head") && scrollY < 8;
     header.classList.toggle("solid", !(fillsScreen && pinned) && !atStart);
   });
 }

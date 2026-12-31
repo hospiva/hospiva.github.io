@@ -1,0 +1,70 @@
+---
+import type { TextPart } from "@/content/types.ts";
+import LinkedText from "./LinkedText.astro";
+
+interface Link {
+  href: string;
+  text: string;
+}
+interface Props {
+  part: TextPart;
+  /** The level of the title. The titles of the sections stand one level below. */
+  level: 1 | 2;
+  id?: string;
+  /** The links for the places in the texts. */
+  links: Record<string, Link>;
+  /** The last line. */
+  next?: Link | undefined;
+}
+
+const { part, level, id, links, next } = Astro.props;
+const Title = `h${level}` as "h1" | "h2";
+const Section = `h${level + 1}` as "h2" | "h3";
+---
+
+<div class="text-head pg-day" data-tone="light">
+  <div class="wrap">
+    <Title id={id}>{part.title}</Title>
+    <p>
+      <LinkedText text={part.intro} links={links} />
+    </p>
+    <slot />
+  </div>
+</div>
+<div class="plain" data-tone="light">
+  <div class="wrap">
+    <div class="rows">
+      {part.sections.map(({ title, blocks }) => (
+        <div>
+          {title && <Section>{title}</Section>}
+          <div class="row-text">
+            {blocks.map((block) => {
+              if (typeof block === "string")
+                return (
+                  <p>
+                    <LinkedText text={block} links={links} />
+                  </p>
+                );
+              const List = "list" in block ? "ul" : "ol";
+              return (
+                <List>
+                  {("list" in block ? block.list : block.steps).map((item) => (
+                    <li>
+                      <LinkedText text={item} links={links} />
+                    </li>
+                  ))}
+                </List>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+    {part.updated && <p class="sample">{part.updated}</p>}
+    {next && (
+      <a class="more" href={next.href}>
+        {next.text}
+      </a>
+    )}
+  </div>
+</div>

@@ -13,6 +13,16 @@ export function fill(template: string, values: Record<string, string | number>):
   return text;
 }
 
+/** Splits a text at its places, with the value of the place between the parts. */
+export function splitAtPlaces<Value>(template: string, values: Record<string, Value>): (string | Value)[] {
+  return template.split(/\{(\w+)\}/).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const value = values[part];
+    if (value === undefined) throw new Error(`No value for {${part}} in "${template}"`);
+    return value;
+  });
+}
+
 export const wholeNumber = (value: number): string => value.toLocaleString(locale);
 /** The amount and its currency never part at the end of a line. */
 export const money = (amount: number, currency: string): string => `${wholeNumber(amount)}\u00a0${currency}`;

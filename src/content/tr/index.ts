@@ -1,6 +1,8 @@
+import { appPrivacy } from "./app-privacy.ts";
 import { approval } from "./approval.ts";
 import { changeLog } from "./change-log.ts";
 import { contact } from "./contact.ts";
+import { dataDeletion } from "./data-deletion.ts";
 import { demo } from "./demo.ts";
 import { film } from "./film.ts";
 import { helper } from "./helper.ts";
@@ -23,6 +25,8 @@ export const tr = {
     menu: { label: "Ana menü", open: "Menü", close: "Kapat" },
     footerLabel: "Alt menü",
     questions: "Sorular",
+    /** The link from a Turkish text to its English part. */
+    english: "English",
     /** Has to stay as long as generated pictures are shown. */
     pictures: "Görsellerdeki kişiler ve mekânlar yapay zekâ ile üretildi.",
     preview: "Göremediğiniz bir bekleme salonunuz var. Karanlık salonda ekranı yanan üç telefon.",
@@ -51,6 +55,8 @@ export const tr = {
   demo,
   pricing,
   privacy,
+  appPrivacy,
+  dataDeletion,
   notFound: {
     meta: { title: "Sayfa bulunamadı | Hospiva", description: "Aradığınız sayfa burada değil." },
     heading: ["Bu koltuk", "boş."],

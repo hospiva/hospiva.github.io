@@ -19,8 +19,10 @@ test("the build has the expected pages", () => {
       "/demo/",
       "/fiyatlar/",
       "/gizlilik/",
+      "/gizlilik/uygulama/",
       "/hasta-verisi/",
       "/nasil-calisir/",
+      "/veri-silme/",
     ]),
   );
 });

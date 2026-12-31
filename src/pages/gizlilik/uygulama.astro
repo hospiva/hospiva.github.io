@@ -1,0 +1,9 @@
+---
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
+import TextPage from "@/layouts/TextPage.astro";
+
+const copy = copyFor(defaultLocale);
+---
+
+<TextPage text={copy.appPrivacy} parents={[{ name: copy.site.pages.privacy, path: paths.privacy }]} />
