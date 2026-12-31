@@ -1,0 +1,9 @@
+---
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { appPrivacyPath } from "@/content/routes.ts";
+import TextPage from "@/layouts/TextPage.astro";
+
+const copy = copyFor(defaultLocale);
+---
+
+<TextPage text={copy.dataDeletion} next={{ text: copy.appPrivacy, path: appPrivacyPath }} />

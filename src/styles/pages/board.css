@@ -78,19 +78,22 @@
   padding-block: 44px 48px;
 }
 .terms dl,
-.plain dl {
+.plain dl,
+.plain .rows {
   margin-top: 22px;
   border-bottom: 1.5px solid var(--night);
 }
 .terms dl > div,
-.plain dl > div {
+.plain dl > div,
+.plain .rows > div {
   border-top: 1.5px solid var(--night);
   padding: 16px 0 20px;
   display: grid;
   gap: 6px;
 }
 .terms dt,
-.plain dt {
+.plain dt,
+.plain .rows :is(h2, h3) {
   font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -181,10 +184,12 @@
   background: #fff;
   padding-block: 30px 48px;
 }
-.plain dl {
+.plain dl,
+.plain .rows {
   margin-top: 0;
 }
-.plain dl > div:first-child {
+.plain dl > div:first-child,
+.plain .rows > div:first-child {
   border-top: 0;
 }
 .plain .sample {
@@ -351,12 +356,14 @@
   .plain {
     padding-block: 70px 120px;
   }
-  .plain dl > div {
+  .plain dl > div,
+  .plain .rows > div {
     grid-template-columns: 4.4fr 7.6fr;
     gap: 56px;
     padding: 26px 0 30px;
   }
-  .plain dt {
+  .plain dt,
+  .plain .rows :is(h2, h3) {
     font-size: 28px;
   }
   .plain dd {

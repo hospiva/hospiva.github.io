@@ -43,7 +43,8 @@ export const privacy = {
     },
     { title: "Ararsanız", text: "Telefon numaranızı görürüz." },
     { title: "Bu bilgiyle ne yaparız?", text: `Size cevap veririz. ${shared.noPatientData}` },
+    { title: "Bu siteyi kim işletir?", text: "Mehmet Fatih Dayan (Pixelon)." },
   ],
   /** Change the date with every edit of this page. */
-  updated: { text: "Son güncelleme: {date}", date: "2026-12-31" },
+  updated: { text: "Son güncelleme: {date}", date: "2027-01-01" },
 };

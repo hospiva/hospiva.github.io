@@ -2,6 +2,7 @@
 export const contact = {
   phone: "+905065229034",
   phoneLabel: "0506 522 90 34",
+  email: "info@hospiva.net",
   hoursLabel: "Pazartesi-Cuma 09:00-18:00",
   /** Days as in Date.getDay(), hours as full hours, closed from closesAt on. */
   officeHours: {

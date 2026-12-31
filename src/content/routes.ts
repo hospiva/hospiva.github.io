@@ -13,5 +13,9 @@ export const paths: Record<PageKey, string> = {
   privacy: "/gizlilik/",
 };
 
+/** The text pages about the application. Whoever needs them gets the address, the site itself does not link to them. */
+export const appPrivacyPath = "/gizlilik/uygulama/";
+export const dataDeletionPath = "/veri-silme/";
+
 export const menuPages: PageKey[] = ["howItWorks", "patientData", "pricing", "demo"];
 export const footerPages: PageKey[] = [...menuPages, "privacy"];

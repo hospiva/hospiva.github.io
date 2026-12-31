@@ -1,0 +1,45 @@
+---
+import TextPart from "@/components/TextPart.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { dataDeletionPath } from "@/content/routes.ts";
+import type { TextPageCopy } from "@/content/types.ts";
+import Page from "./Page.astro";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
+
+interface Props {
+  text: TextPageCopy;
+  parents?: { name: string; path: string }[];
+  /** The text page that the last line of each part links to. */
+  next?: { text: TextPageCopy; path: string };
+}
+
+const { text, parents = [], next } = Astro.props;
+const { contact, site } = copyFor(defaultLocale);
+const email = { href: `mailto:${contact.email}`, text: contact.email };
+/** The address of this page as it is written in the texts, on whichever address the site stands. */
+const deletion = `https://hospiva.net${dataDeletionPath}`;
+const inEnglish = "#english";
+---
+
+<Page meta={text.meta} locale={defaultLocale} name={text.turkish.title} parents={parents} tone="light">
+  <TextPart
+    part={text.turkish}
+    level={1}
+    links={{ email, deletion: { href: dataDeletionPath, text: deletion } }}
+    next={next && { href: next.path, text: next.text.turkish.title }}
+  >
+    <a class="more" href={inEnglish} lang="en">
+      {site.english}
+    </a>
+  </TextPart>
+  <section id="english" lang="en" aria-labelledby="h-english">
+    <TextPart
+      part={text.english}
+      level={2}
+      id="h-english"
+      links={{ email, deletion: { href: dataDeletionPath + inEnglish, text: deletion } }}
+      next={next && { href: next.path + inEnglish, text: next.text.english.title }}
+    />
+  </section>
+</Page>

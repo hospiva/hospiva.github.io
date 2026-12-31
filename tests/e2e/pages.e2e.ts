@@ -19,8 +19,10 @@ test("the build has the expected pages", () => {
       "/demo/",
       "/fiyatlar/",
       "/gizlilik/",
+      "/gizlilik/uygulama/",
       "/hasta-verisi/",
       "/nasil-calisir/",
+      "/veri-silme/",
     ]),
   );
 });
@@ -78,4 +80,38 @@ test("the pages also fit when a phone enlarges them", async ({ page }) => {
     await page.goto(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBeLessThanOrEqual(260);
   }
+});
+
+// Larger text alone is not the same as a smaller window: the rules for small windows do not help it.
+for (const route of ["/gizlilik/uygulama/", "/veri-silme/"])
+  for (const width of [320, 390])
+    test(`${route} at ${width}px keeps its text in the window with text of 200 percent`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(route);
+      const cut = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
+        const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+        for (const [index, node] of nodes.entries())
+          node.style?.setProperty("font-size", `${2 * (sizes[index] ?? 0)}px`, "important");
+        const found: string[] = [];
+        const walker = document.createTreeWalker(document.querySelector("main") ?? document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(walker.currentNode);
+          const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
+          if (right > innerWidth)
+            found.push(`${walker.currentNode.textContent?.trim()} ends at ${Math.round(right)}px`);
+        }
+        return found;
+      });
+      expect(cut).toEqual([]);
+    });
+
+test("a mail address that stands alone is large enough for a finger", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/gizlilik/uygulama/");
+  const links = await page.locator(".row-text > p > a[href^='mailto:']:only-child").all();
+  expect(links).toHaveLength(2);
+  for (const link of links) expect.soft((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });

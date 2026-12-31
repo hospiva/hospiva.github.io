@@ -24,6 +24,8 @@ interface Props {
   message?: keyof SiteCopy["contact"]["messages"];
   /** Name of the page as it stands in the menu. The home page has none. */
   name?: string;
+  /** The pages between the home page and this one. */
+  parents?: { name: string; path: string }[];
   /** False for pages without an address of their own, such as the error page. */
   addressable?: boolean;
   /** The contact bar of small screens. */
@@ -39,6 +41,7 @@ const {
   tone,
   message = "general",
   name,
+  parents = [],
   addressable = true,
   bar = false,
   icons = [],
@@ -63,7 +66,7 @@ const copy = copyFor(locale);
       <>
         <link rel="canonical" href={canonical} />
         <meta property="og:url" content={canonical} />
-        <StructuredData site={copy.site} locale={locale} pageName={name} />
+        <StructuredData site={copy.site} locale={locale} pageName={name} parents={parents} />
       </>
     )}
     <meta property="og:type" content="website" />

@@ -5,8 +5,16 @@ const needsApproval: [topic: string, pattern: RegExp][] = [
   ["wording about data protection law", /(?:KVKK|GDPR)[^.!?]{0,40}(?:uyum|uygun|onayl)/giu],
   ["wording about certificates", /sertifika|ISO[ -]?\d{4,}|HIPAA/giu],
   ["wording about sign-in steps", /(?:iki|2|çok) (?:adımlı|aşamalı|faktörlü)|çift doğrulama/giu],
-  ["menu name outside the agreed list", /(?:^|\s)Mesajlar(?:\s|$)/gu],
+  // One approved sentence begins with the same word.
+  ["menu name outside the agreed list", /(?:^|\s)Mesajlar(?! ve form cevapları)(?:\s|$)/gu],
 ];
+
+test("the menu name is found everywhere but in the approved sentence", () => {
+  const found = (text: string) => needsApproval.some(([, pattern]) => text.match(pattern));
+  for (const text of ["Mesajlar", "Mesajlar 3 yeni", "Mesajlar kutusu", "Hastalar Mesajlar Takip", "Mesajlar gelir."])
+    expect(found(text), text).toBe(true);
+  expect(found("Mesajlar ve form cevapları ayrıca")).toBe(false);
+});
 
 const pictures = "Görsellerdeki kişiler ve mekânlar yapay zekâ ile üretildi.";
 
@@ -102,3 +110,15 @@ for (const [file, { texts, numbers }] of pages) {
     expect(new Set(shown.map((one) => `+9${one.replaceAll(" ", "")}`))).toEqual(dialled);
   });
 }
+
+test("the privacy page names who runs the site, in the list with the other facts", async () => {
+  const facts: { title: string; text: string }[] = [];
+  await new HTMLRewriter()
+    .on(".plain dl > div", { element: () => void facts.push({ title: "", text: "" }) })
+    .on(".plain dl > div > dt", { text: ({ text }) => void (facts.at(-1)!.title += text) })
+    .on(".plain dl > div > dd", { text: ({ text }) => void (facts.at(-1)!.text += text) })
+    .transform(new Response(Bun.file("dist/gizlilik/index.html")))
+    .text();
+  expect(facts.map(({ title }) => title)).toContain("Çerez yok.");
+  expect(facts).toContainEqual({ title: "Bu siteyi kim işletir?", text: "Mehmet Fatih Dayan (Pixelon)." });
+});

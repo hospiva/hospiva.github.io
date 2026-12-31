@@ -1,10 +1,16 @@
 import { expect, test } from "bun:test";
-import { dateLabel, euro, fill, joinWords } from "../../src/model/text.ts";
+import { dateLabel, euro, fill, joinWords, splitAtPlaces } from "../../src/model/text.ts";
 
 test("templates are filled, and a missing or unknown value is an error", () => {
   expect(fill("{name}, {owner} için, {name}", { name: "Sophie", owner: "Elif" })).toBe("Sophie, Elif için, Sophie");
   expect(() => fill("{name} {next}", { name: "Sophie" })).toThrow("next");
   expect(() => fill("{name}", { name: "Sophie", owner: "Elif" })).toThrow("owner");
+});
+
+test("a text is split where its links stand, and a missing link is an error", () => {
+  expect(splitAtPlaces("Write to {email}.", { email: 1 })).toEqual(["Write to ", 1, "."]);
+  expect(splitAtPlaces("No link", {})).toEqual(["No link"]);
+  expect(() => splitAtPlaces("{email}", {})).toThrow("email");
 });
 
 test("amounts use the Turkish number format", () => {
