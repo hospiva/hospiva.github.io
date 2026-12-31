@@ -1,0 +1,118 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../tests/e2e/browser.ts";
+
+const variant = process.env["VARIANT"] ?? "page";
+const bare = variant.startsWith("bare");
+
+test("film sequence", async ({ page }, info) => {
+  const t0 = Date.now();
+  const log: string[] = [];
+  const note = (text: string) => void log.push(`${String(Date.now() - t0).padStart(6)} ${text}`);
+  page.on("console", (message) => note(`page    ${message.text()}`));
+  page.on("crash", () => note("CRASH"));
+
+  await page.addInitScript((one) => {
+    const say = (text: string) => console.log(`${Math.round(performance.now())} ${text}`);
+    let beats = 0;
+    let frames = 0;
+    setInterval(() => {
+      if (++beats % 5 === 0) say(`beat ${beats} frames ${frames}`);
+    }, 100);
+    const ask = window.requestAnimationFrame.bind(window);
+    const count = () => {
+      frames++;
+      ask(count);
+    };
+    ask(count);
+    if (one) {
+      const waiting = new Set<FrameRequestCallback>();
+      window.requestAnimationFrame = (callback) => {
+        if (waiting.has(callback)) return 0;
+        waiting.add(callback);
+        return ask((time) => {
+          waiting.delete(callback);
+          callback(time);
+        });
+      };
+    }
+    for (const type of ["loadstart", "loadedmetadata", "canplay", "play", "playing", "pause", "waiting", "stalled", "suspend", "seeking", "seeked", "emptied", "error", "ended"])
+      document.addEventListener(type, ({ target }) => {
+        if (target instanceof HTMLVideoElement) say(`video ${type} at ${target.currentTime.toFixed(3)} ready ${target.readyState}`);
+      }, true);
+    for (const name of ["play", "pause"] as const) {
+      const real = HTMLMediaElement.prototype[name] as () => Promise<void>;
+      HTMLMediaElement.prototype[name] = function (this: HTMLMediaElement) {
+        say(`call ${name}`);
+        const back = real.call(this);
+        say(`back from ${name}`);
+        return back;
+      } as never;
+    }
+  }, variant === "one");
+
+  let hung = false;
+  const step = async <T,>(name: string, run: () => Promise<T>): Promise<T> => {
+    note(`START   ${name}`);
+    const work = run();
+    work.catch(() => {});
+    const late = Symbol("late");
+    const first = await Promise.race([work, new Promise((done) => setTimeout(() => done(late), 8000))]);
+    if (first === late && !hung) {
+      hung = true;
+      note(`HANG    ${name}`);
+      try {
+        const out = execFileSync("bash", ["debug/dump.sh", String(process.pid)], { cwd: `${import.meta.dirname}/..`, maxBuffer: 1 << 28, timeout: 90_000 });
+        writeFileSync(info.outputPath("process.txt"), out);
+      } catch (error) {
+        note(`dump failed ${String(error).slice(0, 300)}`);
+      }
+      note("dump written");
+      const second = await Promise.race([work, new Promise((done) => setTimeout(() => done(late), 30_000))]);
+      note(second === late ? "still hung after 30 more seconds" : "came back by itself");
+      writeFileSync(info.outputPath("log.txt"), log.join("\n"));
+      console.log(`HANG in run ${info.repeatEachIndex}, ${name}\n${log.slice(-60).join("\n")}`);
+      throw new Error(`hung in ${name}`);
+    }
+    const value = await work;
+    note(`end     ${name}`);
+    return value;
+  };
+
+  const paused = (page: Page, value: boolean) => expect(page.locator("video").first()).toHaveJSProperty("paused", value, { timeout: 60_000 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await step("open", () => page.goto(bare ? "/bare.html" : "/"));
+  if (bare) {
+    const call = (name: "play" | "pause") => page.evaluate((name) => void document.querySelector("video")?.[name]()?.catch(() => {}), name);
+    await step("play 1", () => page.evaluate(() => {
+      const video = document.querySelector("video");
+      if (!video) return;
+      video.preload = "auto";
+      video.load();
+      void video.play().catch(() => {});
+    }));
+    await step("plays 1", () => paused(page, false));
+    await step("pause 1", () => call("pause"));
+    await step("stands 1", () => paused(page, true));
+    await step("play 2", () => call("play"));
+    await step("plays 2", () => paused(page, false));
+    await step("click", () => page.getByRole("button").click());
+    await step("stands 2", () => paused(page, true));
+  } else {
+    const show = () => page.locator("#film .film-frame").evaluate((frame) => frame.scrollIntoView({ block: "center", behavior: "instant" }));
+    const away = () => page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await step("show 1", show);
+    await step("plays 1", () => paused(page, false));
+    await step("away 1", away);
+    await step("stands 1", () => paused(page, true));
+    await step("show 2", show);
+    await step("plays 2", () => paused(page, false));
+    await step("click", () => page.locator("#film").getByRole("button", { name: "Durdur", exact: true }).click({ timeout: 60_000 }));
+    await step("away 2", away);
+    await step("show 3", show);
+    await step("stands 2", () => paused(page, true));
+  }
+  writeFileSync(info.outputPath("log.txt"), log.join("\n"));
+  if (info.repeatEachIndex < 1) console.log(log.join("\n"));
+});
