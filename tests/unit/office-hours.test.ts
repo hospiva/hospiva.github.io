@@ -30,15 +30,29 @@ test("the national days are closed in every year", () => {
 });
 
 test("the religious holidays are closed on their dates", () => {
-  for (const day of ["2027-03-09", "2027-03-10", "2027-03-11", "2027-05-17", "2027-05-18", "2028-05-05", "2028-05-08"])
+  for (const day of [
+    "2027-03-09",
+    "2027-03-10",
+    "2027-03-11",
+    "2027-05-17",
+    "2027-05-18",
+    "2028-02-28",
+    "2028-05-05",
+    "2028-05-08",
+  ])
     expect(open(`${day}T10:00:00`), day).toBe(false);
   expect(open("2027-03-12T10:00:00")).toBe(true);
   expect(open("2027-05-20T10:00:00")).toBe(true);
+  expect(open("2028-02-29T10:00:00")).toBe(true);
   expect(open("2028-05-09T10:00:00")).toBe(true);
+  // The weekend covers two of these days, so they are looked up in a week without one.
+  const everyDay = { ...tr.contact.officeHours, days: [0, 1, 2, 3, 4, 5, 6] };
+  for (const day of ["2028-02-26", "2028-02-27"])
+    expect(isOfficeOpen(new Date(`${day}T10:00:00+03:00`), everyDay), day).toBe(false);
 });
 
 test("the day before closes at 13", () => {
-  for (const day of ["2027-03-08", "2027-10-28", "2028-05-04", "2030-10-28"]) {
+  for (const day of ["2027-03-08", "2027-10-28", "2028-02-25", "2028-05-04", "2030-10-28"]) {
     expect(open(`${day}T12:59:59`), day).toBe(true);
     expect(open(`${day}T13:00:00`), day).toBe(false);
   }

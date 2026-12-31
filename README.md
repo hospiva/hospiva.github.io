@@ -34,6 +34,7 @@ bunx playwright install chromium webkit
 - `src/components` holds one `.astro` file per part, with its browser code in a `.ts` file beside it.
 - `src/content` holds every text of the site, typed, one folder per language.
 - `src/content/tr/contact.ts` is the only place with contact data and `src/content/tr/pricing.ts` the only place with prices.
+- The religious holidays in `contact.ts` are listed by date up to May 2028, and the list has to be continued before then.
 - `src/model` holds the behaviour of the site as small functions without DOM, so that they are easy to test.
 - `src/scripts/main.ts` starts the browser code of the parts and connects them.
 - `src/scripts/stages.ts` runs everything that follows the scroll position in one animation frame.

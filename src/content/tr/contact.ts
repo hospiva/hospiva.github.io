@@ -18,10 +18,13 @@ export const contact = {
       "07-15",
       "08-30",
       "10-29",
-      // Ramazan Bayramı 2027. The dates for 2028 are missing: the published calendars differ by one day.
+      // Ramazan Bayramı 2027 and 2028, by the calendar of Diyanet
       "2027-03-09",
       "2027-03-10",
       "2027-03-11",
+      "2028-02-26",
+      "2028-02-27",
+      "2028-02-28",
       // Kurban Bayramı 2027 and 2028
       "2027-05-16",
       "2027-05-17",
@@ -33,7 +36,7 @@ export const contact = {
       "2028-05-08",
     ],
     /** The day before the Republic Day and before the religious holidays. */
-    shortDays: { dates: ["10-28", "2027-03-08", "2027-05-15", "2028-05-04"], closesAt: 13 },
+    shortDays: { dates: ["10-28", "2027-03-08", "2027-05-15", "2028-02-25", "2028-05-04"], closesAt: 13 },
   },
   write: "Demo isteyin",
   call: "Telefonla arayın",
