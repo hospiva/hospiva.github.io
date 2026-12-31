@@ -1,5 +1,5 @@
 /** Everything that follows the scroll position is a function in this list, and all of them run in one frame. */
-const stages: (() => void)[] = [];
+let stages: (() => void)[] = [];
 let asked = false;
 
 /** False when the visitor asked for less motion: nothing is pinned then and nothing plays by itself. */
@@ -9,7 +9,16 @@ export const addStage = (stage: () => void): void => void stages.push(stage);
 
 function paint(): void {
   asked = false;
-  for (const stage of stages) stage();
+  stages = stages.filter((stage) => {
+    try {
+      stage();
+      return true;
+    } catch (error) {
+      // A stage that fails leaves the list: the others go on, and the console gets the error once and not in every frame.
+      reportError(error);
+      return false;
+    }
+  });
 }
 
 function ask(): void {

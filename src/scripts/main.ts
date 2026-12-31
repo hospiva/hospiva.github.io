@@ -20,18 +20,30 @@ import { startFolds } from "./folds.ts";
 import { all } from "./dom.ts";
 import { startStages } from "./stages.ts";
 
-const parts = (name: string) => all(document, `[data-${name}]`);
+document.documentElement.dataset["started"] = "";
 
-for (const act of parts("act")) startRoom(act);
-startLight(document);
-for (const header of parts("header")) startHeader(header);
-for (const bar of parts("contact-bar")) startContactBar(bar);
-startFolds(document);
+/** Starts one part. When it fails, the error reaches the console and every other part still works. */
+function run<Result>(start: () => Result): Result | undefined {
+  try {
+    return start();
+  } catch (error) {
+    reportError(error);
+    return undefined;
+  }
+}
+const start = <Result>(name: string, part: (node: HTMLElement) => Result): Result | undefined =>
+  all(document, `[data-${name}]`).map((node) => run(() => part(node)))[0];
+
+start("act", startRoom);
+run(() => startLight(document));
+start("header", startHeader);
+start("contact-bar", startContactBar);
+run(() => startFolds(document));
 
 // What the visitor does in one scene also shows in the others.
-const [log] = parts("change-log").map(startChangeLog);
-const [access] = parts("access").map(startAccess);
-for (const panel of parts("leads"))
+const log = start("change-log", startChangeLog);
+const access = start("access", startAccess);
+start("leads", (panel) =>
   startLeads(panel, {
     assigned: (lead, owner) => {
       log?.("assigned", { name: lead.name, owner });
@@ -39,18 +51,19 @@ for (const panel of parts("leads"))
     },
     contacted: (lead) => log?.("contacted", { name: lead.name }),
     restarted: () => access?.restart(),
-  });
-for (const gate of parts("approval")) startApproval(gate, (action, values) => log?.(action, values));
+  }),
+);
+start("approval", (gate) => startApproval(gate, (action, values) => log?.(action, values)));
 
-for (const offer of parts("offer")) startOffer(offer);
-for (const film of parts("film")) startFilm(film);
-for (const board of parts("price-board")) startPriceBoard(board);
-for (const calculator of parts("calculator")) startCalculator(calculator);
-for (const line of parts("office-now")) startOfficeNow(line);
-for (const task of parts("follow-up")) startFollowUp(task);
-for (const panel of parts("handover")) startHandover(panel);
-for (const questions of parts("questions")) startQuestions(questions);
-for (const helper of parts("message-helper")) startMessageHelper(helper);
-for (const morning of parts("morning")) startMorning(morning);
+start("offer", startOffer);
+start("film", startFilm);
+start("price-board", startPriceBoard);
+start("calculator", startCalculator);
+start("office-now", startOfficeNow);
+start("follow-up", startFollowUp);
+start("handover", startHandover);
+start("questions", startQuestions);
+start("message-helper", startMessageHelper);
+start("morning", startMorning);
 
 startStages();
