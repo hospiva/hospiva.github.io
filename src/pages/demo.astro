@@ -1,48 +1,70 @@
 ---
-import Contact from "@/components/Contact.astro";
-import Heading from "@/components/Heading.astro";
+import talkFallback from "@/assets/images/talk.jpg";
+import talk from "@/assets/images/talk.avif";
+import talkSmall from "@/assets/images/talk-m.avif";
+import ContactButtons from "@/components/ContactButtons.astro";
+import Hours from "@/components/Hours.astro";
+import MessageHelper from "@/components/MessageHelper.astro";
+import OfficeNow from "@/components/OfficeNow.astro";
+import PageHead from "@/components/PageHead.astro";
 import { copyFor, defaultLocale } from "@/content/index.ts";
 import Page from "@/layouts/Page.astro";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
 
 const copy = copyFor(defaultLocale);
-const { contact } = copy;
-const { call, facts, heading, lead, message, meta, phoneTitle } = copy.demo;
+const { contact, demo } = copy;
+const { call, facts, heading, lead, meta, office, phoneTitle, picture, sides } = demo;
 ---
 
-<Page meta={meta} locale={defaultLocale} name={copy.site.pages.demo}>
-  <Heading as="h1" parts={heading} />
-  <p>{lead}</p>
-  <Contact copy={contact} message="demo" />
-  <section>
-    <h2>{call.heading}</h2>
-    <ol>
-      {call.steps.map(({ title, text }) => (
-        <li>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ol>
+<Page meta={meta} locale={defaultLocale} name={copy.site.pages.demo} tone="light" bar>
+  <PageHead
+    class="pg-day pg-talk"
+    tone="light"
+    heading={heading}
+    pictures={{ wide: talk, small: talkSmall, fallback: talkFallback }}
+    alt={picture}
+    framed
+  >
+    <p slot="picture" class="who" aria-hidden="true">
+      <span>{sides.you}</span> <span>{sides.us}</span>
+    </p>
+    <p>{lead}</p>
+    <ContactButtons copy={contact} message="general" ground="light" />
+    <OfficeNow hours={contact.officeHours} copy={office} />
+  </PageHead>
+  <section class="order" aria-labelledby="h-sira" data-tone="dark">
+    <div class="wrap">
+      <h2 id="h-sira">{call.heading}</h2>
+      <ol>
+        {call.steps.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
-  <section>
-    <h2>{message.heading}</h2>
-    <blockquote>
-      <p>{contact.messages.demo}</p>
-    </blockquote>
-    <p>{message.text}</p>
-    <dl>
-      <dt>{phoneTitle}</dt>
-      <dd>
-        <a class="target" href={`tel:${contact.phone}`}>
-          {contact.phoneLabel}
-        </a>
-      </dd>
-      {facts.map(({ title, text }) => (
-        <>
-          <dt>{title}</dt>
-          <dd>{text}</dd>
-        </>
-      ))}
-    </dl>
+  <section class="write" aria-label={copy.helper.label} data-tone="light">
+    <MessageHelper copy={copy} />
+    <div class="wrap">
+      <dl class="facts">
+        <div>
+          <dt>{phoneTitle}</dt>
+          <dd>
+            <a href={`tel:${contact.phone}`}>{contact.phoneLabel}</a>
+          </dd>
+        </div>
+        {facts.map(({ title, text }) => (
+          <div>
+            <dt>{title}</dt>
+            <dd>
+              <Hours hours={contact.hoursLabel} text={text} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </section>
 </Page>

@@ -1,76 +1,136 @@
 ---
-import Contact from "@/components/Contact.astro";
-import Heading from "@/components/Heading.astro";
+import handFallback from "@/assets/images/hand.jpg";
+import hand from "@/assets/images/hand.avif";
+import handSmall from "@/assets/images/hand-m.avif";
+import Closing from "@/components/Closing.astro";
+import FollowUp from "@/components/FollowUp.astro";
+import Icon from "@/components/Icon.astro";
+import { leadsData } from "@/components/leads-data.ts";
+import LeadsPanel from "@/components/LeadsPanel.astro";
+import Moment from "@/components/Moment.astro";
+import Offer from "@/components/Offer.astro";
+import PageHead from "@/components/PageHead.astro";
 import { copyFor, defaultLocale } from "@/content/index.ts";
 import { paths } from "@/content/routes.ts";
 import Page from "@/layouts/Page.astro";
+import type { Lead } from "@/model/leads.ts";
 import { euro } from "@/model/text.ts";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
 
 const copy = copyFor(defaultLocale);
-const { closing, document: plan, heading, lead, meta, moments, record, task } = copy.howItWorks;
+const { contact, howItWorks, notes } = copy;
+const { closing, document, heading, lead, meta, moments, picture, record, task } = howItWorks;
+const sophie = copy.leads.sample.find(({ id }) => id === "sophie");
+if (!sophie) throw new Error("The sample needs Sophie");
+const sophieAt = (state: Pick<Lead, "minutes" | "owner">): Lead[] => [{ ...sophie, ...state }];
+/** The first three moments show the same list as time goes on. */
+const waiting = [
+  { id: "an-1", class: "mo-n", moment: moments.request, actions: false },
+  { id: "an-2", class: "mo-n mo-n2", moment: moments.assignment, actions: true },
+  { id: "an-3", class: "mo-b", moment: moments.call, actions: true },
+];
 ---
 
-<Page meta={meta} locale={defaultLocale} name={copy.site.pages.howItWorks}>
-  <Heading as="h1" parts={heading} />
-  <p>{lead}</p>
-  {Object.entries(moments).map(([key, moment]) => (
-    <section>
-      <Heading as="h2" parts={moment.heading} />
-      {moment.texts.map((text) => (
-        <p>{text}</p>
-      ))}
-      {key === "followUp" && (
-        <>
-          <h3>{task.kind}</h3>
-          <p>
-            {task.patient}, {task.stage}
-          </p>
-          <p>{task.reason}</p>
-          <p>{task.remark}</p>
-          <p>{task.note}</p>
-        </>
-      )}
-      {key === "delivery" && (
-        <>
-          <h3>{plan.line}</h3>
-          <p>
-            {plan.patient}, {plan.subtitle}
-          </p>
-          <dl>
-            {plan.facts.map(({ label, value }) => (
-              <>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </>
-            ))}
-            <dt>{plan.total.label}</dt>
-            <dd>{euro(plan.total.value)}</dd>
-          </dl>
-          <p>{plan.locked}</p>
-          <p>{plan.note}</p>
-        </>
-      )}
+<Page
+  meta={meta}
+  locale={defaultLocale}
+  name={copy.site.pages.howItWorks}
+  tone="dark"
+  bar
+  teeth
+  icons={["implant", "crown", "rootCanal", "extraction", "remove", "lock"]}
+>
+  <PageHead
+    class="pg-night pg-hand"
+    tone="dark"
+    heading={heading}
+    pictures={{ wide: hand, small: handSmall, fallback: handFallback }}
+    alt={picture}
+  >
+    <p>{lead}</p>
+  </PageHead>
+  {waiting.map(({ id, class: className, moment, actions }) => (
+    <section class={`mo ${className}`} aria-labelledby={id} data-tone="dark">
+      <div class="wrap">
+        <Moment id={id} moment={moment} />
+        <div class="mo-ui">
+          <div class="panel" data-leads={leadsData(copy.leads, sophieAt(moment.lead))}>
+            <LeadsPanel copy={copy} leads={sophieAt(moment.lead)} id={id} actions={actions} open={actions} />
+          </div>
+          <p class="sample">{notes.sample}</p>
+        </div>
+      </div>
     </section>
   ))}
-  <section>
-    <Heading as="h2" parts={record.heading} />
-    <p>{record.text}</p>
-    <h3>{record.title}</h3>
-    <ol>
-      {record.rows.map(({ time, text }) => (
-        <li>
-          {time}: {text}
-        </li>
-      ))}
-    </ol>
-    <p>{record.note}</p>
+  <section class="mo" aria-labelledby="an-4" data-tone="light">
+    <div class="wrap">
+      <Moment id="an-4" moment={moments.followUp} />
+      <div class="mo-ui">
+        <FollowUp copy={task} />
+        <p class="sample">{task.note}</p>
+      </div>
+    </div>
   </section>
-  <section>
-    <h2>{closing.heading}</h2>
-    <p>{closing.text}</p>
-    <Contact copy={copy.contact} message="howItWorks" />
-    <a class="target" href={paths.pricing}>
-      {copy.contact.seePrices}
+  <section class="mo mo-wide" aria-labelledby="an-5" data-tone="light">
+    <div class="wrap">
+      <Moment id="an-5" moment={moments.offer} />
+      <Offer copy={copy.offer} guided />
+      <p class="sample">{copy.offer.note}</p>
+    </div>
+  </section>
+  <section class="mo mo-doc" aria-labelledby="an-6" data-tone="light">
+    <div class="wrap">
+      <div class="mo-ui">
+        <div class="doc">
+          <p>
+            {document.line}, <span class="nb">{document.number}</span>
+          </p>
+          <b>{document.patient}</b>
+          <p>{document.subtitle}</p>
+          <dl>
+            {document.facts.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="doc-sum">
+            {document.total.label} <strong>{euro(document.total.value)}</strong>
+          </p>
+        </div>
+      </div>
+      <Moment id="an-6" moment={moments.delivery}>
+        <p class="doc-lock">
+          <Icon name="lock" />
+          {document.locked}
+        </p>
+        <p class="sample">{document.note}</p>
+      </Moment>
+    </div>
+  </section>
+  <section class="rec" aria-labelledby="an-7" data-tone="light">
+    <div class="wrap">
+      <div class="mo-copy">
+        <h2 id="an-7">{record.heading}</h2>
+        <p>{record.text}</p>
+      </div>
+      <ol aria-label={record.title}>
+        {record.rows.map(({ time, text }) => (
+          <li>
+            <time>
+              {time.day} {time.time}
+            </time>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+  <Closing copy={contact} heading={closing.heading} text={closing.text} message="howItWorks">
+    <a class="more" href={paths.pricing}>
+      {contact.seePrices}
     </a>
-  </section>
+  </Closing>
 </Page>
