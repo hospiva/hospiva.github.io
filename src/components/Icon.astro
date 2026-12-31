@@ -1,0 +1,14 @@
+---
+import type { IconName } from "./icons.ts";
+
+interface Props {
+  /** The page has to list the icon for its symbols. */
+  name: IconName;
+}
+
+const { name } = Astro.props;
+---
+
+<svg aria-hidden="true">
+  <use href={`#i-${name}`}></use>
+</svg>

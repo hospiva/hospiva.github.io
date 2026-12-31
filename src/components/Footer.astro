@@ -1,6 +1,8 @@
 ---
+import pixelon from "@/assets/pixelon.svg?raw";
 import type { SiteCopy } from "@/content/index.ts";
-import { footerPages, homePath } from "@/content/routes.ts";
+import { menuPages, questionsPath } from "@/content/routes.ts";
+import HomeLink from "./HomeLink.astro";
 import PageLinks from "./PageLinks.astro";
 
 interface Props {
@@ -8,15 +10,25 @@ interface Props {
 }
 
 const { copy } = Astro.props;
-const { name, homeLink, footerLabel, signature } = copy.site;
+const { site } = copy;
 ---
 
-<footer>
-  <a class="target" href={homePath} aria-label={homeLink}>
-    {name}
-  </a>
-  <nav aria-label={footerLabel}>
-    <PageLinks pages={footerPages} copy={copy} />
-  </nav>
-  <p>{signature}</p>
+<footer class="foot" data-tone="dark">
+  <div class="wrap">
+    <HomeLink site={site} />
+    <nav aria-label={site.footerLabel}>
+      <ul>
+        <PageLinks pages={menuPages} copy={copy} />
+        <li>
+          <a href={questionsPath}>{site.questions}</a>
+        </li>
+        <PageLinks pages={["privacy"]} copy={copy} />
+      </ul>
+    </nav>
+    <p class="sign">
+      <span>{site.signature}</span>
+      <span class="sign-logo" aria-hidden="true" set:html={pixelon} />
+    </p>
+    <p class="ai">{site.pictures}</p>
+  </div>
 </footer>

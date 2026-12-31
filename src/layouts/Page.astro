@@ -1,23 +1,48 @@
 ---
-import "@/styles/global.css";
-import { Font } from "astro:assets";
+import "@/styles/site.css";
+import favicon from "@/assets/favicon.svg?url";
+import font from "@/assets/fonts/host-grotesk-300-700.woff2?url";
+import preview from "@/assets/images/social.jpg";
+import ContactBar from "@/components/ContactBar.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
+import type { IconName } from "@/components/icons.ts";
 import StructuredData from "@/components/StructuredData.astro";
-import { copyFor, type Locale } from "@/content/index.ts";
+import Symbols from "@/components/Symbols.astro";
+import { copyFor, type Locale, type SiteCopy } from "@/content/index.ts";
 import type { PageMeta } from "@/content/types.ts";
+import boot from "@/scripts/boot.js?url";
 import { isPublicOrigin } from "../../site-origin.ts";
 
 interface Props {
   meta: PageMeta;
   locale: Locale;
+  /** Tone of the first stage. The header stands on it. */
+  tone: "dark" | "light";
+  /** Which message WhatsApp opens with from the header and the bar. */
+  message?: keyof SiteCopy["contact"]["messages"];
   /** Name of the page as it stands in the menu. The home page has none. */
   name?: string;
   /** False for pages without an address of their own, such as the error page. */
   addressable?: boolean;
+  /** The contact bar of small screens. */
+  bar?: boolean;
+  /** Drawings the page uses. */
+  icons?: IconName[];
+  teeth?: boolean;
 }
 
-const { meta, locale, name, addressable = true } = Astro.props;
+const {
+  meta,
+  locale,
+  tone,
+  message = "general",
+  name,
+  addressable = true,
+  bar = false,
+  icons = [],
+  teeth = false,
+} = Astro.props;
 if (!Astro.site) throw new Error("site is missing in astro.config.ts");
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const indexable = addressable && isPublicOrigin(Astro.site.href);
@@ -25,12 +50,13 @@ const copy = copyFor(locale);
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-bar={bar || undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
+    <meta name="theme-color" content={tone === "dark" ? "#04082e" : "#d5e1f8"} />
     {!indexable && <meta name="robots" content="noindex" />}
     {addressable && (
       <>
@@ -43,25 +69,29 @@ const copy = copyFor(locale);
     <meta property="og:site_name" content={copy.site.name} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
-    {meta.image ? (
-      <>
-        <meta property="og:image" content={new URL(meta.image.src.src, Astro.site)} />
-        <meta property="og:image:alt" content={meta.image.alt} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </>
-    ) : (
-      <meta name="twitter:card" content="summary" />
-    )}
-    <Font cssVariable="--font-body" preload />
+    <meta property="og:image" content={new URL(preview.src, Astro.site)} />
+    <meta property="og:image:width" content={String(preview.width)} />
+    <meta property="og:image:height" content={String(preview.height)} />
+    <meta property="og:image:alt" content={copy.site.preview} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    {/* Blocks on purpose: the first paint already has to know whether the script runs. */}
+    <script is:inline src={boot}></script>
   </head>
   <body>
-    <a class="skip target" href="#icerik">
+    <Symbols icons={icons} teeth={teeth} />
+    <a class="skip" href="#icerik">
       {copy.site.skip}
     </a>
-    <Header copy={copy} />
+    <Header copy={copy} tone={tone} message={message} />
     <main id="icerik" tabindex="-1">
       <slot />
     </main>
     <Footer copy={copy} />
+    {bar && <ContactBar copy={copy.contact} message={message} />}
+    <script>
+      import "@/scripts/main.ts";
+    </script>
   </body>
 </html>

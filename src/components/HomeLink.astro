@@ -1,0 +1,19 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { homePath } from "@/content/routes.ts";
+
+interface Props {
+  site: SiteCopy["site"];
+}
+
+const { site } = Astro.props;
+// On the home page itself the link leads back to the top without loading the page again.
+const target = Astro.url.pathname === homePath ? "#salon" : homePath;
+---
+
+<a class="logo" href={target} aria-label={site.homeLink}>
+  <svg aria-hidden="true">
+    <use href="#mark"></use>
+  </svg>
+  <span>{site.name}</span>
+</a>

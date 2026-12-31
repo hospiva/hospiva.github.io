@@ -1,0 +1,46 @@
+/** The first match. A missing part is a mistake in the markup, so it is an error. */
+export function get<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
+  const node = root.querySelector<T>(selector);
+  if (!node) throw new Error(`Missing ${selector}`);
+  return node;
+}
+
+export const all = <T extends Element = HTMLElement>(root: ParentNode, selector: string): T[] => [
+  ...root.querySelectorAll<T>(selector),
+];
+
+/** Data that the component wrote into its markup for the script. */
+export const read = <T>(node: HTMLElement, name: string): T => JSON.parse(node.dataset[name] ?? "") as T;
+
+export const create = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  ...content: (string | Node)[]
+): HTMLElementTagNameMap[K] => {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...content);
+  return node;
+};
+
+/** A copy of the one element inside a template. */
+export function copyOf(template: HTMLTemplateElement): HTMLElement {
+  const node = template.content.firstElementChild?.cloneNode(true);
+  if (!(node instanceof HTMLElement)) throw new Error("The template is empty");
+  return node;
+}
+
+/** Product controls are disabled in the markup, because they do nothing before the script runs. */
+export function enable(root: ParentNode): void {
+  for (const control of all<HTMLButtonElement | HTMLInputElement>(root, "button:disabled, input:disabled"))
+    if (!control.hasAttribute("data-confirm")) control.disabled = false;
+}
+
+/** Marks one button of a group as chosen. */
+export function press(buttons: readonly HTMLElement[], chosen: (button: HTMLElement) => boolean): void {
+  for (const button of buttons) button.setAttribute("aria-pressed", String(chosen(button)));
+}
+
+/** The button inside `root` that was clicked, if it carries the attribute. */
+export const clicked = (event: Event, selector: string): HTMLElement | null =>
+  event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
