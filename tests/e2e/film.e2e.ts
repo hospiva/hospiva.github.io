@@ -8,10 +8,18 @@ const filmRequests = (page: Page) => {
   });
   return found;
 };
-/** WebKit plays AV1 only on machines that decode it in hardware, otherwise it takes the second file. */
-const firstChoice = (size: string, browserName: string) => `${size}.${browserName === "webkit" ? "h264" : "av1"}`;
 const film = (page: Page) => page.locator("#film");
 const video = (page: Page) => film(page).locator("video");
+/**
+ * The file that this browser takes: the first one of a type that it says it can play. The engine does not tell it,
+ * because WebKit leaves the decision about AV1 to the system below it.
+ */
+const firstChoice = (page: Page, size: string) =>
+  video(page).evaluate((element: HTMLVideoElement, wanted) => {
+    const sources = [...element.querySelectorAll<HTMLSourceElement>(`source[data-size=${wanted}]`)];
+    const file = sources.find(({ type }) => element.canPlayType(type) !== "")?.dataset["src"] ?? "";
+    return /home-(\w+\.\w+)\./.exec(file)?.[1];
+  }, size);
 const button = (page: Page, name: string) => film(page).getByRole("button", { name, exact: true });
 const caption = (page: Page) => film(page).locator(".film-cap");
 const show = (page: Page) =>
@@ -86,17 +94,18 @@ test.describe("with footage", () => {
     ["mobile", 390],
     ["desktop", 1440],
   ] as const) {
-    test(`the ${size} film starts muted at ${width}px and can be paused`, async ({ page, browserName }) => {
+    test(`the ${size} film starts muted at ${width}px and can be paused`, async ({ page }) => {
       const loaded = filmRequests(page);
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
       expect(loaded).toEqual([]);
+      const file = await firstChoice(page, size);
       await show(page);
       await expect(film(page)).toHaveClass(/live/);
       await expect(video(page)).toHaveJSProperty("paused", false);
       await expect(video(page)).toHaveJSProperty("muted", true);
-      expect(new Set(loaded)).toEqual(new Set([firstChoice(size, browserName)]));
+      expect(new Set(loaded)).toEqual(new Set([file]));
       await button(page, "Durdur").click();
       await expect(video(page)).toHaveJSProperty("paused", true);
       await button(page, "Sesi aç").click();
@@ -138,16 +147,17 @@ test.describe("with footage", () => {
     await expect(video(page)).toHaveJSProperty("paused", false);
   });
 
-  test("a turned phone gets the other cut at the same moment", async ({ page, browserName }) => {
+  test("a turned phone gets the other cut at the same moment", async ({ page }) => {
     const loaded = filmRequests(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
+    const file = await firstChoice(page, "desktop");
     await show(page);
     await expect(film(page)).toHaveClass(/live/);
     await button(page, "Durdur").click();
     await seek(page, 6);
     await page.setViewportSize({ width: 844, height: 390 });
-    await expect.poll(() => loaded).toContain(firstChoice("desktop", browserName));
+    await expect.poll(() => loaded).toContain(file);
     await expect.poll(() => video(page).evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(6, 1);
     await expect(video(page)).toHaveJSProperty("paused", true);
   });
