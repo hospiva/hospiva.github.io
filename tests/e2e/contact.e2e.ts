@@ -96,3 +96,20 @@ test("an open page notices the end of the office hours", async ({ page }) => {
   await expect(now).toHaveText("Şu an mesai dışı. WhatsApp’tan yazın, mesai içinde cevaplayalım.");
   await expect(call).toHaveAttribute("hidden");
 });
+
+for (const route of ["/", "/demo/"])
+  test(`${route}: the message is not written again while the page loads`, async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((changes) => {
+        for (const { target, removedNodes } of changes)
+          if (removedNodes.length > 0 && target instanceof HTMLElement && target.matches("[data-text]"))
+            target.dataset["again"] = "";
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(route);
+    const message = page.locator(".helper [data-text]");
+    await expect(message).toHaveText("Merhaba, Hospiva demosu için yazıyorum.");
+    await expect(message).not.toHaveAttribute("data-again");
+    await page.locator(".helper").getByRole("radio", { name: "Yazılı teklif" }).check();
+    await expect(message).toHaveAttribute("data-again");
+  });

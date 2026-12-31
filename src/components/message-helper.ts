@@ -16,7 +16,9 @@ export function startMessageHelper(helper: HTMLElement): void {
   };
   const draw = () => {
     const text = composeMessage({ who: choice("who"), wish: choice("wish") }, copy, general);
-    get(helper, "[data-text]").textContent = text;
+    const message = get(helper, "[data-text]");
+    // Writing the same text again would make a screen reader read it again.
+    if (message.textContent !== text) message.textContent = text;
     get<HTMLAnchorElement>(helper, "[data-send]").href = whatsappLink(phone, text);
   };
   helper.addEventListener("change", draw);
