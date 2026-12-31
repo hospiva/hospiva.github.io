@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "./browser.ts";
+import { expect, type Locator, type Page, test } from "./browser.ts";
 
 /** Where the focus stands, or nothing when it fell back to the page. */
 const focused = (page: Page) =>
@@ -63,4 +63,43 @@ test("while the offer writes itself a tap counts and nothing is announced", asyn
   await expect(offer.locator("[data-remove]")).toHaveCount(2);
   await expect(offer.getByRole("button", { name: "İmplant satırını kaldır" })).toHaveCount(0);
   await expect(offer.locator("[data-total]")).toHaveAttribute("aria-live", "polite");
+});
+
+/** The offer of the home page while it writes itself, with its first line written. */
+async function playing(page: Page): Promise<Locator> {
+  await page.goto("/");
+  const offer = page.locator("#teklif");
+  await offer.locator(".chart-box").evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(offer.locator("[data-remove]")).toHaveCount(1);
+  return offer;
+}
+
+for (const width of [390, 1440])
+  test(`a visit chosen while the offer writes itself stays at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const offer = await playing(page);
+    await offer.getByRole("radio", { name: "3. geliş" }).check();
+    await expect(offer.locator("[data-remove]")).toHaveCount(3);
+    await expect(offer.getByRole("radio", { name: "3. geliş" })).toBeChecked();
+    await offer.locator('[data-tooth="15"]').press("Enter");
+    await offer.locator('[data-treatment="extraction"]').press("Enter");
+    await expect(offer.locator(".visit-head.v-3")).toHaveCount(1);
+    await expect(offer.getByRole("radio", { name: "3. geliş" })).toBeChecked();
+  });
+
+test("the offer is announced again after it has written itself", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const offer = await playing(page);
+  await expect(offer.locator("[data-remove]")).toHaveCount(3);
+  for (const live of ["[data-total]", "[data-selection]"])
+    await expect(offer.locator(live)).toHaveAttribute("aria-live", "polite");
+});
+
+test("a press without pointer or key counts and is announced while the offer writes itself", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const offer = await playing(page);
+  await offer.locator('[data-tooth="11"]').evaluate((tooth: HTMLElement) => tooth.click());
+  await expect(offer.locator('[data-tooth="11"]')).toHaveAttribute("aria-pressed", "true");
+  for (const live of ["[data-total]", "[data-selection]"])
+    await expect(offer.locator(live)).toHaveAttribute("aria-live", "polite");
 });

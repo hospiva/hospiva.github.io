@@ -39,6 +39,8 @@ export function startOffer(panel: HTMLElement): void {
   const template = get<HTMLTemplateElement>(panel, "[data-line]");
   let offer: Offer = guided ? createGuidedOffer(copy.guide) : createOffer(copy.plan, copy.preselected);
 
+  const markedVisit = () => Number(get<HTMLInputElement>(panel, "[name=visit]:checked").value);
+
   const lineNode = (line: PlanLine) => {
     const row = copyOf(template);
     const view = offerLine(line, copy);
@@ -146,14 +148,21 @@ export function startOffer(panel: HTMLElement): void {
     const spoken = [total, message];
     let timer = 0;
     let state: "waiting" | "playing" | "over" = "waiting";
+    const speak = () => {
+      for (const node of spoken) node.setAttribute("aria-live", "polite");
+    };
+    // The visit that is marked stays, also when the browser has only just marked it.
+    const write = (written: Offer) => show(selectVisit(written, markedVisit()));
     const next = (index: number) => {
       const frame = frames[index];
       if (!frame) {
         state = "over";
+        // A moment later, so that the last written line is not announced.
+        window.setTimeout(speak, 100);
         return;
       }
       timer = window.setTimeout(() => {
-        show(frame.offer);
+        write(frame.offer);
         next(index + 1);
       }, frame.after);
     };
@@ -161,7 +170,8 @@ export function startOffer(panel: HTMLElement): void {
       if (state === "over") return;
       clearTimeout(timer);
       state = "over";
-      show(createOffer(copy.plan, []));
+      speak();
+      write(createOffer(copy.plan, []));
     };
     // A screen reader hears what the visitor does, not what the plan writes by itself.
     for (const node of spoken) node.setAttribute("aria-live", "off");
@@ -171,7 +181,7 @@ export function startOffer(panel: HTMLElement): void {
       held = true;
       clearTimeout(timer);
       if (state !== "over") timer = window.setTimeout(finish, 1000);
-      for (const node of spoken) node.setAttribute("aria-live", "polite");
+      speak();
     };
     const release = () => {
       if (!held || state === "over") return;
@@ -182,12 +192,12 @@ export function startOffer(panel: HTMLElement): void {
     for (const type of ["pointerup", "pointercancel", "keyup"]) window.addEventListener(type, release);
     panel.addEventListener("click", finish, { capture: true });
     whenSeen(panel, { rootMargin: "50% 0px" }, () => {
-      if (state === "waiting") show(empty);
+      if (state === "waiting") write(empty);
     });
     whenSeen(get(panel, ".chart-box"), { threshold: 0.3 }, () => {
       if (state !== "waiting") return;
       state = "playing";
-      show(empty);
+      write(empty);
       next(0);
     });
   }
