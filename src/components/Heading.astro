@@ -1,0 +1,20 @@
+---
+import type { HeadingParts } from "@/content/types.ts";
+
+interface Props {
+  as: "h1" | "h2";
+  parts: HeadingParts;
+}
+
+const { as: Tag, parts } = Astro.props;
+const words = [parts.light, parts.medium, parts.bold].filter((part) => part !== undefined);
+---
+
+<Tag>
+  {words.map((part, index) => (
+    <>
+      {index > 0 && " "}
+      <span>{part}</span>
+    </>
+  ))}
+</Tag>

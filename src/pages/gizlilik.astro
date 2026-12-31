@@ -1,0 +1,27 @@
+---
+import Heading from "@/components/Heading.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
+import Page from "@/layouts/Page.astro";
+import { dateLabel, fill } from "@/model/text.ts";
+
+const copy = copyFor(defaultLocale);
+const { facts, heading, lead, meta, updated } = copy.privacy;
+const { pages } = copy.site;
+---
+
+<Page meta={meta} locale={defaultLocale} name={pages.privacy}>
+  <Heading as="h1" parts={heading} />
+  <p>
+    {lead.before} <a href={paths.patientData}>{pages.patientData}</a> {lead.after}
+  </p>
+  <dl>
+    {facts.map(({ title, text }) => (
+      <>
+        <dt>{title}</dt>
+        <dd>{text}</dd>
+      </>
+    ))}
+  </dl>
+  <p>{fill(updated.text, { date: dateLabel(updated.date) })}</p>
+</Page>

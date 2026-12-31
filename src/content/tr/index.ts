@@ -1,16 +1,54 @@
-import type { SiteCopy } from "../types.ts";
+import { approval } from "./approval.ts";
+import { changeLog } from "./change-log.ts";
+import { contact } from "./contact.ts";
+import { demo } from "./demo.ts";
+import { film } from "./film.ts";
+import { home } from "./home.ts";
+import { howItWorks } from "./how-it-works.ts";
+import { leads } from "./leads.ts";
+import { messaging } from "./messaging.ts";
+import { offer } from "./offer.ts";
+import { patientData } from "./patient-data.ts";
+import { pricing } from "./pricing.ts";
+import { privacy } from "./privacy.ts";
+import { interpreters, notes, roles } from "./samples.ts";
 
-// The home texts are temporary and only keep the build and the tests running.
 export const tr = {
-  film: { play: "Filmi oynat", pause: "Filmi durdur", posterAlt: "" },
-  home: {
-    meta: { title: "Hospiva", description: "Hospiva web sitesi hazırlanıyor." },
-    heading: "Hospiva",
-    lead: "Web sitesi hazırlanıyor.",
+  site: {
+    name: "Hospiva",
+    skip: "İçeriğe geç",
+    homeLink: "Hospiva ana sayfa",
+    signature: "Hospiva bir Pixelon ürünüdür.",
+    menu: { label: "Ana menü", open: "Menü", close: "Kapat" },
+    footerLabel: "Alt menü",
+    pages: {
+      howItWorks: "Nasıl çalışır",
+      patientData: "Hasta verisi",
+      pricing: pricing.heading,
+      demo: "Demo",
+      privacy: "Gizlilik",
+    },
   },
+  contact,
+  messaging,
+  notes,
+  roles,
+  interpreters,
+  leads,
+  offer,
+  approval,
+  changeLog,
+  film,
+  home,
+  howItWorks,
+  patientData,
+  demo,
+  pricing,
+  privacy,
   notFound: {
-    meta: { title: "Sayfa bulunamadı", description: "Aradığınız sayfa bulunamadı." },
-    heading: "Sayfa bulunamadı",
-    back: "Ana sayfa",
+    meta: { title: "Sayfa bulunamadı | Hospiva", description: "Aradığınız sayfa burada değil." },
+    heading: { light: "Bu sandalye", bold: "boş." },
+    lead: "Aradığınız sayfa burada değil. Adres değişmiş ya da yanlış yazılmış olabilir.",
+    back: "Ana sayfaya dönün",
   },
-} satisfies SiteCopy;
+};

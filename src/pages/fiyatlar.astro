@@ -1,0 +1,15 @@
+---
+import Contact from "@/components/Contact.astro";
+import PriceList from "@/components/PriceList.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+
+const copy = copyFor(defaultLocale);
+const { pricing } = copy;
+---
+
+<Page meta={pricing.meta} locale={defaultLocale} name={copy.site.pages.pricing}>
+  <h1>{pricing.heading}</h1>
+  <PriceList packages={pricing.packages} copy={copy} />
+  <Contact copy={copy.contact} />
+</Page>

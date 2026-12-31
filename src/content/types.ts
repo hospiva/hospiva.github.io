@@ -12,9 +12,9 @@ export interface PageMeta {
   image?: Picture;
 }
 
-export interface SiteCopy {
-  /** The film refuses to build while posterAlt is empty. */
-  film: { play: string; pause: string; posterAlt: string };
-  home: { meta: PageMeta; heading: string; lead: string };
-  notFound: { meta: PageMeta; heading: string; back: string };
+/** A heading in two or three weights. The parts read as one sentence. */
+export interface HeadingParts {
+  light: string;
+  medium?: string;
+  bold: string;
 }

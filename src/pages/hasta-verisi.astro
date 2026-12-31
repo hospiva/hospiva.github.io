@@ -1,0 +1,51 @@
+---
+import ChangeLog from "@/components/ChangeLog.astro";
+import Contact from "@/components/Contact.astro";
+import Heading from "@/components/Heading.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+
+const copy = copyFor(defaultLocale);
+const { closing, handover, heading, lead, log, meta, roles, sessions, upFront } = copy.patientData;
+---
+
+<Page meta={meta} locale={defaultLocale} name={copy.site.pages.patientData}>
+  <Heading as="h1" parts={heading} />
+  <p>{lead}</p>
+  {roles.map(({ name, text }) => (
+    <section>
+      <h2>{name}</h2>
+      <p>{text}</p>
+    </section>
+  ))}
+  <section>
+    <h2>{log.heading}</h2>
+    <p>{log.text}</p>
+    <ChangeLog title={copy.changeLog.title} rows={copy.changeLog.dataRows} />
+    <p>{log.note}</p>
+  </section>
+  <section>
+    <h2>{handover.heading}</h2>
+    <p>{handover.text}</p>
+  </section>
+  <section>
+    <h2>{sessions.heading}</h2>
+    {sessions.texts.map((text) => (
+      <p>{text}</p>
+    ))}
+  </section>
+  <section>
+    <h2>{upFront.heading}</h2>
+    {upFront.items.map(({ title, text }) => (
+      <>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </>
+    ))}
+  </section>
+  <section>
+    <h2>{closing.heading}</h2>
+    <p>{closing.text}</p>
+    <Contact copy={copy.contact} />
+  </section>
+</Page>

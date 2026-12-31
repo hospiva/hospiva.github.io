@@ -1,0 +1,72 @@
+---
+import Contact from "@/components/Contact.astro";
+import Heading from "@/components/Heading.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+import { euro } from "@/model/text.ts";
+
+const copy = copyFor(defaultLocale);
+const { closing, document: plan, heading, lead, meta, moments, record, task } = copy.howItWorks;
+---
+
+<Page meta={meta} locale={defaultLocale} name={copy.site.pages.howItWorks}>
+  <Heading as="h1" parts={heading} />
+  <p>{lead}</p>
+  {Object.entries(moments).map(([key, moment]) => (
+    <section>
+      <Heading as="h2" parts={moment.heading} />
+      {moment.texts.map((text) => (
+        <p>{text}</p>
+      ))}
+      {key === "followUp" && (
+        <>
+          <h3>{task.kind}</h3>
+          <p>
+            {task.patient}, {task.stage}
+          </p>
+          <p>{task.reason}</p>
+          <p>{task.remark}</p>
+          <p>{task.note}</p>
+        </>
+      )}
+      {key === "delivery" && (
+        <>
+          <h3>{plan.line}</h3>
+          <p>
+            {plan.patient}, {plan.subtitle}
+          </p>
+          <dl>
+            {plan.facts.map(({ label, value }) => (
+              <>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </>
+            ))}
+            <dt>{plan.total.label}</dt>
+            <dd>{euro(plan.total.value)}</dd>
+          </dl>
+          <p>{plan.locked}</p>
+          <p>{plan.note}</p>
+        </>
+      )}
+    </section>
+  ))}
+  <section>
+    <Heading as="h2" parts={record.heading} />
+    <p>{record.text}</p>
+    <h3>{record.title}</h3>
+    <ol>
+      {record.rows.map(({ time, text }) => (
+        <li>
+          {time}: {text}
+        </li>
+      ))}
+    </ol>
+    <p>{record.note}</p>
+  </section>
+  <section>
+    <h2>{closing.heading}</h2>
+    <p>{closing.text}</p>
+    <Contact copy={copy.contact} />
+  </section>
+</Page>

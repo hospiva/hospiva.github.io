@@ -1,0 +1,48 @@
+---
+import Contact from "@/components/Contact.astro";
+import Heading from "@/components/Heading.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+
+const copy = copyFor(defaultLocale);
+const { contact } = copy;
+const { call, facts, heading, lead, message, meta, phoneTitle } = copy.demo;
+---
+
+<Page meta={meta} locale={defaultLocale} name={copy.site.pages.demo}>
+  <Heading as="h1" parts={heading} />
+  <p>{lead}</p>
+  <Contact copy={contact} />
+  <section>
+    <h2>{call.heading}</h2>
+    <ol>
+      {call.steps.map(({ title, text }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section>
+    <h2>{message.heading}</h2>
+    <blockquote>
+      <p>{contact.whatsappText}</p>
+    </blockquote>
+    <p>{message.text}</p>
+    <dl>
+      <dt>{phoneTitle}</dt>
+      <dd>
+        <a class="target" href={`tel:${contact.phone}`}>
+          {contact.phoneLabel}
+        </a>
+      </dd>
+      {facts.map(({ title, text }) => (
+        <>
+          <dt>{title}</dt>
+          <dd>{text}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+</Page>

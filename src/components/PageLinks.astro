@@ -1,0 +1,21 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { type PageKey, paths } from "@/content/routes.ts";
+
+interface Props {
+  pages: PageKey[];
+  copy: SiteCopy;
+}
+
+const { pages, copy } = Astro.props;
+---
+
+<ul>
+  {pages.map((page) => (
+    <li>
+      <a class="target" href={paths[page]} aria-current={Astro.url.pathname === paths[page] && "page"}>
+        {copy.site.pages[page]}
+      </a>
+    </li>
+  ))}
+</ul>

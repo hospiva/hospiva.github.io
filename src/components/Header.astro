@@ -1,0 +1,68 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { homePath, menuPages } from "@/content/routes.ts";
+import Contact from "./Contact.astro";
+import PageLinks from "./PageLinks.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { name, homeLink, menu } = copy.site;
+---
+
+{/* Without script the menu stays closed on small screens and the footer carries the navigation. */}
+<header data-header>
+  <a class="target" href={homePath} aria-label={homeLink}>
+    {name}
+  </a>
+  <button type="button" aria-expanded="false" aria-controls="menu" data-open={menu.open} data-close={menu.close} hidden>
+    {menu.open}
+  </button>
+  <nav id="menu" aria-label={menu.label}>
+    <PageLinks pages={menuPages(copy)} copy={copy} />
+    <div class="contact">
+      <Contact copy={copy.contact} />
+    </div>
+  </nav>
+</header>
+
+<script>
+  import { startMenu } from "@/components/header.ts";
+
+  for (const header of document.querySelectorAll<HTMLElement>("[data-header]")) startMenu(header);
+</script>
+
+<style>
+  /* The width where the menu ends also stands in header.ts. */
+  @media (max-width: 999px) {
+    nav {
+      display: none;
+    }
+
+    :global([data-menu-open]) {
+      overflow: hidden;
+    }
+
+    :global([data-menu-open]) header {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: Canvas;
+    }
+
+    :global([data-menu-open]) nav {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    button,
+    .contact {
+      display: none;
+    }
+  }
+</style>

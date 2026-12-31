@@ -1,0 +1,24 @@
+---
+import type { LogEntry } from "@/model/change-log.ts";
+
+interface Props {
+  title: string;
+  rows: readonly LogEntry[];
+}
+
+const { title, rows } = Astro.props;
+---
+
+<h3>{title}</h3>
+<ul>
+  {rows.map((row) => (
+    <li>
+      <p>
+        {row.time}, <strong>{row.who}</strong> {row.role}
+      </p>
+      <p>
+        {row.item}: <del>{row.from}</del> <ins>{row.to}</ins>
+      </p>
+    </li>
+  ))}
+</ul>

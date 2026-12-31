@@ -19,6 +19,25 @@
 @layer base {
   body {
     margin: 0;
+    padding: 1rem;
     font-family: var(--font-body);
+  }
+
+  .target {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  button,
+  summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .skip:not(:focus) {
+    position: absolute;
+    transform: translateY(-200%);
   }
 }

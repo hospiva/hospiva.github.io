@@ -1,0 +1,26 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+
+interface Props {
+  copy: SiteCopy["contact"];
+}
+
+const { copy } = Astro.props;
+const phoneLink = `tel:${copy.phone}`;
+---
+
+<p>
+  <a class="target" href={whatsappLink(copy.phone, copy.whatsappText)}>
+    {copy.write}
+  </a>{" "}
+  <a class="target" href={phoneLink}>
+    {copy.call}
+  </a>
+</p>
+<p>
+  <a class="target" href={phoneLink}>
+    {copy.phoneLabel}
+  </a>
+  , {copy.hoursLabel}
+</p>

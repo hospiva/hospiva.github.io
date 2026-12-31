@@ -1,55 +1,112 @@
 ---
-import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import type { SiteCopy } from "@/content/types.ts";
+import { getImage } from "astro:assets";
+import type { SiteCopy } from "@/content/index.ts";
+import type { FilmData } from "./film.ts";
+import type { FilmFootage, FilmPosters } from "./film-files.ts";
 
 interface Props {
-  /** File name prefix in src/assets/film. */
-  name: string;
+  posters: FilmPosters;
   copy: SiteCopy["film"];
+  /** Without footage the poster stands alone, with one caption and no buttons. */
+  footage?: FilmFootage | null;
 }
 
-const { name, copy } = Astro.props;
-if (!copy.posterAlt) throw new Error("The film needs a posterAlt text");
+const { posters, copy, footage } = Astro.props;
+const caption = copy.cues[copy.posterCue];
+if (!caption) throw new Error("The poster needs a cue");
 
-const folder = "/src/assets/film";
-const videos = import.meta.glob<string>("/src/assets/film/*.mp4", { query: "?url", import: "default", eager: true });
-const images = import.meta.glob<ImageMetadata>("/src/assets/film/*.{jpg,png}", { import: "default", eager: true });
+const data: FilmData = {
+  cues: copy.cues,
+  labels: { play: copy.play, pause: copy.pause, mute: copy.mute, unmute: copy.unmute },
+};
 
-function video(version: string): string {
-  const url = videos[`${folder}/${name}-${version}.mp4`];
-  if (!url) throw new Error(`Missing film file: ${folder}/${name}-${version}.mp4`);
-  return url;
+async function images(src: ImageMetadata, sizes: number[]) {
+  const widths = sizes.filter((width) => width <= src.width);
+  const options = { src, width: src.width, widths, layout: "none" as const };
+  const [avif, jpeg] = await Promise.all([
+    getImage({ ...options, format: "avif" }),
+    getImage({ ...options, format: "jpeg" }),
+  ]);
+  return { avif: avif.srcSet.attribute || avif.src, jpeg: jpeg.srcSet.attribute || jpeg.src, src: jpeg.src };
 }
 
-const poster = images[`${folder}/${name}-poster.png`] ?? images[`${folder}/${name}-poster.jpg`];
-if (!poster) throw new Error(`Missing film poster: ${folder}/${name}-poster.png or .jpg`);
+const mobile = await images(posters.mobile, [540, 810, 1080]);
+const desktop = await images(posters.desktop, [960, 1440, 1920]);
+const wide = "(min-width: 640px)";
+const wideSize = { width: posters.desktop.width, height: posters.desktop.height };
 
-const av1 = 'video/mp4; codecs="av01.0.05M.08"';
-const h264 = 'video/mp4; codecs="avc1.640028"';
-const desktop = "(min-width: 768px)";
+const types = { av1: 'video/mp4; codecs="av01.0.08M.08"', h264: 'video/mp4; codecs="avc1.640028"' };
+const sources =
+  footage &&
+  (["mobile", "desktop"] as const).flatMap((size) =>
+    (["av1", "h264"] as const).map((codec) => ({ size, src: footage.files[size][codec], type: types[codec] })),
+  );
 ---
 
-<figure class="film" data-film>
-  <Picture
-    src={poster}
-    alt={copy.posterAlt}
-    formats={["avif", "webp"]}
-    width={1280}
-    height={720}
-    layout="full-width"
-    priority
-  />
-  <video muted loop playsinline disablepictureinpicture preload="none" width="1280" height="720" aria-hidden="true">
-    <source src={video("desktop.av1")} type={av1} media={desktop} />
-    <source src={video("desktop.h264")} type={h264} media={desktop} />
-    <source src={video("mobile.av1")} type={av1} />
-    <source src={video("mobile.h264")} type={h264} />
-  </video>
-  <button type="button" data-play={copy.play} data-pause={copy.pause} hidden>
-    {copy.play}
-  </button>
-</figure>
+<div data-film={JSON.stringify(data)}>
+  <figure aria-label={footage ? copy.label : undefined}>
+    <div class="picture">
+      <picture>
+        <source media={wide} type="image/avif" srcset={desktop.avif} sizes="100vw" {...wideSize} />
+        <source media={wide} srcset={desktop.jpeg} sizes="100vw" {...wideSize} />
+        <source type="image/avif" srcset={mobile.avif} sizes="100vw" />
+        <img
+          src={mobile.src}
+          srcset={mobile.jpeg}
+          sizes="100vw"
+          width={posters.mobile.width}
+          height={posters.mobile.height}
+          alt={copy.posterAlt}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      {/* The script gives the sources their address, so that nothing loads before it is wanted. */}
+      {sources && (
+        <video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true">
+          {sources.map(({ size, src, type }) => (
+            <source data-size={size} data-src={src} type={type} />
+          ))}
+        </video>
+      )}
+      <div class="caption" aria-hidden="true" data-caption>
+        <p lang={caption.voice?.lang} data-voice>
+          {caption.voice?.text}
+        </p>
+        <p>
+          <span data-text>{caption.text}</span>
+        </p>
+      </div>
+    </div>
+    {footage && (
+      <div class="controls">
+        <button type="button" data-play hidden>
+          {copy.play}
+        </button>
+        {footage.sound && (
+          <button type="button" data-sound hidden>
+            {copy.unmute}
+          </button>
+        )}
+      </div>
+    )}
+  </figure>
+  <details>
+    <summary>{copy.textTitle}</summary>
+    <ol>
+      {copy.cues.map((cue) => (
+        <li>
+          <p>{cue.picture}</p>
+          {cue.voice && <p lang={cue.voice.lang}>{cue.voice.text}</p>}
+          <p>
+            <strong>{cue.text}</strong>
+          </p>
+        </li>
+      ))}
+    </ol>
+  </details>
+</div>
 
 <script>
   import { startFilm } from "@/components/film.ts";
@@ -58,15 +115,18 @@ const desktop = "(min-width: 768px)";
 </script>
 
 <style>
-  .film {
-    position: relative;
+  figure {
     margin: 0;
-    aspect-ratio: 16 / 9;
+  }
+
+  .picture {
+    position: relative;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
   }
 
-  .film :global(img),
-  .film video {
+  img,
+  video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -74,19 +134,40 @@ const desktop = "(min-width: 768px)";
     object-fit: cover;
   }
 
-  .film video {
+  /* The poster stays until the first frame is there. */
+  video {
     opacity: 0;
   }
 
-  .film[data-playing] video {
+  [data-started] video {
     opacity: 1;
   }
 
-  .film button {
+  .caption {
     position: absolute;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    inset: auto 0 1rem;
+    padding-inline: 1rem;
+    text-align: center;
+  }
+
+  .caption p {
+    margin: 0;
+    color: CanvasText;
+  }
+
+  .caption p:empty {
+    display: none;
+  }
+
+  .caption p,
+  .caption span {
+    background: Canvas;
+  }
+
+  /* The width where the wide cut begins also stands in film.ts. */
+  @media (min-width: 640px) {
+    .picture {
+      aspect-ratio: 16 / 9;
+    }
   }
 </style>

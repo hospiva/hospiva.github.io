@@ -1,0 +1,22 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { footerPages, homePath } from "@/content/routes.ts";
+import PageLinks from "./PageLinks.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { name, homeLink, footerLabel, signature } = copy.site;
+---
+
+<footer>
+  <a class="target" href={homePath} aria-label={homeLink}>
+    {name}
+  </a>
+  <nav aria-label={footerLabel}>
+    <PageLinks pages={footerPages(copy)} copy={copy} />
+  </nav>
+  <p>{signature}</p>
+</footer>
