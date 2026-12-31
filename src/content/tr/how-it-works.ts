@@ -31,7 +31,7 @@ export const howItWorks = {
       when: times.request,
       heading: "Talep havuza düşer.",
       texts: [
-        "Web sitenizdeki form API ile bağlanırsa talep kimse kopyalamadan havuza gelir; bağlantı için kurulum gerekir. Aynı telefon ya da e-posta kayıtlıysa, ikinci kayıt açılırken uyarı çıkar.",
+        "Web sitenizdeki form API ile bağlanırsa talep kimse kopyalamadan havuza gelir; bağlantı için kurulum gerekir. Aynı telefon ya da e-posta kayıtlıysa ikinci kayıt açılırken uyarı çıkar.",
       ],
       lead: { minutes: 1, owner: null },
     },
@@ -111,7 +111,7 @@ export const howItWorks = {
   },
   record: {
     heading: "Hepsi aynı kayıtta durur.",
-    text: "Dosya, röntgen, teklif ve geçmiş hastanın kaydındadır. Pazartesi işi başka bir tercüman devralırsa, bu listeyi okuyup devam eder.",
+    text: "Dosya, röntgen, teklif ve geçmiş hastanın kaydındadır. Pazartesi işi başka bir tercüman devralırsa bu listeyi okuyup devam eder.",
     title: `${people.sophie}, Geçmiş`,
     rows: [
       { time: times.request, text: "Web sitesinden talep geldi." },
