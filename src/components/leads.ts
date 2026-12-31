@@ -13,7 +13,7 @@ import {
 } from "@/model/leads.ts";
 import { fill, lowerCase } from "@/model/text.ts";
 import { toneOf, waitingLabel } from "@/model/waiting.ts";
-import { all, clicked, create, enable, get, read } from "@/scripts/dom.ts";
+import { all, clicked, create, enable, focusOn, get, read } from "@/scripts/dom.ts";
 import type { LeadsData } from "./leads-data.ts";
 
 interface Listeners {
@@ -99,11 +99,14 @@ export function startLeads(panel: HTMLElement, listeners: Listeners): void {
       status.textContent = fill(copy.assigned, { name: lead.name, owner });
       listeners.assigned(lead, owner);
     } else if (clicked(event, "[data-save]")) {
-      const next = get<HTMLInputElement>(row, "[data-next] :checked").value;
+      const day = get<HTMLInputElement>(row, "[data-next] :checked").value;
+      const at = list.leads.indexOf(lead);
       list = recordContact(list, lead.id);
       draw();
-      status.textContent = fill(copy.contacted, { name: lead.name, next: lowerCase(next) });
+      status.textContent = fill(copy.contacted, { name: lead.name, next: lowerCase(day) });
       listeners.contacted(lead);
+      const next = list.leads[Math.min(at, list.leads.length - 1)];
+      focusOn(next ? get(rowOf(next), "[data-toggle]") : status);
     }
   });
 

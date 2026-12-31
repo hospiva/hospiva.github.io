@@ -19,7 +19,7 @@ import {
   visitsOf,
 } from "@/model/offer.ts";
 import { euro, fill } from "@/model/text.ts";
-import { all, clicked, copyOf, create, enable, get, press, read } from "@/scripts/dom.ts";
+import { all, clicked, copyOf, create, enable, focusOn, get, press, read } from "@/scripts/dom.ts";
 import { motion, whenSeen } from "@/scripts/stages.ts";
 import { offerLine } from "./offer-line.ts";
 
@@ -51,7 +51,11 @@ export function startOffer(panel: HTMLElement): void {
     get(row, ".amt").textContent = view.amount;
     const remove = get(row, "[data-remove]");
     remove.setAttribute("aria-label", view.remove);
-    remove.addEventListener("click", () => show(removeLine(offer, line)));
+    remove.addEventListener("click", () => {
+      // Safari gives a button no focus on a click, and drawing the lines hands the focus on.
+      remove.focus({ preventScroll: true });
+      show(removeLine(offer, line));
+    });
     return row;
   };
 
@@ -74,7 +78,11 @@ export function startOffer(panel: HTMLElement): void {
       ),
       ...lines.map(lineNode),
     ]);
-    get(panel, "[data-lines]").replaceChildren(...(nodes.length > 0 ? nodes : [create("p", "no-lines", copy.noLines)]));
+    const list = get(panel, "[data-lines]");
+    const removers = () => all(list, "[data-remove]");
+    const focused = removers().findIndex((button) => button === document.activeElement);
+    list.replaceChildren(...(nodes.length > 0 ? nodes : [create("p", "no-lines", copy.noLines)]));
+    if (focused >= 0) focusOn(removers()[focused] ?? removers().at(-1) ?? get(list, ".no-lines"));
     get(panel, "[data-fold-text]").textContent = foldText(offer.lines, copy);
   };
 

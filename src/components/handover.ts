@@ -6,7 +6,7 @@ import {
   handOver,
   handoverText,
 } from "@/model/handover.ts";
-import { all, enable, get, read } from "@/scripts/dom.ts";
+import { all, enable, focusOn, get, read } from "@/scripts/dom.ts";
 
 export interface HandoverData {
   from: string;
@@ -31,6 +31,9 @@ export function startHandover(panel: HTMLElement): void {
   panel.addEventListener("change", (event) => {
     if (event.target instanceof HTMLInputElement) show(chooseSuccessor(state, event.target.value));
   });
-  confirm.addEventListener("click", () => show(handOver(state)));
+  confirm.addEventListener("click", () => {
+    show(handOver(state));
+    focusOn(note);
+  });
   enable(panel);
 }

@@ -36,6 +36,12 @@ export function enable(root: ParentNode): void {
     if (!control.hasAttribute("data-confirm")) control.disabled = false;
 }
 
+/** Takes the focus to a place that only the script goes to, so that it does not fall back to the start of the page. */
+export function focusOn(node: HTMLElement): void {
+  if (node.tabIndex < 0) node.tabIndex = -1;
+  node.focus({ preventScroll: true });
+}
+
 /** Marks one button of a group as chosen. */
 export function press(buttons: readonly HTMLElement[], chosen: (button: HTMLElement) => boolean): void {
   for (const button of buttons) button.setAttribute("aria-pressed", String(chosen(button)));
