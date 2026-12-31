@@ -7,6 +7,7 @@
 .pg-night,
 .pg-lost {
   background: var(--night);
+  --ring: #fff;
   color: #fff;
 }
 .pg-day {

@@ -102,6 +102,7 @@
 }
 .every {
   background: var(--blue);
+  --ring: #fff;
   color: #fff;
   padding-block: 48px;
 }
@@ -235,6 +236,7 @@
   }
   .col-featured {
     background: var(--blue);
+    --ring: #fff;
     color: #fff;
     border-left: 0 !important;
     padding-right: 32px;

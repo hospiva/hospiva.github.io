@@ -12,6 +12,9 @@
     background-color 0.35s,
     color 0.35s;
 }
+.top[data-tone="dark"] {
+  --ring: #fff;
+}
 .top[data-tone="light"] {
   color: var(--night);
 }
@@ -75,6 +78,7 @@ html:not(.js) .top {
   position: fixed;
   inset: 0;
   background: var(--blue);
+  --ring: #fff;
   color: #fff;
   padding: calc(var(--bar) + 28px) var(--g) calc(24px + env(safe-area-inset-bottom));
   display: flex;
@@ -110,6 +114,7 @@ html:not(.js) .top {
   transition: clip-path 0.5s var(--out);
 }
 .menu-open .top {
+  --ring: #fff;
   color: #fff;
   background: none;
   --mark-a: #fff;
@@ -146,6 +151,7 @@ html:not(.js) .menu {
     visibility: visible;
     clip-path: none;
     background: none;
+    --ring: inherit;
     color: inherit;
     padding: 0;
     overflow: visible;

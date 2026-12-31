@@ -1,5 +1,6 @@
 .foot {
   background: var(--night);
+  --ring: #fff;
   color: #fff;
   padding-block: 18px calc(20px + var(--foot-bar) + env(safe-area-inset-bottom));
   font-size: 16px;

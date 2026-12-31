@@ -107,6 +107,7 @@
 }
 .pack-featured {
   background: var(--blue);
+  --ring: #fff;
   color: #fff;
   border-top: 0;
 }

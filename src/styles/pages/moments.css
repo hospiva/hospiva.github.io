@@ -34,6 +34,7 @@
 }
 .mo-n {
   background: var(--night);
+  --ring: #fff;
   color: #fff;
 }
 .mo-n .mo-copy p,
@@ -49,6 +50,7 @@
 }
 .mo-b {
   background: linear-gradient(#0a1254, var(--blue) 46%);
+  --ring: #fff;
 }
 .mo-b,
 .mo-b .sample {

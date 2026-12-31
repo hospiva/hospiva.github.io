@@ -4,6 +4,7 @@
 .gate {
   position: relative;
   background: var(--night);
+  --ring: #fff;
   color: #fff;
   overflow: clip;
   --u: .47px;

@@ -1,5 +1,6 @@
 .hand {
   background: var(--blue);
+  --ring: #fff;
   color: #fff;
   padding-block: 48px;
 }

@@ -1,5 +1,6 @@
 .roles {
   background: var(--night);
+  --ring: #fff;
   color: #fff;
   padding-block: 8px 48px;
 }

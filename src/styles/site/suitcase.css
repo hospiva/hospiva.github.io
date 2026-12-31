@@ -1,5 +1,6 @@
 .case {
   background: #0309a0;
+  --ring: #fff;
   color: #fff;
   position: relative;
 }

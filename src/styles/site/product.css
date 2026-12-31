@@ -1,6 +1,6 @@
-.panel :focus-visible,
-.screen :focus-visible {
-  outline-color: var(--brand);
+.panel,
+.screen {
+  --ring: var(--brand);
 }
 .panel {
   background: #fff;
