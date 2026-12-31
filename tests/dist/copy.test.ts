@@ -77,7 +77,9 @@ const pages = new Map(await Promise.all(files.map(async (file) => [file, await r
 for (const [file, { texts, numbers }] of pages) {
   test(`${file} uses only approved wording`, () => {
     // Also across elements, so that wording in several parts does not hide.
-    const all = [...texts, texts.join(" ")];
+    const written = [...texts, texts.join(" ")];
+    // Also in Turkish small letters, because a pattern does not pair a capital İ with i.
+    const all = [...written, ...written.map((one) => one.toLocaleLowerCase("tr"))];
     for (const [topic, pattern] of needsApproval)
       expect(
         all.flatMap((one) => one.match(pattern) ?? []),
