@@ -1,0 +1,12 @@
+[install]
+exact = true
+
+[lint]
+typeAware = true
+ignorePatterns = ["/dist/", "/.astro/", "/tests/types/"]
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"no-console" = "error"

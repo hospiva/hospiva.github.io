@@ -1,0 +1,33 @@
+{
+  "name": "hospiva-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "typecheck": "astro sync && tsc --noEmit --runExternalCode",
+    "test": "bun test tests/unit",
+    "test:dist": "bun test tests/dist",
+    "test:e2e": "playwright test",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test",
+    "verify": "bun run check && bun run build && bun run test:dist && bun run test:e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.5",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "0.2.1",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.5.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "7.1.2"
+  }
+}
