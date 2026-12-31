@@ -10,12 +10,4 @@ interface Props {
 const { text, links } = Astro.props;
 ---
 
-{splitAtPlaces(text, links).map((part) =>
-  typeof part === "string" ? (
-    part
-  ) : (
-    <a class="nb" href={part.href}>
-      {part.text}
-    </a>
-  ),
-)}
+{splitAtPlaces(text, links).map((part) => (typeof part === "string" ? part : <a href={part.href}>{part.text}</a>))}

@@ -19,9 +19,18 @@
 .rows :is(h2, h3) {
   word-spacing: normal;
 }
+/* a long address breaks only when a line of its own is too short, and a link is large enough for a finger */
 .rows a,
 .text-head p a {
+  display: inline-block;
+  max-width: 100%;
   overflow-wrap: anywhere;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+.text-head :is(h1, h2),
+.rows :is(h2, h3) {
+  overflow-wrap: break-word;
 }
 .row-text {
   max-width: 34em;
