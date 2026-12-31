@@ -8,6 +8,8 @@ const filmRequests = (page: Page) => {
   });
   return found;
 };
+/** WebKit plays AV1 only on machines that decode it in hardware, otherwise it takes the second file. */
+const firstChoice = (size: string, browserName: string) => `${size}.${browserName === "webkit" ? "h264" : "av1"}`;
 const film = (page: Page) => page.locator("#film");
 const video = (page: Page) => film(page).locator("video");
 const button = (page: Page, name: string) => film(page).getByRole("button", { name, exact: true });
@@ -43,9 +45,30 @@ for (const [size, width, ratio] of [
   });
 }
 
-test.describe("with footage", () => {
-  test.skip(({ browserName }) => browserName !== "chromium", "the Linux WebKit build has other codecs than Safari");
+test("the film can run inside the page and without sound", async ({ page }) => {
+  await page.goto("/");
+  await expect(video(page)).toHaveJSProperty("playsInline", true);
+  await expect(video(page)).toHaveJSProperty("muted", true);
+  // The attributes count too: a phone reads them before the script runs.
+  await expect(video(page)).toHaveAttribute("playsinline");
+  await expect(video(page)).toHaveAttribute("muted");
+});
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`an untouched page does not keep loading the film, motion ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const counter = window as Window & { starts?: number };
+      counter.starts = 0;
+      document.addEventListener("loadstart", () => (counter.starts = (counter.starts ?? 0) + 1), { capture: true });
+    });
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    expect(await page.evaluate(() => (window as Window & { starts?: number }).starts)).toBeLessThan(5);
+  });
+}
+
+test.describe("with footage", () => {
   test("a film that does not load offers to play again", async ({ page }) => {
     await page.route("**/*.mp4", (route) => route.abort());
     await page.goto("/");
@@ -63,7 +86,7 @@ test.describe("with footage", () => {
     ["mobile", 390],
     ["desktop", 1440],
   ] as const) {
-    test(`the ${size} film starts muted at ${width}px and can be paused`, async ({ page }) => {
+    test(`the ${size} film starts muted at ${width}px and can be paused`, async ({ page, browserName }) => {
       const loaded = filmRequests(page);
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
@@ -73,7 +96,7 @@ test.describe("with footage", () => {
       await expect(film(page)).toHaveClass(/live/);
       await expect(video(page)).toHaveJSProperty("paused", false);
       await expect(video(page)).toHaveJSProperty("muted", true);
-      expect(new Set(loaded)).toEqual(new Set([`${size}.av1`]));
+      expect(new Set(loaded)).toEqual(new Set([firstChoice(size, browserName)]));
       await button(page, "Durdur").click();
       await expect(video(page)).toHaveJSProperty("paused", true);
       await button(page, "Sesi aç").click();
@@ -115,7 +138,7 @@ test.describe("with footage", () => {
     await expect(video(page)).toHaveJSProperty("paused", false);
   });
 
-  test("a turned phone gets the other cut at the same moment", async ({ page }) => {
+  test("a turned phone gets the other cut at the same moment", async ({ page, browserName }) => {
     const loaded = filmRequests(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -124,7 +147,7 @@ test.describe("with footage", () => {
     await button(page, "Durdur").click();
     await seek(page, 6);
     await page.setViewportSize({ width: 844, height: 390 });
-    await expect.poll(() => loaded).toContain("desktop.av1");
+    await expect.poll(() => loaded).toContain(firstChoice("desktop", browserName));
     await expect.poll(() => video(page).evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(6, 1);
     await expect(video(page)).toHaveJSProperty("paused", true);
   });

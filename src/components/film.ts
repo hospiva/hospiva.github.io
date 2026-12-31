@@ -42,7 +42,8 @@ export function startFilm(film: HTMLElement): void {
   };
   for (const source of sources)
     source.addEventListener("error", () => {
-      if (source === video.lastElementChild) fail();
+      // WebKit also reports the sources that have no address yet.
+      if (source.hasAttribute("src") && source === video.lastElementChild) fail();
     });
 
   const load = () => {
