@@ -34,7 +34,14 @@ interface Link {
 }
 
 async function read(file: string) {
-  const page = { links: [] as Link[], headings: [] as string[], canonical: "", data: "", englishParts: 0 };
+  const page = {
+    links: [] as Link[],
+    headings: [] as string[],
+    canonical: "",
+    data: "",
+    englishParts: 0,
+    sections: { tr: [], en: [] } as Record<"tr" | "en", string[]>,
+  };
   let english = false;
   await new HTMLRewriter()
     .on("#english[lang=en]", {
@@ -51,6 +58,13 @@ async function read(file: string) {
     .on("main h1, main h2, main h3", {
       element: ({ tagName }) => void page.headings.push(`${english ? "en" : "tr"} ${tagName} `),
       text: ({ text }) => void (page.headings[page.headings.length - 1] += text),
+    })
+    .on(".rows > div", { element: () => void page.sections[english ? "en" : "tr"].push("") })
+    .on(".rows h2, .rows h3, .rows p, .rows li", {
+      element: ({ tagName }) => {
+        const sections = page.sections[english ? "en" : "tr"];
+        sections[sections.length - 1] += `${tagName.replace(/h[23]/, "title")} `;
+      },
     })
     .on("link[rel=canonical]", { element: (element) => void (page.canonical = element.getAttribute("href") ?? "") })
     .on('script[type="application/ld+json"]', { text: ({ text }) => void (page.data += text) })
@@ -82,11 +96,14 @@ for (const { path, title, english, trail, links } of expected) {
     expect(itemListElement.map(({ position }) => position)).toEqual(trail.map((_, index) => index + 1));
   });
 
-  test(`${path} has the same sections in both languages`, async () => {
-    const { headings } = await read(file);
-    const sections = (start: string) => headings.filter((heading) => heading.startsWith(start)).length;
-    expect(sections("tr h2")).toBeGreaterThan(1);
-    expect(sections("en h3")).toBe(sections("tr h2"));
+  test(`${path} has the same sections, paragraphs and list items in both languages`, async () => {
+    const { headings, sections } = await read(file);
+    const titles = (start: string) => headings.filter((heading) => heading.startsWith(start)).length;
+    expect(titles("tr h2")).toBeGreaterThan(1);
+    expect(titles("en h3")).toBe(titles("tr h2"));
+    // Section by section the same title, paragraphs, list items and steps.
+    expect(sections.tr.join("")).toMatch(/li .*p /);
+    expect(sections.en).toEqual(sections.tr);
   });
 
   test(`${path} links to the other text page in both languages`, async () => {
