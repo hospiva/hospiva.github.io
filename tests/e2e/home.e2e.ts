@@ -141,7 +141,8 @@ test("approval: the door follows the decision, and a later change takes it back"
   const act = (name: string) => gate.getByRole("button", { name }).click();
   const note = gate.getByRole("status");
   await expect(gate).toHaveAttribute("data-at", "seat");
-  await act("Onayla");
+  // The next button takes the focus over for the keyboard. Safari gives a button no focus on a click.
+  await gate.getByRole("button", { name: "Onayla" }).press("Enter");
   await expect(gate).toHaveAttribute("data-at", "door");
   await expect(gate.getByRole("button", { name: "Gönderildi olarak işaretle" })).toBeFocused();
   await act("Kron ekle, 160 €");
