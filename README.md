@@ -24,23 +24,28 @@ bunx playwright install chromium webkit
 | `bun run format` | Formats the code. |
 | `bun run check` | Runs the format check, lint, type check and unit tests. |
 | `bun run test:dist` | Tests the built files, so build first. |
-| `bun run test:e2e` | Builds the test site and tests both sites in real browsers, so build the site first. |
+| `bun run test:e2e` | Tests the built site in real browsers, so build first. |
 | `bun run verify` | Runs the checks, the build and both tests of the built site. |
 
 ## Structure
 
 - `src/pages` holds the routes and nothing else.
-- `src/layouts` holds the page frame: head, meta tags and font.
+- `src/layouts` holds the page frame: head, meta tags, header, footer and contact bar.
 - `src/components` holds one `.astro` file per part, with its browser code in a `.ts` file beside it.
 - `src/content` holds every text of the site, typed, one folder per language.
 - `src/content/tr/contact.ts` is the only place with contact data and `src/content/tr/pricing.ts` the only place with prices.
 - `src/model` holds the behaviour of the site as small functions without DOM, so that they are easy to test.
-- `src/assets` holds images, fonts and film files that the build processes.
-- `src/styles` holds the reset, the design tokens and the base styles.
+- `src/scripts/main.ts` starts the browser code of the parts and connects them.
+- `src/scripts/stages.ts` runs everything that follows the scroll position in one animation frame.
+- `src/scripts/boot.js` runs before the first paint and marks whether the script runs and whether the visitor accepts motion.
+- `src/assets` holds images, fonts and film files, which the build copies as they are.
+- `src/styles/site.css` loads the styles of every page in their order, `src/styles/pages.css` those of the pages behind the home page.
 - `tests` holds unit tests, tests of the built files, browser tests and type check fixtures.
-- `tests/fixture-site` is a second small site for the browser tests, with a test clip that is never published.
 
 The browser tests find the pages in the build, so a new page is tested without further work.
+
+Every page is complete without script and with reduced motion.
+The pages load nothing from other sites, set no cookie and store nothing in the browser.
 
 Site copy is Turkish, everything else in this repository is English.
 Shipped text contains no long dashes and no emoji, and a test enforces this.
