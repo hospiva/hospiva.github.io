@@ -2,6 +2,7 @@
 import "@/styles/site.css";
 import favicon from "@/assets/favicon.svg?url";
 import font from "@/assets/fonts/host-grotesk-300-700.woff2?url";
+import homeScreen from "@/assets/home-screen.png?url";
 import preview from "@/assets/images/social.jpg";
 import ContactBar from "@/components/ContactBar.astro";
 import Footer from "@/components/Footer.astro";
@@ -75,6 +76,7 @@ const copy = copyFor(locale);
     <meta property="og:image:alt" content={copy.site.preview} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={homeScreen} />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     {/* Blocks on purpose: the first paint already has to know whether the script runs. */}
     <script is:inline src={boot}></script>

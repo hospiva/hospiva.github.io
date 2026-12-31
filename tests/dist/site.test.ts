@@ -150,6 +150,16 @@ test("both places with packages show the same prices and every page links to the
   expect(pages.every((page) => page.references.includes("/fiyatlar/"))).toBe(true);
 });
 
+test("the home screen of a phone gets an icon of 180 px without transparent corners", async () => {
+  for (const { file } of pages) {
+    const icon = /<link rel="apple-touch-icon" href="([^"]+)"/.exec(await Bun.file(`dist/${file}`).text())?.[1];
+    const header = new DataView(await Bun.file(`dist${icon}`).slice(0, 26).arrayBuffer());
+    expect([header.getUint32(16), header.getUint32(20)], file).toEqual([180, 180]);
+    // Colour type 2 and 3 have no alpha channel.
+    expect([2, 3], file).toContain(header.getUint8(25));
+  }
+});
+
 test("the styles of the inner pages come after the styles of every page", async () => {
   for (const { file } of pages) {
     const html = await Bun.file(`dist/${file}`).text();
