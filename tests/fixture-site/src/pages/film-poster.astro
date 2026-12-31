@@ -1,0 +1,14 @@
+---
+import Film from "@/components/Film.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+import { posters } from "../film.ts";
+
+const copy = copyFor(defaultLocale);
+const meta = { title: "Test", description: "Test" };
+---
+
+<Page meta={meta} locale={defaultLocale} addressable={false}>
+  <h1>Test</h1>
+  <Film posters={posters} copy={copy.film} />
+</Page>

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { resolveSiteOrigin } from "../../site-origin.ts";
+import { tr } from "../../src/content/tr/index.ts";
+import { isPublicOrigin, resolveSiteOrigin } from "../../site-origin.ts";
 
 const origin = resolveSiteOrigin(process.env["SITE_ORIGIN"]);
 
@@ -14,6 +15,8 @@ interface Page {
   indexable: boolean;
   title: string;
   description: string;
+  data: string;
+  text: string;
 }
 
 async function read(file: string): Promise<Page> {
@@ -27,6 +30,8 @@ async function read(file: string): Promise<Page> {
     indexable: true,
     title: "",
     description: "",
+    data: "",
+    text: "",
   };
   const rewriter = new HTMLRewriter()
     .on("html", {
@@ -36,6 +41,8 @@ async function read(file: string): Promise<Page> {
     })
     .on("[id]", { element: (element) => void page.ids.add(element.getAttribute("id") ?? "") })
     .on("title", { text: (chunk) => void (page.title += chunk.text) })
+    .on("body", { text: (chunk) => void (page.text += chunk.text) })
+    .on('script[type="application/ld+json"]', { text: (chunk) => void (page.data += chunk.text) })
     .on('meta[name="description"]', {
       element: (element) => void (page.description = element.getAttribute("content") ?? ""),
     })
@@ -103,7 +110,9 @@ for (const page of pages) {
     expect(page.problems).toEqual([]);
     expect(page.title.length).toBeGreaterThan(0);
     expect(page.description.length).toBeGreaterThan(0);
-    expect(page.canonical).toBe(page.indexable ? `${origin}${publicPath(page.file)}` : null);
+    const isError = page.file === "404.html";
+    expect(page.canonical).toBe(isError ? null : `${origin}${publicPath(page.file)}`);
+    expect(page.indexable).toBe(!isError && isPublicOrigin(origin));
     expect(page.headings.filter((level) => level === 1)).toHaveLength(1);
     expect(page.headings.filter((level, index) => index > 0 && level > (page.headings[index - 1] ?? 0) + 1)).toEqual(
       [],
@@ -111,14 +120,41 @@ for (const page of pages) {
   });
 }
 
+interface StructuredData {
+  "@type": string;
+  name?: string;
+  url?: string;
+  itemListElement?: { name: string; item: string }[];
+}
+
+for (const page of pages.filter((one) => one.canonical)) {
+  test(`${page.file}: structured data says only what the page shows`, () => {
+    const data = JSON.parse(page.data) as StructuredData;
+    const home = page.file === "index.html";
+    expect(data["@type"]).toBe(home ? "WebSite" : "BreadcrumbList");
+    const entries = data.itemListElement ?? [{ name: data.name ?? "", item: data.url ?? "" }];
+    expect(entries.at(-1)?.item).toBe(page.canonical ?? "");
+    for (const { name, item } of entries) {
+      expect(page.text).toContain(name);
+      expect(byPath.has(new URL(item).pathname)).toBe(true);
+    }
+  });
+}
+
+test("prices are shown and linked exactly when there are packages", async () => {
+  const has = tr.pricing.packages.length > 0;
+  expect((await Bun.file("dist/fiyatlar/index.html").text()).includes(tr.pricing.vatNote)).toBe(has);
+  expect(pages.some((page) => page.references.includes("/fiyatlar/"))).toBe(has);
+});
+
+test("titles and descriptions are unique", () => {
+  expect(new Set(pages.map((page) => page.title)).size).toBe(pages.length);
+  expect(new Set(pages.map((page) => page.description)).size).toBe(pages.length);
+});
+
 test("sitemap and robots use the same origin as the pages", async () => {
   const sitemap = await Bun.file("dist/sitemap-0.xml").text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] ?? "");
-  expect(listed.toSorted()).toEqual(
-    pages
-      .filter((page) => page.indexable)
-      .map((page) => page.canonical ?? "")
-      .toSorted(),
-  );
+  expect(listed.toSorted()).toEqual(pages.flatMap((page) => page.canonical ?? []).toSorted());
   expect(await Bun.file("dist/robots.txt").text()).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
 });
