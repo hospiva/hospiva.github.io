@@ -189,3 +189,24 @@ test("the visitor’s own phone counts the minutes on the page", async ({ page }
   await page.clock.fastForward("01:01:00");
   await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı açalı 1 sa 5 dk oldu.");
 });
+
+for (const route of ["/", "/nasil-calisir/"])
+  test(`${route}: a click on the middle of a tooth reaches this tooth`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(route);
+    const chart = page.locator(".chart");
+    for (const width of [768, 1000, 1024, 1084, 1085, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const missed = await chart.evaluate((node) => {
+        node.scrollIntoView({ block: "center", behavior: "instant" });
+        return [...node.querySelectorAll<HTMLElement>("[data-tooth]")]
+          .filter((tooth) => {
+            const box = tooth.querySelector(".box")?.getBoundingClientRect();
+            if (!box) return true;
+            return !tooth.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+          })
+          .map((tooth) => tooth.dataset["tooth"]);
+      });
+      expect.soft(missed, `${width}px`).toEqual([]);
+    }
+  });

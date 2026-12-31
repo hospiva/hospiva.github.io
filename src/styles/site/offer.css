@@ -641,6 +641,21 @@
   }
   .offer {
     margin-top: 52px;
+  }
+  .offer-notes {
+    grid-template-columns: auto auto 1fr;
+    gap: 12px 44px;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .offer-notes .sample {
+    grid-column: 1/-1;
+    max-width: 60em;
+  }
+}
+/* the first width at which every tooth is wide enough for a click on its middle, also beside a scroll bar */
+@media (min-width: 1085px) {
+  .offer {
     grid-template-columns: minmax(0, 372px) minmax(0, 1fr);
     grid-template-areas: "side chart" "side pick";
   }
@@ -665,16 +680,6 @@
   }
   .lines {
     padding: 6px 22px 20px;
-  }
-  .offer-notes {
-    grid-template-columns: auto auto 1fr;
-    gap: 12px 44px;
-    align-items: center;
-    margin-top: 24px;
-  }
-  .offer-notes .sample {
-    grid-column: 1/-1;
-    max-width: 60em;
   }
 }
 @media (max-width: 319px) {
