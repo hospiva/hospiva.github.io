@@ -70,3 +70,12 @@ for (const route of siteRoutes) {
     });
   }
 }
+
+// A phone of 390 px at 150 percent.
+test("the pages also fit when a phone enlarges them", async ({ page }) => {
+  await page.setViewportSize({ width: 260, height: 560 });
+  for (const route of siteRoutes) {
+    await page.goto(route);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBeLessThanOrEqual(260);
+  }
+});

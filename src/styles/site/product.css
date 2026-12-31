@@ -415,3 +415,10 @@ button.chip,
     display: none;
   }
 }
+@media (max-width: 319px) {
+  .pbtn,
+  .seg label span,
+  .seg button {
+    white-space: normal;
+  }
+}

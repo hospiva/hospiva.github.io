@@ -152,3 +152,11 @@
     padding: 22px 24px;
   }
 }
+@media (max-width: 319px) {
+  .picks {
+    grid-template-columns: 1fr;
+  }
+  .helper-c a {
+    width: auto;
+  }
+}

@@ -253,3 +253,8 @@
     letter-spacing: -0.015em;
   }
 }
+@media (max-width: 319px) {
+  .amount {
+    flex-wrap: wrap;
+  }
+}

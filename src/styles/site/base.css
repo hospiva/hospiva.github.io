@@ -198,6 +198,11 @@ main:focus {
 .nb {
   white-space: nowrap;
 }
+@media (max-width: 319px) {
+  .nb {
+    white-space: normal;
+  }
+}
 .vh {
   position: absolute;
   width: 1px;
@@ -295,6 +300,15 @@ h2 {
 .cta {
   display: flex;
   gap: 10px;
+}
+/* a phone whose visitor enlarges the page */
+@media (max-width: 319px) {
+  .cta {
+    flex-wrap: wrap;
+  }
+  .btn {
+    white-space: normal;
+  }
 }
 @media (min-width: 640px) {
   :root {
