@@ -5,8 +5,17 @@ const needsApproval: [topic: string, pattern: RegExp][] = [
   ["wording about data protection law", /(?:KVKK|GDPR)[^.!?]{0,40}(?:uyum|uygun|onayl)/giu],
   ["wording about certificates", /sertifika|ISO[ -]?\d{4,}|HIPAA/giu],
   ["wording about sign-in steps", /(?:iki|2|çok) (?:adımlı|aşamalı|faktörlü)|çift doğrulama/giu],
-  ["menu name outside the agreed list", /(?:^|\s)Mesajlar(?:\s|$)/gu],
+  // The word alone, with or without a count, or named as a part of the product. A sentence may begin with it.
+  ["menu name outside the agreed list", /^Mesajlar(?:\W*\d+\W*)?$|(?:^|\s)Mesajlar (?:menü|sekme|ekran|sayfa|bölüm)/gu],
 ];
+
+test("the menu name is found as a label and not in a sentence about messages", () => {
+  const found = (text: string) => needsApproval.some(([, pattern]) => text.match(pattern));
+  for (const label of ["Mesajlar", "Mesajlar 3", "Mesajlar (3)", "Soldaki Mesajlar menüsü", "Mesajlar ekranı"])
+    expect(found(label), label).toBe(true);
+  for (const sentence of ["Mesajlar ve form cevapları", "Mesajlar gelir."])
+    expect(found(sentence), sentence).toBe(false);
+});
 
 const pictures = "Görsellerdeki kişiler ve mekânlar yapay zekâ ile üretildi.";
 
