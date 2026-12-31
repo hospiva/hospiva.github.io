@@ -71,3 +71,18 @@ test("the ring is visible on every kind of ground", async ({ page }) => {
     expect(await ringShare(page, target), place).toBeGreaterThan(0.6);
   }
 });
+
+for (const [route, width] of [
+  ["/demo/", 1000],
+  ["/demo/", 1440],
+  ["/demo/", 1920],
+  ["/fiyatlar/", 1440],
+] as const)
+  test(`the ring is visible on the header links over the picture of ${route} at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(route);
+    const links = page.locator("[data-header] a:visible");
+    expect(await links.count()).toBeGreaterThan(4);
+    for (const target of await links.all())
+      expect.soft(await ringShare(page, target), await target.innerText()).toBeGreaterThan(0.7);
+  });

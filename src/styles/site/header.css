@@ -16,6 +16,7 @@
   --ring: #fff;
 }
 .top[data-tone="light"] {
+  --ring: var(--night);
   color: var(--night);
 }
 .top.solid[data-tone="light"] {
