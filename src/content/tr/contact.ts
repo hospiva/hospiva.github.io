@@ -4,7 +4,37 @@ export const contact = {
   phoneLabel: "0506 522 90 34",
   hoursLabel: "Pazartesi-Cuma 09:00-18:00",
   /** Days as in Date.getDay(), hours as full hours, closed from closesAt on. */
-  officeHours: { days: [1, 2, 3, 4, 5], opensAt: 9, closesAt: 18, timeZone: "Europe/Istanbul" },
+  officeHours: {
+    days: [1, 2, 3, 4, 5],
+    opensAt: 9,
+    closesAt: 18,
+    timeZone: "Europe/Istanbul",
+    /** Public holidays: a date without a year returns every year. Religious holidays move and are added by year. */
+    closedOn: [
+      "01-01",
+      "04-23",
+      "05-01",
+      "05-19",
+      "07-15",
+      "08-30",
+      "10-29",
+      // Ramazan Bayramı 2027. The dates for 2028 are missing: the published calendars differ by one day.
+      "2027-03-09",
+      "2027-03-10",
+      "2027-03-11",
+      // Kurban Bayramı 2027 and 2028
+      "2027-05-16",
+      "2027-05-17",
+      "2027-05-18",
+      "2027-05-19",
+      "2028-05-05",
+      "2028-05-06",
+      "2028-05-07",
+      "2028-05-08",
+    ],
+    /** The day before the Republic Day and before the religious holidays. */
+    shortDays: { dates: ["10-28", "2027-03-08", "2027-05-15", "2028-05-04"], closesAt: 13 },
+  },
   write: "Demo isteyin",
   call: "Telefonla arayın",
   seePrices: "Paketleri ve fiyatları görün",

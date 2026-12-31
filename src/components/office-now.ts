@@ -1,5 +1,5 @@
 import { isOfficeOpen, type OfficeHours } from "@/model/office-hours.ts";
-import { read } from "@/scripts/dom.ts";
+import { everyHalfMinute, read } from "@/scripts/dom.ts";
 
 export interface OfficeNowData {
   hours: OfficeHours;
@@ -9,6 +9,9 @@ export interface OfficeNowData {
 /** Says whether somebody answers the phone right now. */
 export function startOfficeNow(line: HTMLElement): void {
   const { hours, copy } = read<OfficeNowData>(line, "officeNow");
-  line.textContent = isOfficeOpen(new Date(), hours) ? copy.open : copy.closed;
+  everyHalfMinute(() => {
+    const text = isOfficeOpen(new Date(), hours) ? copy.open : copy.closed;
+    if (line.textContent !== text) line.textContent = text;
+  });
   line.hidden = false;
 }

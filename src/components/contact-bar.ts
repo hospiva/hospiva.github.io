@@ -1,10 +1,11 @@
 import { contactBar } from "@/model/contact-bar.ts";
 import { isOfficeOpen, type OfficeHours } from "@/model/office-hours.ts";
-import { all, get, read } from "@/scripts/dom.ts";
+import { all, everyHalfMinute, get, read } from "@/scripts/dom.ts";
 import { addStage } from "@/scripts/stages.ts";
 
 export function startContactBar(bar: HTMLElement): void {
-  const officeOpen = isOfficeOpen(new Date(), read<OfficeHours>(bar, "contactBar"));
+  const hours = read<OfficeHours>(bar, "contactBar");
+  let officeOpen = false;
   // The buttons of the first act stay in the layout while the act is pinned, although they have faded.
   const buttons = all(document, "[data-primary]").filter((button) => !button.closest(".hero"));
   const seen = new Set<Element>();
@@ -28,4 +29,8 @@ export function startContactBar(bar: HTMLElement): void {
   });
   for (const button of buttons) observer.observe(button);
   addStage(draw);
+  everyHalfMinute(() => {
+    officeOpen = isOfficeOpen(new Date(), hours);
+    draw();
+  });
 }

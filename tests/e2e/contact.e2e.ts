@@ -73,3 +73,26 @@ test.describe("the bar of small screens", () => {
     await expect(page.locator("[data-contact-bar]")).toBeHidden();
   });
 });
+
+test("on a public holiday the site offers the message and no call", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-01T10:00:00+03:00"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo/");
+  await expect(page.locator("[data-office-now]")).toHaveText(
+    "Şu an mesai dışı. WhatsApp’tan yazın, mesai içinde cevaplayalım.",
+  );
+  await expect(page.locator("[data-contact-bar] [data-call]")).toBeHidden();
+  await expect(page.locator("[data-contact-bar] [data-note]")).toHaveText("Mesai içinde cevaplarız.");
+});
+
+test("an open page notices the end of the office hours", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-04T17:59:30+03:00") });
+  await page.goto("/demo/");
+  const now = page.locator("[data-office-now]");
+  const call = page.locator("[data-contact-bar] [data-call]");
+  await expect(now).toHaveText("Şu an mesai saati, arayabilirsiniz.");
+  await expect(call).not.toHaveAttribute("hidden");
+  await page.clock.runFor(60_000);
+  await expect(now).toHaveText("Şu an mesai dışı. WhatsApp’tan yazın, mesai içinde cevaplayalım.");
+  await expect(call).toHaveAttribute("hidden");
+});

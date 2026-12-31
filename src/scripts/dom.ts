@@ -44,3 +44,9 @@ export function press(buttons: readonly HTMLElement[], chosen: (button: HTMLElem
 /** The button inside `root` that was clicked, if it carries the attribute. */
 export const clicked = (event: Event, selector: string): HTMLElement | null =>
   event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
+
+/** Runs now and again while the page stays open, for everything that depends on the time of day. */
+export function everyHalfMinute(update: () => void): void {
+  update();
+  setInterval(update, 30_000);
+}
