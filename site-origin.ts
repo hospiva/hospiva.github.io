@@ -6,3 +6,6 @@ export function resolveSiteOrigin(reported: string | undefined): string {
   if (!hosts.has(url.host)) throw new Error(`Unexpected site host: ${url.host}`);
   return `https://${url.host}`;
 }
+
+/** Only the product domain belongs in search results. Until it is connected, every page tells search engines to stay out. */
+export const isPublicOrigin = (origin: string): boolean => new URL(origin).host === "hospiva.net";
