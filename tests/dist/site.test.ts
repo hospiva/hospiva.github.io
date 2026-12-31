@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { tr } from "../../src/content/tr/index.ts";
 import { isPublicOrigin, resolveSiteOrigin } from "../../site-origin.ts";
 
 const origin = resolveSiteOrigin(process.env["SITE_ORIGIN"]);
@@ -141,13 +140,39 @@ for (const page of pages.filter((one) => one.canonical)) {
   });
 }
 
-test("both places with packages show the same text and the menu links to the page", async () => {
-  const packages = async (file: string) =>
-    /<ul data-packages>.*?<\/ul>/s.exec(await Bun.file(`dist/${file}`).text())?.[0];
-  const own = (await packages("fiyatlar/index.html")) ?? "";
-  expect(own).toContain(tr.pricing.packages[0]?.name ?? "none");
-  expect((await packages("index.html"))?.replaceAll("h3>", "h2>")).toBe(own);
+test("both places with packages show the same prices and every page links to them", () => {
+  const amounts = (file: string): string[] =>
+    byPath.get(file)?.text.match(/(?:Yıllık peşin: |KDV dahil )[\d.]+\u00a0TL/g) ?? [];
+  const own = amounts("/fiyatlar/");
+  expect(own.length).toBeGreaterThan(9);
+  expect(amounts("/")).toHaveLength(9);
+  expect(amounts("/").filter((amount) => !own.includes(amount))).toEqual([]);
   expect(pages.every((page) => page.references.includes("/fiyatlar/"))).toBe(true);
+});
+
+test("the styles of the inner pages come after the styles of every page", async () => {
+  for (const { file } of pages) {
+    const html = await Bun.file(`dist/${file}`).text();
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((match) => match[1] ?? "");
+    expect(sheets).toHaveLength(file === "index.html" ? 1 : 2);
+    const first = await Bun.file(`dist${sheets[0]}`).text();
+    expect(first.includes("@font-face")).toBe(true);
+  }
+});
+
+test("prices never leave the page: none in titles, descriptions and structured data", () => {
+  for (const { title, description, data } of pages) expect(title + description + data).not.toMatch(/TL|KDV|\d\.\d{3}/);
+});
+
+test("the policy allows this site only, and the pages carry nothing it would block", async () => {
+  for (const { file } of pages) {
+    const html = await Bun.file(`dist/${file}`).text();
+    const policy = /http-equiv="content-security-policy" content="([^"]+)"/i.exec(html)?.[1] ?? "";
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).not.toMatch(/unsafe|https?:|\*/);
+    expect(html).not.toMatch(/<style|\sstyle="|\son[a-z]+="/);
+    expect([...html.matchAll(/<script(?![^>]*(?:src=|ld\+json))/g)]).toEqual([]);
+  }
 });
 
 test("titles and descriptions are unique", () => {

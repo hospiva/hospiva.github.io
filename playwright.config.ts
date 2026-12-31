@@ -14,11 +14,7 @@ export default defineConfig({
   workers: ci ? "100%" : 2,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: `http://localhost:${port}` },
-  webServer: [
-    { command: `bun run preview -- --port ${port}`, port, env, reuseExistingServer: false },
-    // The port also stands in tests/e2e/routes.ts.
-    { command: "bun tests/fixture-site/serve.ts", port: 4330, reuseExistingServer: false },
-  ],
+  webServer: { command: `bun run preview -- --port ${port}`, port, env, reuseExistingServer: false },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
     { name: "webkit", use: { browserName: "webkit" } },

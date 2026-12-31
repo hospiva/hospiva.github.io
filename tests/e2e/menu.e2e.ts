@@ -41,7 +41,7 @@ test.describe("menu on small screens", () => {
     await page.setViewportSize({ width: 1200, height: 600 });
     await expect(page.locator("main")).toHaveJSProperty("inert", false);
     await expect(menu(page)).toBeVisible();
-    await expect(page.locator("header button")).toBeHidden();
+    await expect(page.locator("header .menu-btn")).toBeHidden();
   });
 
   test("a link in it leads to the page, and the way back finds it closed", async ({ page }) => {

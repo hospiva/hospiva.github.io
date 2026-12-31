@@ -1,0 +1,75 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const messageOf = async (page: Page, link: string) =>
+  new URL((await page.locator(link).getAttribute("href")) ?? "").searchParams.get("text");
+
+for (const route of ["/", "/demo/"]) {
+  test(`${route}: two choices write the message`, async ({ page }) => {
+    await page.goto(route);
+    const helper = page.locator(".helper");
+    const message = helper.locator(".helper-msg");
+    await expect(message).toHaveText("Merhaba, Hospiva demosu için yazıyorum.");
+    await helper.getByRole("radio", { name: "Yazılı teklif" }).check();
+    await expect(message).toHaveText(
+      "Merhaba, Hospiva için yazıyorum. Bize uyan paket için yazılı teklif rica ediyoruz.",
+    );
+    await helper.getByRole("radio", { name: "Birden çok şube" }).check();
+    const text =
+      "Merhaba, Hospiva’yı birden çok şubede kullanacağız. Bize uyan paket için yazılı teklif rica ediyoruz.";
+    await expect(message).toHaveText(text);
+    expect(await messageOf(page, "[data-send]")).toBe(text);
+  });
+}
+
+test("the pages open WhatsApp with the message that fits them", async ({ page }) => {
+  await page.goto("/hasta-verisi/");
+  expect(await messageOf(page, ".top-cta")).toContain("hasta verisini kimin gördüğü");
+  expect(await messageOf(page, ".close [data-primary]")).toContain("hasta verisini kimin gördüğü");
+  await page.goto("/nasil-calisir/");
+  expect(await messageOf(page, ".close [data-primary]")).toContain("Sophie örneğini inceledim");
+});
+
+test.describe("the bar of small screens", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const bar = (page: Page) => page.getByRole("complementary", { name: "Hızlı iletişim" });
+
+  test("comes after the first screen and leaves for the buttons of the page", async ({ page }) => {
+    await page.goto("/");
+    await expect(bar(page)).toBeHidden();
+    await page.locator("#ekran").evaluate((stage) => stage.scrollIntoView({ behavior: "instant" }));
+    await expect(bar(page)).toBeVisible();
+    await page.locator(".helper [data-send]").evaluate((button) => {
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await expect(bar(page)).toBeHidden();
+  });
+
+  for (const [time, open] of [
+    ["2026-12-30T10:00:00+03:00", true],
+    ["2026-12-30T19:00:00+03:00", false],
+    ["2027-01-02T10:00:00+03:00", false],
+  ] as const) {
+    test(`offers ${open ? "a call" : "only a message"} on ${time}`, async ({ page }) => {
+      await page.clock.install({ time: new Date(time) });
+      await page.goto("/demo/");
+      await expect(page.locator(".now")).toHaveText(
+        open
+          ? "Şu an mesai saati, arayabilirsiniz."
+          : "Şu an mesai dışı. WhatsApp’tan yazın, mesai içinde cevaplayalım.",
+      );
+      await page.locator(".order").evaluate((stage) => stage.scrollIntoView({ behavior: "instant" }));
+      await expect(bar(page)).toBeVisible();
+      await expect(bar(page).getByRole("link", { name: /Telefonla arayın/ })).toBeVisible({ visible: open });
+      await expect(bar(page).getByText("Mesai içinde cevaplarız.")).toBeVisible({ visible: !open });
+    });
+  }
+
+  test("stays away from wide screens and from the pages without it", async ({ page }) => {
+    await page.goto("/gizlilik/");
+    await expect(page.locator("[data-contact-bar]")).toHaveCount(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/fiyatlar/");
+    await page.locator(".every").evaluate((stage) => stage.scrollIntoView({ behavior: "instant" }));
+    await expect(page.locator("[data-contact-bar]")).toBeHidden();
+  });
+});
