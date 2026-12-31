@@ -74,3 +74,15 @@ test("/demo/ on a phone lying on its side: the phone button can be read and both
     expect.soft((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("the headline of the home page stays readable in a small, nearly square window", async ({ page }) => {
+  await open(page, "/", 393, 400);
+  const size = await page.locator("#h-salon").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+  expect(size).toBeGreaterThanOrEqual(28);
+  for (const label of await page.locator(".waiting li").all()) await expect(label).not.toBeInViewport();
+});
+
+test("the phone button of the first screen stays left of the light from the door", async ({ page }) => {
+  await open(page, "/", 1280, 720);
+  expect(await faintWords(page, page.locator(".hero-act a[href^='tel:']"), 4.5)).toEqual({});
+});
