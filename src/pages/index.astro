@@ -1,0 +1,40 @@
+---
+import AccessStage from "@/components/AccessStage.astro";
+import ApprovalGate from "@/components/ApprovalGate.astro";
+import Desk from "@/components/Desk.astro";
+import Film from "@/components/Film.astro";
+import FirstCustomer from "@/components/FirstCustomer.astro";
+import Morning from "@/components/Morning.astro";
+import OfferStage from "@/components/OfferStage.astro";
+import Prices from "@/components/Prices.astro";
+import Questions from "@/components/Questions.astro";
+import RoomAct from "@/components/RoomAct.astro";
+import Suitcase from "@/components/Suitcase.astro";
+import { homeFilm } from "@/content/film.ts";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+
+const copy = copyFor(defaultLocale);
+const { answers, meta } = copy.home;
+---
+
+<Page
+  meta={meta}
+  locale={defaultLocale}
+  tone="dark"
+  bar
+  teeth
+  icons={["implant", "crown", "rootCanal", "extraction", "remove", "arrow", "pause", "play", "sound", "mute", "replay"]}
+>
+  <RoomAct copy={copy} />
+  <Film copy={copy} name={homeFilm.name} />
+  <Desk copy={copy} />
+  <OfferStage copy={copy} />
+  <Suitcase copy={copy} />
+  <ApprovalGate copy={copy} />
+  <AccessStage copy={copy} />
+  <FirstCustomer copy={copy} />
+  <Prices copy={copy} />
+  <Questions id="sorular" heading={answers.heading} items={answers.items} />
+  <Morning copy={copy} />
+</Page>

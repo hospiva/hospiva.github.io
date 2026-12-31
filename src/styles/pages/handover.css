@@ -1,0 +1,64 @@
+.hand {
+  background: var(--blue);
+  --ring: #fff;
+  color: #fff;
+  padding-block: 48px;
+}
+.hand .wrap {
+  display: grid;
+  gap: 26px;
+}
+.hand-copy p {
+  margin-top: 14px;
+  max-width: 36em;
+}
+.hand-panel {
+  padding: 20px 18px;
+  display: grid;
+  gap: 16px;
+}
+.hand-panel h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hand-panel li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--track);
+  font-weight: 600;
+}
+.hand-panel li small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ui-3);
+}
+.hand-panel .note {
+  min-height: 0;
+}
+.hand .sample {
+  margin-top: 12px;
+}
+@media (min-width: 1000px) {
+  .hand {
+    padding-block: 120px;
+  }
+  .hand .wrap {
+    grid-template-columns: 6fr 5fr;
+    gap: 90px;
+    align-items: center;
+  }
+  .hand-copy p {
+    font-size: 20px;
+    margin-top: 24px;
+  }
+  .hand-panel {
+    padding: 32px;
+  }
+  .hand-panel h3 {
+    font-size: 23px;
+  }
+}

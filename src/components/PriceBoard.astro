@@ -1,0 +1,89 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { type PackageFeature, priceLabels } from "@/model/pricing.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+import PriceAmount from "./PriceAmount.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { contact, pricing } = copy;
+const { featureNames, labels, packages, terms } = pricing;
+const work: PackageFeature[] = ["setup", "import", "form", "training"];
+---
+
+<section class="board-sec" id="paketler" aria-label={labels.board} data-price-board data-tone="light">
+  <div class="wrap">
+    <div class="seg board-seg script-only" role="group" aria-label={labels.choose} data-choose>
+      {packages.map(({ name }, index) => (
+        <button type="button" data-package={index} aria-pressed={index === 0}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <div class="board">
+      {packages.map((one, index) => {
+        const price = priceLabels(one, labels, terms);
+        const title = `paket-${index + 1}`;
+        return (
+          <article
+            class:list={["col", one.label && "col-featured", index === 0 && "shown"]}
+            data-column={index}
+            aria-labelledby={title}
+          >
+            <div class="col-id">
+              <h2 id={title}>{one.name}</h2>
+              <p>{one.label ?? one.audience}</p>
+            </div>
+            <div class="col-price">
+              <PriceAmount copy={labels} monthly={price.monthly} gross={price.monthlyGross} oneLine />
+            </div>
+            <p class="year">
+              <strong>{price.yearly}</strong>
+              <br />
+              {price.yearlyGross}
+            </p>
+            <dl>
+              <div>
+                <dt>{featureNames.users}</dt>
+                <dd>
+                  <strong>{price.users}</strong>
+                </dd>
+              </div>
+              <div>
+                <dt>{featureNames.branches}</dt>
+                <dd>
+                  <strong>{one.features.branches}</strong>
+                </dd>
+              </div>
+              {work.map((feature) => (
+                <div>
+                  <dt>{featureNames[feature]}</dt>
+                  <dd>{one.features[feature]}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>{featureNames.setupFee}</dt>
+                <dd>
+                  {price.setup}
+                  <br />
+                  {price.setupGross}
+                </dd>
+              </div>
+            </dl>
+            <a
+              class:list={["btn", one.label ? "btn-light" : "btn-main"]}
+              data-primary
+              href={whatsappLink(contact.phone, one.whatsappText)}
+            >
+              {one.action}
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    <p class="price-note">{pricing.note}</p>
+  </div>
+</section>

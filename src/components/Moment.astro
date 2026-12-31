@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string;
+  moment: { when: { day: string; time: string }; heading: string; texts: readonly string[] };
+}
+
+const { id, moment } = Astro.props;
+---
+
+<div class="mo-copy">
+  <h2 id={id}>
+    <span class="when">
+      <i>{moment.when.day}</i> {moment.when.time}
+    </span>{" "}
+    {moment.heading}
+  </h2>
+  {moment.texts.map((text) => (
+    <p>{text}</p>
+  ))}
+  <slot />
+</div>

@@ -1,0 +1,31 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+import Offer from "./Offer.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { contact, home, messaging, offer } = copy;
+---
+
+<section class="offer-sec" id="teklif" aria-labelledby="h-teklif" data-tone="light">
+  <div class="wrap">
+    <div class="offer-copy">
+      <h2 id="h-teklif">{home.offer.heading}</h2>
+      <p>{home.offer.text}</p>
+    </div>
+    <Offer copy={offer} />
+    <div class="offer-notes">
+      <p>{messaging.pdf}</p>
+      <a class="more" href={whatsappLink(contact.phone, contact.messages.offer)}>
+        {contact.seeOffer}
+      </a>
+      <p class="sample">
+        {offer.note} <span class="wide">{offer.screenNote}</span>
+      </p>
+    </div>
+  </div>
+</section>

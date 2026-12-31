@@ -1,0 +1,25 @@
+---
+import type { LogEntry } from "@/model/change-log.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  entry: LogEntry;
+  /** A row that the visitor caused. */
+  mine?: boolean;
+}
+
+const { entry, mine = false } = Astro.props;
+---
+
+<li class:list={["log-row", mine && "mine"]}>
+  <time>{entry.time}</time>
+  <p>
+    <strong>{entry.who}</strong> <span class="role">{entry.role}</span>
+  </p>
+  <p data-item>{entry.item}</p>
+  <p class="swap">
+    <del>{entry.from}</del>
+    <Icon name="arrow" />
+    <ins>{entry.to}</ins>
+  </p>
+</li>

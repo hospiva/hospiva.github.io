@@ -1,0 +1,77 @@
+---
+import type { ImageMetadata } from "astro";
+import lukas from "@/assets/images/p-lukas.avif";
+import maria from "@/assets/images/p-maria.avif";
+import sophie from "@/assets/images/p-sophie.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
+import type { LogEntry } from "@/model/change-log.ts";
+import { accessData, interpreterView } from "./access-data.ts";
+import LogRow from "./LogRow.astro";
+import RoleSwitch from "./RoleSwitch.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { access } = copy.home;
+const { changeLog } = copy;
+const data = accessData(copy, false);
+const pictures: Record<string, ImageMetadata> = { sophie, lukas, maria };
+const { who, role } = changeLog.visitor;
+const empty: LogEntry = { time: "", who, role, item: "", from: "", to: "" };
+---
+
+<section class="sees" id="yetki" aria-labelledby="h-yetki" data-access={JSON.stringify(data)} data-tone="light">
+  <div class="wrap">
+    <div class="sees-copy">
+      <h2 id="h-yetki">{access.heading}</h2>
+      <p>{access.text}</p>
+      <RoleSwitch label={access.switchLabel} views={access.views} selected="interpreter" />
+    </div>
+    <ul class="faces" data-seats aria-label={access.listLabel}>
+      {interpreterView(data).map(({ id, name, unseen, holder }) => {
+        const picture = pictures[id];
+        if (!picture) throw new Error(`No picture for ${id}`);
+        return (
+          <li class:list={[unseen && "unseen"]} data-seat={id}>
+            <img
+              src={picture.src}
+              alt=""
+              width={picture.width}
+              height={picture.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <p>
+              <b>{name}</b>
+              <span data-holder>{holder}</span>
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="log" data-change-log={JSON.stringify({ visitor: changeLog.visitor, rows: changeLog.homeRows })}>
+      <div class="log-head">
+        <h3>{changeLog.title}</h3>
+        <p>
+          {changeLog.text}
+          <span class="wide">{changeLog.deleted}</span>.
+        </p>
+      </div>
+      <ul data-log-rows>
+        {changeLog.homeRows.map((entry) => (
+          <LogRow entry={entry} />
+        ))}
+      </ul>
+      <template>
+        <LogRow entry={empty} mine />
+      </template>
+    </div>
+    <p class="sample">{access.note}</p>
+    <a class="more sees-more" href={paths.patientData}>
+      {access.link}
+    </a>
+  </div>
+</section>

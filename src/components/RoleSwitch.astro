@@ -1,0 +1,19 @@
+---
+import type { Role } from "@/model/access.ts";
+
+interface Props {
+  label: string;
+  views: readonly { role: string; label: string }[];
+  selected: Role;
+}
+
+const { label, views, selected } = Astro.props;
+---
+
+<div class="seg script-only" role="group" aria-label={label} data-roles>
+  {views.map((view) => (
+    <button type="button" data-role={view.role} aria-pressed={view.role === selected}>
+      {view.label}
+    </button>
+  ))}
+</div>

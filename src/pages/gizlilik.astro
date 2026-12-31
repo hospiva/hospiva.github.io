@@ -1,0 +1,50 @@
+---
+import offFallback from "@/assets/images/row-off.jpg";
+import off from "@/assets/images/row-off.avif";
+import offSmall from "@/assets/images/row-off-m.avif";
+import PageHead from "@/components/PageHead.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
+import Page from "@/layouts/Page.astro";
+import { dateLabel, fill } from "@/model/text.ts";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
+
+const copy = copyFor(defaultLocale);
+const { absent, facts, factsLabel, heading, lead, meta, picture, updated } = copy.privacy;
+---
+
+<Page meta={meta} locale={defaultLocale} name={copy.site.pages.privacy} tone="dark">
+  <PageHead
+    class="pg-night pg-priv"
+    tone="dark"
+    heading={heading}
+    pictures={{ wide: off, small: offSmall, fallback: offFallback }}
+    alt={picture}
+    framed
+  >
+    <ul slot="picture" class="tags" aria-hidden="true">
+      {absent.map((name) => (
+        <li>
+          <b>{name}</b>
+        </li>
+      ))}
+    </ul>
+    <p>
+      {lead.before} <a href={paths.patientData}>{copy.site.pages.patientData}</a> {lead.after}
+    </p>
+  </PageHead>
+  <section class="plain" aria-label={factsLabel} data-tone="light">
+    <div class="wrap">
+      <dl>
+        {facts.map(({ title, text }) => (
+          <div>
+            <dt>{title}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="sample">{fill(updated.text, { date: dateLabel(updated.date) })}</p>
+    </div>
+  </section>
+</Page>

@@ -1,0 +1,100 @@
+---
+import poster from "@/assets/images/answer.avif";
+import posterFallback from "@/assets/images/answer.jpg";
+import posterSmall from "@/assets/images/answer-m.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import type { FilmData } from "./film.ts";
+import { type FilmSize, filmFiles } from "./film-files.ts";
+import Heading from "./Heading.astro";
+import Icon from "./Icon.astro";
+import Picture from "./Picture.astro";
+
+interface Props {
+  copy: SiteCopy;
+  /** Name of the files in src/assets/film. */
+  name: string;
+}
+
+const { copy, name } = Astro.props;
+const { film, messaging } = copy;
+const files = filmFiles(name);
+const sizes: FilmSize[] = ["desktop", "mobile"];
+const { cues, closesAt, play, pause, mute, unmute } = film;
+const data: FilmData = { cues, closesAt, labels: { play, pause, mute, unmute } };
+const posterCue = cues[film.posterCue];
+if (!posterCue) throw new Error("The poster needs a cue");
+---
+
+{/* The film: night turns into light. Without footage the poster with its line stays. */}
+<section class="film" id="film" aria-labelledby="h-film" data-film={JSON.stringify(data)} data-tone="dark">
+  <div class="film-head">
+    <Heading as="h2" id="h-film" lines={film.heading} />
+    <p>
+      {messaging.whoTalks} <span class="wide">{film.text}</span>
+    </p>
+  </div>
+  <div class="film-screen">
+    <figure class="film-frame" aria-label={film.label} data-frame>
+      <Picture
+        class="film-pic"
+        wide={poster}
+        small={posterSmall}
+        when="(max-width: 639px)"
+        fallback={posterFallback}
+        alt={film.posterAlt}
+      />
+      <video muted playsinline preload="none" tabindex="-1">
+        {sizes.map((size) => (
+          <>
+            <source data-src={files[size].av1} type='video/mp4; codecs="av01.0.08M.10"' data-size={size} />
+            <source data-src={files[size].h264} type="video/mp4" data-size={size} />
+          </>
+        ))}
+      </video>
+      <div class="film-cap" data-caption>
+        <p lang={posterCue.voice?.lang} data-voice>
+          {posterCue.voice?.text}
+        </p>
+        <p data-plate>{posterCue.text}</p>
+      </div>
+      <span class="film-light" aria-hidden="true" data-light></span>
+      <div class="film-end">
+        <p>{film.closing.text}</p>
+        <a class="btn btn-main" href="#ekran">
+          {film.closing.link}
+        </a>
+      </div>
+    </figure>
+    <div class="film-ctl script-only">
+      <button type="button" data-play>
+        <Icon name="play" />
+        <span>{play}</span>
+      </button>
+      <button type="button" data-replay>
+        <Icon name="replay" />
+        <span>{film.replay}</span>
+      </button>
+      <button type="button" data-sound>
+        <Icon name="mute" />
+        <span>{unmute}</span>
+      </button>
+    </div>
+  </div>
+  <details class="film-text">
+    <summary>{film.textTitle}</summary>
+    <ol>
+      {cues.map((cue) => (
+        <li>
+          <b>{cue.speaker}</b>
+          {cue.voice && (
+            <p lang={cue.voice.lang} data-voice>
+              {cue.voice.text}
+            </p>
+          )}
+          <p data-plate>{cue.text}</p>
+        </li>
+      ))}
+    </ol>
+    <p>{film.fictional}</p>
+  </details>
+</section>

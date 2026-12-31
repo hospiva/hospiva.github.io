@@ -1,0 +1,14 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import type { OfficeNowData } from "./office-now.ts";
+
+interface Props {
+  hours: SiteCopy["contact"]["officeHours"];
+  copy: SiteCopy["demo"]["office"];
+}
+
+const data: OfficeNowData = Astro.props;
+---
+
+{/* Empty until the script knows the time, so the sentence is never wrong. */}
+<p class="now" data-office-now={JSON.stringify(data)} hidden></p>

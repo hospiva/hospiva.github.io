@@ -1,0 +1,23 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+
+interface Props {
+  copy: SiteCopy["contact"];
+  message: keyof SiteCopy["contact"]["messages"];
+}
+
+const { copy, message } = Astro.props;
+---
+
+<aside class="bar away script-only" data-contact-bar={JSON.stringify(copy.officeHours)} aria-label={copy.bar.label}>
+  <a class="btn btn-main" href={whatsappLink(copy.phone, copy.messages[message])}>
+    {copy.bar.write}
+  </a>
+  <a class="btn btn-edge" data-call href={`tel:${copy.phone}`} aria-label={`${copy.call}, ${copy.phoneLabel}`}>
+    {copy.bar.call}
+  </a>
+  <p data-note hidden>
+    {copy.bar.closed}
+  </p>
+</aside>

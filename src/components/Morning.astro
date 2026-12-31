@@ -1,0 +1,42 @@
+---
+import morning from "@/assets/images/morning.avif";
+import fallback from "@/assets/images/morning.jpg";
+import small from "@/assets/images/morning-m.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import { visitorText } from "@/model/visitor.ts";
+import Heading from "./Heading.astro";
+import MessageHelper from "./MessageHelper.astro";
+import Picture from "./Picture.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { visitor } = copy.home;
+const { units } = copy.leads;
+const start = visitorText(0, visitor, units);
+---
+
+{/* The first room again, one phone left: the visitor's own. */}
+<section
+  class="dawn"
+  id="iletisim"
+  aria-labelledby="h-you"
+  data-morning={JSON.stringify({ copy: visitor, units })}
+  data-tone="light"
+>
+  <div class="dawn-pic">
+    <Picture wide={morning} small={small} when="(max-aspect-ratio: 1/1)" fallback={fallback} alt={visitor.picture} />
+    <span class="dawn-night" aria-hidden="true"></span>
+    <p class="dawn-tag" aria-hidden="true">
+      <b data-waited>{start.waited}</b>
+      <span>{visitor.you}</span>
+    </p>
+  </div>
+  <div class="dawn-copy">
+    <Heading as="h2" id="h-you" lines={start.heading} />
+    <p data-text>{start.text}</p>
+  </div>
+  <MessageHelper copy={copy} />
+</section>

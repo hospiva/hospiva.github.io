@@ -1,0 +1,31 @@
+---
+import teethDrawing from "@/assets/teeth.svg?raw";
+import { type IconName, icons as drawings } from "./icons.ts";
+
+interface Props {
+  icons: IconName[];
+  teeth: boolean;
+}
+
+const { icons, teeth } = Astro.props;
+---
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 40 40">
+    <rect class="mark-a" width="40" height="40" rx="12"></rect>
+    <path class="mark-b" d="M14 12v16M26 12v16M14 20h12"></path>
+  </symbol>
+  {icons.map((name) => (
+    <symbol id={`i-${name}`} viewBox="0 0 256 256">
+      <path
+        d={drawings[name].path}
+        fill="none"
+        stroke="currentColor"
+        stroke-width={drawings[name].pen}
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </symbol>
+  ))}
+  {teeth && <Fragment set:html={teethDrawing} />}
+</svg>

@@ -1,0 +1,52 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { menuPages } from "@/content/routes.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+import HomeLink from "./HomeLink.astro";
+import Hours from "./Hours.astro";
+import PageLinks from "./PageLinks.astro";
+
+interface Props {
+  copy: SiteCopy;
+  tone: "dark" | "light";
+  message: keyof SiteCopy["contact"]["messages"];
+}
+
+const { copy, tone, message } = Astro.props;
+const { contact, site } = copy;
+const write = whatsappLink(contact.phone, contact.messages[message]);
+---
+
+{/* Without script the menu stays closed on small screens and the footer carries the navigation. */}
+<header class="top" data-header data-tone={tone}>
+  <HomeLink site={site} />
+  <nav class="menu" id="menu" aria-label={site.menu.label}>
+    <ul>
+      <PageLinks pages={menuPages} copy={copy} />
+    </ul>
+    <div class="menu-foot">
+      <a class="btn btn-light" href={write}>
+        {contact.write}
+      </a>
+      <a class="btn btn-line" href={`tel:${contact.phone}`}>
+        {contact.call}
+      </a>
+      <p>
+        {contact.phoneLabel}, <Hours hours={contact.hoursLabel} />
+      </p>
+    </div>
+  </nav>
+  <a class="btn top-cta" href={write}>
+    {contact.write}
+  </a>
+  <button
+    type="button"
+    class="menu-btn script-only"
+    aria-expanded="false"
+    aria-controls="menu"
+    data-open={site.menu.open}
+    data-close={site.menu.close}
+  >
+    {site.menu.open}
+  </button>
+</header>

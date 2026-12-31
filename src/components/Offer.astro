@@ -1,0 +1,169 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import {
+  createOffer,
+  foldText,
+  selectionText,
+  toothName,
+  totalOf,
+  treatmentsOf,
+  type Treatment,
+  visitsOf,
+} from "@/model/offer.ts";
+import { euro, fill } from "@/model/text.ts";
+import Icon from "./Icon.astro";
+import type { OfferData } from "./offer.ts";
+import OfferLine from "./OfferLine.astro";
+import { jaws } from "./teeth.ts";
+
+interface Props {
+  copy: SiteCopy["offer"];
+  /** Three marked taps lead to the sample plan. Without it the plan writes itself once. */
+  guided?: boolean;
+}
+
+const { copy, guided = false } = Astro.props;
+const offer = createOffer(copy.plan, copy.preselected);
+const kinds = Object.keys(copy.treatments) as Treatment[];
+const [firstLine] = copy.plan;
+if (!firstLine) throw new Error("The sample plan is empty");
+const quarter = (digit: number) => copy.quarters[digit as keyof typeof copy.quarters];
+const visits = [1, 2, 3];
+const views = [
+  { view: "r", label: copy.regions.right },
+  { view: "f", label: copy.regions.front },
+  { view: "l", label: copy.regions.left },
+];
+const data: OfferData = { copy, guided };
+---
+
+<div class="panel offer" data-offer={JSON.stringify(data)}>
+  <div class="side">
+    <div class="total">
+      <div>
+        <h3>{copy.title}</h3>
+        <p>{copy.number}</p>
+      </div>
+      <output data-total aria-live="polite" aria-label={copy.total}>
+        {euro(totalOf(offer.lines, copy.prices))}
+      </output>
+    </div>
+    <button type="button" class="fold script-only" data-fold aria-expanded="false" aria-controls="satirlar">
+      <span data-fold-text>{foldText(offer.lines, copy)}</span>
+    </button>
+    <div class="lines folded" id="satirlar">
+      <div data-lines>
+        {visitsOf(offer.lines, copy.prices).map(({ visit, total, lines }) => (
+          <>
+            <div class={`visit-head v-${visit}`}>
+              <span>{fill(copy.visit, { visit })}</span>
+              <span>{euro(total)}</span>
+            </div>
+            {lines.map((line) => (
+              <OfferLine copy={copy} line={line} />
+            ))}
+          </>
+        ))}
+      </div>
+      <dl class="extras">
+        {copy.extras.map(({ name, value }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  <div class="chart-box">
+    <div class="seg script-only" role="group" aria-label={copy.regions.label} data-views>
+      {views.map(({ view, label }) => (
+        <button type="button" data-view={view} aria-pressed={view === "r"}>
+          {label}
+        </button>
+      ))}
+    </div>
+    <div class="chart" data-chart data-view="r" role="group" aria-label={copy.chart}>
+      {jaws.map(({ jaw, quarters }) => {
+        const names = (
+          <div class:list={["corner", jaw === "lower" && "b"]} aria-hidden="true">
+            {quarters.map(({ digit }) => (
+              <span>{quarter(digit)}</span>
+            ))}
+          </div>
+        );
+        return (
+          <>
+            {jaw === "upper" ? names : <div class="bite"></div>}
+            <div class:list={["jaw", jaw === "upper" ? "up" : "lo"]}>
+              {quarters.map(({ digit, teeth }) => (
+                <div class={`quad q${digit}`} role="group" aria-label={quarter(digit)}>
+                  {teeth.map(({ number, drawing, rear, viewBox, transform }) => (
+                    <button
+                      type="button"
+                      class:list={[
+                        "tile",
+                        rear ? "rear" : "front",
+                        drawing,
+                        treatmentsOf(offer.lines, number).map((kind) => `has-${kind}`),
+                      ]}
+                      data-tooth={number}
+                      aria-pressed={offer.selection.includes(number)}
+                      aria-label={toothName(number, offer.lines, copy)}
+                      disabled
+                    >
+                      <span class="box">
+                        <svg class="tooth" viewBox={viewBox} aria-hidden="true">
+                          <use href={`#${drawing}`} transform={transform}></use>
+                        </svg>
+                      </span>
+                      <span class="plate">{number}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+            {jaw === "lower" && names}
+          </>
+        );
+      })}
+    </div>
+  </div>
+  <div class="pick script-only">
+    <div class="pick-top">
+      <p data-selection aria-live="polite">
+        {selectionText(offer, copy)}
+      </p>
+      <button type="button" data-clear>
+        {copy.selection.clear}
+      </button>
+    </div>
+    <fieldset class="visit">
+      <legend>{copy.visitQuestion}</legend>
+      <div class="seg">
+        {visits.map((visit) => (
+          <label>
+            <input type="radio" name="visit" value={visit} checked={visit === offer.visit} />
+            <span>{fill(copy.visit, { visit })}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="treats">
+      {kinds.map((kind) => (
+        <button type="button" class="treat" data-treatment={kind}>
+          <span class={`ic ic-${kind}`}>
+            <Icon name={kind} />
+          </span>
+          <span>
+            <b>{copy.treatments[kind]}</b>
+            <small>{euro(copy.prices[kind])}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <template data-line>
+    <OfferLine copy={copy} line={firstLine} template />
+  </template>
+</div>

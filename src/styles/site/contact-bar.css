@@ -1,0 +1,41 @@
+.bar {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px max(12px, var(--cut)) calc(8px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 8px;
+  background: #fff;
+  box-shadow: 0 -1px 0 var(--rule);
+  transition:
+    transform 0.4s var(--out),
+    visibility 0s;
+}
+.bar .btn {
+  min-height: 52px;
+  padding-inline: 8px;
+  font-size: 16px;
+}
+.bar.away {
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform 0.4s var(--out),
+    visibility 0s 0.4s;
+}
+.bar.closed {
+  grid-template-columns: 1fr;
+}
+.bar p {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+}
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
+}

@@ -1,0 +1,8 @@
+/* The pages behind the home page, loaded after site.css. */
+@import "./pages/page-head.css";
+@import "./pages/board.css";
+@import "./pages/moments.css";
+@import "./pages/patient-data.css";
+@import "./pages/handover.css";
+@import "./pages/demo.css";
+@import "./pages/closing.css";

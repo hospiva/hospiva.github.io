@@ -1,0 +1,43 @@
+---
+import empty from "@/assets/images/empty.avif";
+import emptyFallback from "@/assets/images/empty.jpg";
+import emptySmall from "@/assets/images/empty-m.avif";
+import Heading from "@/components/Heading.astro";
+import Picture from "@/components/Picture.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import { homePath } from "@/content/routes.ts";
+import Page from "@/layouts/Page.astro";
+import { whatsappLink } from "@/model/whatsapp.ts";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
+
+const copy = copyFor(defaultLocale);
+const { contact, notFound } = copy;
+---
+
+<Page meta={notFound.meta} locale={defaultLocale} tone="dark" addressable={false}>
+  <section class="pg-head pg-lost" data-tone="dark">
+    <div class="pg-pic">
+      <Picture
+        wide={empty}
+        small={emptySmall}
+        when="(max-aspect-ratio: 1/1)"
+        fallback={emptyFallback}
+        alt={notFound.picture}
+        loading="first"
+      />
+    </div>
+    <Heading as="h1" lines={notFound.heading} />
+    <div class="pg-copy">
+      <p>{notFound.lead}</p>
+      <div class="cta">
+        <a class="btn btn-light" data-primary href={homePath}>
+          {notFound.back}
+        </a>
+        <a class="btn btn-line" href={whatsappLink(contact.phone, contact.messages.notFound)}>
+          {notFound.write}
+        </a>
+      </div>
+    </div>
+  </section>
+</Page>

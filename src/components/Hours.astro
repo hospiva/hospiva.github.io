@@ -1,0 +1,14 @@
+---
+interface Props {
+  hours: string;
+  /** A sentence with a place for {hours}. Without it the hours stand alone. */
+  text?: string;
+}
+
+const { hours, text = "{hours}" } = Astro.props;
+const [before, after] = text.split("{hours}");
+---
+
+{before}
+{after !== undefined && <span class="nb">{hours}</span>}
+{after}

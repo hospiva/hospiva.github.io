@@ -1,0 +1,31 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import { whatsappLink } from "@/model/whatsapp.ts";
+
+interface Props {
+  copy: SiteCopy["contact"];
+  message: keyof SiteCopy["contact"]["messages"];
+  /** On a light ground the first button is blue, on a dark one white. */
+  ground: "light" | "dark";
+  /** Label of the first button, when it is not the usual one. */
+  write?: string | undefined;
+}
+
+const { copy, message, ground } = Astro.props;
+const write = Astro.props.write ?? copy.write;
+const light = ground === "light";
+---
+
+{/* data-primary hides the contact bar while the button is on the screen. */}
+<div class="cta">
+  <a
+    class:list={["btn", light ? "btn-main" : "btn-light"]}
+    data-primary
+    href={whatsappLink(copy.phone, copy.messages[message])}
+  >
+    {write}
+  </a>
+  <a class:list={["btn", light ? "btn-edge" : "btn-line"]} href={`tel:${copy.phone}`}>
+    {copy.call}
+  </a>
+</div>

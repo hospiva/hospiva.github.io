@@ -1,0 +1,72 @@
+---
+import keys from "@/assets/images/desk-keys-m.avif";
+import desk from "@/assets/images/desk.avif";
+import deskFallback from "@/assets/images/desk.jpg";
+import deskSmall from "@/assets/images/desk-lid-m.avif";
+import type { SiteCopy } from "@/content/index.ts";
+import LeadsPanel from "./LeadsPanel.astro";
+import { leadsData } from "./leads-data.ts";
+import Picture from "./Picture.astro";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { desk: text } = copy.home;
+const { leads } = copy;
+---
+
+{/* Light: the same three people on a real screen. */}
+<section
+  class="desk"
+  id="ekran"
+  aria-labelledby="h-ekran"
+  data-leads={leadsData(leads, leads.sample)}
+  data-tone="light"
+>
+  <div class="desk-copy">
+    <h2 id="h-ekran">{text.heading}</h2>
+    <p>{text.text}</p>
+    <button type="button" class="btn btn-main script-only" data-later>
+      {leads.time.first}
+    </button>
+  </div>
+  <div class="desk-set">
+    <Picture
+      class="desk-pic"
+      wide={desk}
+      small={deskSmall}
+      when="(max-width: 1199px)"
+      fallback={deskFallback}
+      alt={text.picture}
+    />
+    <div class="screen">
+      <div class="app-side" aria-hidden="true">
+        <span class="app-logo">
+          <svg>
+            <use href="#mark"></use>
+          </svg>
+        </span>
+        <ul>
+          {text.menu.map((item) => (
+            <li class={item === leads.title ? "on" : undefined}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="app-main">
+        <LeadsPanel copy={copy} leads={leads.sample} id="screen" spread />
+      </div>
+    </div>
+    <img
+      class="desk-keys"
+      src={keys.src}
+      alt=""
+      width={keys.width}
+      height={keys.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <p class="sample desk-sample">{text.note}</p>
+</section>

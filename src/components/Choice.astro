@@ -1,0 +1,24 @@
+---
+interface Props {
+  question: string;
+  answers: readonly string[];
+  /** Name of the radio group, unique on the page. */
+  name: string;
+  preselected?: number;
+  "data-next"?: boolean;
+}
+
+const { question, answers, name, preselected, "data-next": next } = Astro.props;
+---
+
+<fieldset data-next={next}>
+  <legend class="q">{question}</legend>
+  <div class="chips">
+    {answers.map((answer, index) => (
+      <label class="chip">
+        <input type="radio" name={name} value={answer} checked={index === preselected} disabled />
+        <span>{answer}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>

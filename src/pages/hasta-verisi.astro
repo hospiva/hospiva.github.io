@@ -1,0 +1,107 @@
+---
+import lukasOff from "@/assets/images/row-2-off.avif";
+import rowFallback from "@/assets/images/row-on.jpg";
+import row from "@/assets/images/row-on.avif";
+import rowSmall from "@/assets/images/row-on-m.avif";
+import { accessData, interpreterView } from "@/components/access-data.ts";
+import Closing from "@/components/Closing.astro";
+import Handover from "@/components/Handover.astro";
+import LogRow from "@/components/LogRow.astro";
+import PageHead from "@/components/PageHead.astro";
+import RoleSwitch from "@/components/RoleSwitch.astro";
+import Terms from "@/components/Terms.astro";
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+// After the layout, so that these styles follow the ones of every page.
+import "@/styles/pages.css";
+
+const copy = copyFor(defaultLocale);
+const { changeLog, contact, home, patientData } = copy;
+const { closing, heading, lead, log, meta, note, picture, roles, rolesLabel, sessions, upFront } = patientData;
+const access = accessData(copy, true);
+---
+
+<Page
+  meta={meta}
+  locale={defaultLocale}
+  name={copy.site.pages.patientData}
+  tone="dark"
+  message="patientData"
+  bar
+  icons={["arrow"]}
+>
+  <PageHead
+    class="pg-night pg-role"
+    tone="dark"
+    heading={heading}
+    pictures={{ wide: row, small: rowSmall, fallback: rowFallback }}
+    alt={picture}
+    framed
+    data-access={JSON.stringify(access)}
+    data-look="interpreter"
+  >
+    <Fragment slot="picture">
+      <img class="row-off" src={lukasOff.src} alt="" width={lukasOff.width} height={lukasOff.height} decoding="async" />
+      <ul class="tags" data-seats aria-label={home.access.listLabel}>
+        {interpreterView(access).map(({ id, name, unseen, holder }) => (
+          <li class:list={[unseen && "unseen"]} data-seat={id}>
+            <b>{name}</b>
+            <span data-holder>{holder}</span>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+    <p>{lead}</p>
+    <div slot="after" class="pg-act">
+      <RoleSwitch
+        label={home.access.switchLabel}
+        views={roles.map(({ role, name }) => ({ role, label: name }))}
+        selected="interpreter"
+      />
+      <p class="sample">{note}</p>
+    </div>
+  </PageHead>
+  <section class="roles" aria-label={rolesLabel} data-tone="dark">
+    <div class="wrap">
+      {roles.map(({ name, text }) => (
+        <div>
+          <h2>{name}</h2>
+          <p>{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="names" aria-labelledby="h-gecmis" data-tone="light">
+    <div class="wrap">
+      <div class="names-copy">
+        <h2 id="h-gecmis">{log.heading}</h2>
+        <p>{log.text}</p>
+      </div>
+      <div class="names-log">
+        <h3>{changeLog.title}</h3>
+        <ul>
+          {changeLog.dataRows.map((entry) => (
+            <LogRow entry={entry} />
+          ))}
+        </ul>
+        <p class="sample">{log.note}</p>
+      </div>
+    </div>
+  </section>
+  <Handover copy={copy} />
+  <section class="lock" aria-labelledby="h-oturum" data-tone="light">
+    <div class="wrap">
+      <p class="lock-n" aria-hidden="true">
+        {sessions.figure}
+      </p>
+      <div>
+        <h2 id="h-oturum">{sessions.heading}</h2>
+        {sessions.texts.map((text) => (
+          <p>{text}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Terms id="h-yok" class="upfront" heading={upFront.heading} items={upFront.items} hours={contact.hoursLabel} />
+  <Closing copy={contact} heading={closing.heading} text={closing.text} message="patientData" />
+</Page>

@@ -1,0 +1,197 @@
+.desk {
+  position: relative;
+  background: linear-gradient(var(--warm), #edeff6 60%);
+  padding: 26px 0 14px;
+  overflow: clip;
+}
+.desk-copy {
+  padding-inline: var(--g);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  position: relative;
+  z-index: 2;
+}
+.desk-copy p {
+  max-width: 32em;
+}
+.desk-copy .btn {
+  margin-top: 6px;
+}
+/* on the phone the camera stands close: the edge of the lid, the list as the display, the keyboard */
+.desk-set {
+  margin-top: 18px;
+}
+.desk-pic {
+  display: block;
+  -webkit-mask-image: linear-gradient(transparent, #000 60%);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+.desk-pic img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1149/262;
+  object-fit: cover;
+}
+.desk-keys {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1100/290;
+  object-fit: cover;
+  object-position: 50% 0;
+  -webkit-mask-image: linear-gradient(#000 84%, transparent);
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+.screen {
+  position: relative;
+  background: #fff;
+  color: var(--ui-ink);
+  border: 3px solid #0a0e13;
+  overflow: clip;
+}
+.app-side {
+  display: none;
+}
+.app-main {
+  padding-inline: calc(var(--cut) - 8px);
+}
+.desk-sample {
+  padding: 14px var(--g) 0;
+  color: var(--slate);
+}
+@media (min-width: 1200px) {
+  /* the laptop: photo in source pixels, one source pixel is --v */
+  .desk {
+    --v: max(min(calc(100vw/1895),.93px),calc(100vw/2400));
+    --left: max(var(--g),calc(50vw - var(--max)/2));
+    --text: min(29vw,440px);
+    padding: 0;
+    height: calc(1345 * var(--v));
+    min-height: 760px;
+    background: linear-gradient(var(--warm) 10%, #edeff6 96%);
+  }
+  .desk-copy {
+    position: absolute;
+    left: var(--left);
+    top: calc(232 * var(--v));
+    width: var(--text);
+    padding: 0;
+    gap: 18px;
+  }
+  .desk h2 {
+    font-size: min(3.8vw, 60px);
+  }
+  .desk-copy p {
+    font-size: 18px;
+  }
+  .desk-copy .btn {
+    margin-top: 10px;
+  }
+  /* the photo is 3120 x 1530, its display starts at 1211, 321; it stands right of the text, whatever the width */
+  .desk-set {
+    position: absolute;
+    margin: 0;
+    left: calc(var(--left) + var(--text) + 4.6vw - 1211 * var(--v));
+    top: calc(-90 * var(--v));
+    width: calc(3120 * var(--v));
+    height: calc(1530 * var(--v));
+    transform: scale(calc(0.9 + 0.1 * var(--p, 1)));
+    transform-origin: 20% 60%;
+  }
+  .desk-pic {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(transparent 6%, #000 20%, #000 84%, transparent 97%);
+    mask-image: linear-gradient(transparent 6%, #000 20%, #000 84%, transparent 97%);
+  }
+  .desk-pic img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .desk-keys {
+    display: none;
+  }
+  .screen {
+    position: absolute;
+    z-index: 2;
+    left: calc(1211 * var(--v));
+    top: calc(321 * var(--v));
+    width: calc(1099 * var(--v));
+    height: calc(699 * var(--v));
+    border: 0;
+    display: grid;
+    grid-template-columns: min(170px, 18%) 1fr;
+    font-size: 16px;
+  }
+  .app-side {
+    display: block;
+    border-right: 1px solid var(--line);
+    padding: 16px 10px;
+    font-size: 14px;
+    color: var(--ui-3);
+    background: #fff;
+  }
+  .app-logo svg {
+    width: 28px;
+    height: 28px;
+    --mark-a: var(--brand);
+    margin: 0 0 14px 8px;
+  }
+  .app-side li {
+    padding: 10px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  .app-side .on {
+    background: var(--info);
+    color: var(--brand-d);
+    font-weight: 600;
+  }
+  .app-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--page);
+    min-width: 0;
+  }
+  .app-main [data-rows] {
+    flex: 1;
+    min-height: 0;
+    margin: 12px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line);
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .app-main .done:not([hidden]) ~ *,
+  .app-main [data-rows]:empty {
+    display: none;
+  }
+  .screen .sheet {
+    position: absolute;
+    z-index: 4;
+    right: 12px;
+    top: 12px;
+    bottom: 12px;
+    width: min(390px, 64%);
+    margin: 0;
+    background: #fff;
+    box-shadow:
+      0 20px 50px -12px rgba(10, 29, 54, 0.45),
+      0 0 0 1px var(--line);
+    align-content: start;
+    overflow: auto;
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .screen .sheet .cancel {
+    display: flex;
+    margin: 0;
+  }
+  .desk-sample {
+    position: absolute;
+    right: var(--g);
+    bottom: 18px;
+    padding: 0;
+  }
+}

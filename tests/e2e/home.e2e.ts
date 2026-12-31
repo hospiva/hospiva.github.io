@@ -1,0 +1,212 @@
+import { expect, type Page, test } from "./browser.ts";
+
+const log = (page: Page) => page.locator("#yetki .log-row");
+
+/** Scrolls to a share of the pinned act. */
+const scrollAct = (page: Page, share: number) =>
+  page.evaluate((to) => {
+    const act = document.querySelector<HTMLElement>("#salon");
+    if (act) scrollTo({ top: (act.offsetHeight - innerHeight) * to, behavior: "instant" });
+  }, share);
+
+for (const [device, width, height] of [
+  ["phone", 390, 844],
+  ["laptop", 1440, 900],
+] as const) {
+  test(`the first act leads from the room to the person who waits, on a ${device}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const clock = page.locator("[data-clock]");
+    await expect(clock).toHaveText("6 dk");
+    await expect(page.locator(".sophie")).toHaveClass(/gone/);
+    await scrollAct(page, 0.9);
+    await expect(clock).toHaveText("1 sa 12 dk");
+    await expect(page.getByRole("heading", { name: "Bir saat geçti, kimse aramadı." })).toBeVisible();
+    await expect(page.locator(".hero")).toHaveClass(/gone/);
+    await scrollAct(page, 0);
+    await expect(clock).toHaveText("6 dk");
+    await expect(page.locator(".sophie")).toHaveClass(/gone/);
+  });
+}
+
+test("the header takes the tone of the stage below it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const header = page.locator("[data-header]");
+  await expect(header).toHaveAttribute("data-tone", "dark");
+  await expect(header).not.toHaveClass(/solid/);
+  await page.locator("#fiyatlar").evaluate((stage) => stage.scrollIntoView({ behavior: "instant" }));
+  await expect(header).toHaveAttribute("data-tone", "light");
+  await expect(header).toHaveClass(/solid/);
+});
+
+test("leads: assign, contact, let time pass and start again, all of it in the change log", async ({ page }) => {
+  await page.goto("/");
+  const row = (name: string) => page.locator(".row", { hasText: name });
+  const status = page.locator("#ekran [role=status]");
+  await row("Sophie Martin").getByRole("button", { name: "Sophie Martin, Ata" }).click();
+  await row("Sophie Martin").getByRole("button", { name: "Deniz Yıldız" }).click();
+  await expect(status).toHaveText("Sophie Martin, Deniz Yıldız adlı tercümana atandı.");
+  await expect(row("Sophie Martin")).toContainText("Sorumlu: Deniz Yıldız");
+  await expect(row("Sophie Martin").getByRole("button", { name: "Sophie Martin, İlk temas" })).toBeFocused();
+  await expect(log(page).first()).toContainText("Sophie Martin, sorumlu tercüman");
+  await expect(log(page)).toHaveCount(3);
+
+  await row("Lukas Schneider").getByRole("button", { name: "Lukas Schneider, İlk temas" }).click();
+  await row("Lukas Schneider").getByRole("radio", { name: "2 gün sonra" }).check();
+  await row("Lukas Schneider").getByRole("button", { name: "Kaydet ve Hastalar’a taşı" }).click();
+  await expect(status).toHaveText("Lukas Schneider Hastalar’a geçti. Sonraki takip: 2 gün sonra.");
+  await expect(row("Lukas Schneider")).toHaveCount(0);
+  await expect(page.locator("[data-count]")).toHaveText("2 lead ilk temas bekliyor.");
+
+  await page.getByRole("button", { name: "10 dakika geçsin" }).click();
+  await expect(row("Maria Ionescu")).toContainText("16 dk");
+  await expect(row("Maria Ionescu")).toContainText("Bekliyor");
+  await page.getByRole("button", { name: "10 dakika daha" }).click();
+  await page.getByRole("button", { name: "Başa al" }).click();
+  await expect(page.locator("[data-count]")).toHaveText("3 lead ilk temas bekliyor.");
+  await expect(row("Sophie Martin")).toContainText("Havuz, atanmamış");
+  await expect(row("Maria Ionescu")).toContainText("6 dk");
+});
+
+test("an assigned patient leaves the pool in the role view as well", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const seat = page.locator("#yetki [data-seat=sophie]");
+  await expect(seat).toContainText("Havuzda");
+  await page.getByRole("button", { name: "Sophie Martin, Ata" }).click();
+  await page.locator("[data-lead=sophie]").getByRole("button", { name: "Deniz Yıldız" }).click();
+  await expect(seat).toContainText("Elif görmez");
+  await expect(seat).toHaveClass(/unseen/);
+  await page.getByRole("button", { name: "Yönetici Can" }).click();
+  await expect(seat).toContainText("Deniz’in hastası");
+  await expect(page.locator("#yetki .unseen")).toHaveCount(0);
+});
+
+test("the role view plays once: the manager sees all three, then one light goes out", async ({ page }) => {
+  await page.goto("/");
+  const room = page.locator("#yetki [data-seats]");
+  await expect(room.locator(".unseen")).toHaveCount(0);
+  await room.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(room.locator(".unseen")).toHaveCount(1);
+  await expect(room.locator(".unseen")).toContainText("Lukas");
+});
+
+test("the offer writes itself, and any touch leaves the finished plan", async ({ page }) => {
+  await page.goto("/");
+  const total = page.locator("#teklif output");
+  await expect(total).toHaveText("1.800 €");
+  await page.locator("#teklif .chart-box").evaluate((node) => {
+    node.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await expect(total).toHaveText("0 €");
+  await expect(total).toHaveText("1.000 €");
+  await page.locator("#teklif .corner").first().dispatchEvent("pointerdown");
+  await expect(total).toHaveText("1.800 €");
+});
+
+test("the offer: teeth, visit and treatment make a line, and the lines open on a phone", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const offer = page.locator("#teklif .offer");
+  const fold = offer.getByRole("button", { name: "3 kalem, 2 geliş" });
+  await expect(offer.locator(".ln")).toHaveCount(3);
+  await expect(offer.locator(".ln").first()).toBeHidden();
+  await fold.click();
+  await expect(offer.locator(".ln").first()).toBeVisible();
+
+  const region = offer.getByRole("group", { name: "Şemanın görünen bölümü" });
+  await expect(offer.locator("[data-tooth='11']")).toBeHidden();
+  await region.getByRole("button", { name: "Ön", exact: true }).click();
+  await expect(offer.locator("[data-tooth='11']")).toBeVisible();
+  await expect(offer.locator("[data-tooth='16']")).toBeHidden();
+
+  await offer.getByRole("button", { name: "Seçimi temizle" }).click();
+  await offer.locator(".treat", { hasText: "Diş çekimi" }).click();
+  await expect(offer.locator("[data-selection]")).toHaveText("Önce bir dişe dokunun, sonra tedaviyi seçin.");
+  await offer.locator("[data-tooth='11']").click();
+  await offer.getByRole("radio", { name: "3. geliş" }).check();
+  await offer.locator(".treat", { hasText: "Diş çekimi" }).click();
+  await expect(offer.locator("output")).toHaveText("1.840 €");
+  await expect(offer.locator("[data-tooth='11']")).toHaveAccessibleName("Diş 11, üst sağ orta kesici, diş çekimi");
+  await expect(offer.getByText("4 kalem, 3 geliş")).toBeVisible();
+  await offer.getByRole("button", { name: "Diş çekimi satırını kaldır" }).click();
+  await expect(offer.locator("output")).toHaveText("1.800 €");
+});
+
+test("approval: the door follows the decision, and a later change takes it back", async ({ page }) => {
+  await page.goto("/");
+  const gate = page.locator("#onay");
+  const act = (name: string) => gate.getByRole("button", { name }).click();
+  const note = gate.getByRole("status");
+  await expect(gate).toHaveAttribute("data-at", "seat");
+  // The next button takes the focus over for the keyboard. Safari gives a button no focus on a click.
+  await gate.getByRole("button", { name: "Onayla" }).press("Enter");
+  await expect(gate).toHaveAttribute("data-at", "door");
+  await expect(gate.getByRole("button", { name: "Gönderildi olarak işaretle" })).toBeFocused();
+  await act("Kron ekle, 160 €");
+  await expect(note).toHaveText("Tutar 1.960 € oldu, onay düştü. Teklif yeniden sizi bekliyor.");
+  await expect(gate).toHaveAttribute("data-at", "seat");
+  await act("Onayla");
+  await act("Gönderildi olarak işaretle");
+  await act("Revize et, v2");
+  await expect(gate.locator("[data-version]")).toHaveText("v2");
+  await expect(log(page)).toHaveCount(4);
+  await gate.getByRole("radio", { name: "%25" }).check();
+  await expect(note).toHaveText("%20’nin üstü kabul edilmez. Bu tavanı da siz koyarsınız.");
+  await expect(gate.locator("[data-actions]")).toBeHidden();
+  await gate.getByRole("radio", { name: "%5", exact: true }).check();
+  await expect(gate).toHaveAttribute("data-at", "door");
+});
+
+test("the rules after an approval open on a phone on request", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const rule = page.getByText("Onaydan sonra tutar değişirse onay düşer, yeniden istenir.");
+  await expect(rule).toBeHidden();
+  await page.getByRole("button", { name: "Onaydan sonra ne olur?" }).click();
+  await expect(rule).toBeVisible();
+});
+
+test("a wide screen shows the first answer, a phone only the questions", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#sorular details[open]")).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator("#sorular details[open]")).toHaveCount(0);
+});
+
+test("the visitor’s own phone counts the minutes on the page", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const stage = page.locator("#iletisim");
+  await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı yeni açtınız.");
+  await page.clock.fastForward("04:06");
+  await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı açalı 4 dakika oldu.");
+  await expect(stage.locator(".dawn-tag")).toContainText("4 dk");
+  await page.clock.fastForward("01:01:00");
+  await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı açalı 1 sa 5 dk oldu.");
+});
+
+for (const route of ["/", "/nasil-calisir/"])
+  test(`${route}: a click on the middle of a tooth reaches this tooth`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(route);
+    const chart = page.locator(".chart");
+    for (const width of [768, 1000, 1024, 1084, 1085, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const missed = await chart.evaluate((node) => {
+        node.scrollIntoView({ block: "center", behavior: "instant" });
+        return [...node.querySelectorAll<HTMLElement>("[data-tooth]")]
+          .filter((tooth) => {
+            const box = tooth.querySelector(".box")?.getBoundingClientRect();
+            if (!box) return true;
+            return !tooth.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+          })
+          .map((tooth) => tooth.dataset["tooth"]);
+      });
+      expect.soft(missed, `${width}px`).toEqual([]);
+    }
+  });

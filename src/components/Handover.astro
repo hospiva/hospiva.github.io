@@ -1,0 +1,56 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import Avatar from "./Avatar.astro";
+import type { HandoverData } from "./handover.ts";
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const { handover } = copy.patientData;
+const [before, after] = copy.leads.owner.split("{name}");
+const data: HandoverData = { from: handover.from, done: handover.done };
+---
+
+<section class="hand" aria-labelledby="h-devir" data-tone="dark">
+  <div class="wrap">
+    <div class="hand-copy">
+      <h2 id="h-devir">{handover.heading}</h2>
+      <p>{handover.text}</p>
+    </div>
+    <div>
+      <div class="panel hand-panel" data-handover={JSON.stringify(data)}>
+        <h3>{handover.title}</h3>
+        <div class="chips" role="group" aria-label={handover.choiceLabel}>
+          {handover.choices.map((name) => (
+            <label class="chip">
+              <input type="radio" name="successor" value={name} disabled />
+              <span>{name}</span>
+            </label>
+          ))}
+        </div>
+        <ul>
+          {handover.patients.map((name) => (
+            <li>
+              <Avatar name={name} />
+              <p>
+                {name}
+                <small>
+                  {before}
+                  <span data-owner>{handover.from}</span>
+                  {after}
+                </small>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="pbtn full" data-confirm disabled>
+          {handover.confirm}
+        </button>
+        <p class="note t-ok" data-note role="status" hidden></p>
+      </div>
+      <p class="sample">{handover.note}</p>
+    </div>
+  </div>
+</section>

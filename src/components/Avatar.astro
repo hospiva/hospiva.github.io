@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+}
+
+const initials = Astro.props.name
+  .split(" ")
+  .map((word) => word[0])
+  .join("");
+---
+
+<span class="av" aria-hidden="true">
+  {initials}
+</span>

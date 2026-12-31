@@ -1,0 +1,57 @@
+---
+import type { SiteCopy } from "@/content/index.ts";
+import Avatar from "./Avatar.astro";
+import Choice from "./Choice.astro";
+
+interface Props {
+  copy: SiteCopy["howItWorks"]["task"];
+}
+
+const { copy } = Astro.props;
+const { postpone, progress } = copy;
+const { open, close, done } = postpone;
+---
+
+<div class="panel" data-follow-up={JSON.stringify({ open, close, done })}>
+  <div class="panel-head">
+    <h3>{copy.greeting}</h3>
+    <p>{copy.summary}</p>
+    <div class="dist day" aria-hidden="true">
+      {Array.from({ length: progress.all }, (_, index) => (
+        <i class={index < progress.done ? "t-ok" : undefined}></i>
+      ))}
+    </div>
+  </div>
+  <div class="task">
+    <p class="task-kind">{copy.kind}</p>
+    <div class="task-main">
+      <Avatar name={copy.patient} />
+      <div>
+        <b>{copy.patient}</b>
+        <p>{copy.stage}</p>
+      </div>
+    </div>
+    <p class="task-why">{copy.reason}</p>
+    <p class="task-note">{copy.remark}</p>
+    <div class="reach" aria-hidden="true">
+      {copy.contactButtons.map((label) => (
+        <span>{label}</span>
+      ))}
+    </div>
+    <div class="sheet" id="ertele" data-reasons hidden>
+      <Choice question={postpone.question} answers={postpone.reasons} name="reason" />
+      <button type="button" class="pbtn full" data-confirm disabled>
+        {open}
+      </button>
+    </div>
+    <p class="note t-mid" data-note role="status" hidden></p>
+    <div class="acts task-act">
+      <button type="button" class="pbtn alt" data-toggle aria-expanded="false" aria-controls="ertele" disabled>
+        {open}
+      </button>
+      <span class="pbtn" aria-hidden="true">
+        {copy.record}
+      </span>
+    </div>
+  </div>
+</div>
