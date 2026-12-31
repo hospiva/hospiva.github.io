@@ -143,6 +143,7 @@ export function startOffer(panel: HTMLElement): void {
   function playOnce() {
     const frames = offerPlay(copy.plan);
     const empty = createOffer([], []);
+    const spoken = [total, message];
     let timer = 0;
     let state: "waiting" | "playing" | "over" = "waiting";
     const next = (index: number) => {
@@ -159,10 +160,27 @@ export function startOffer(panel: HTMLElement): void {
     const finish = () => {
       if (state === "over") return;
       clearTimeout(timer);
-      show(createOffer(copy.plan, []));
       state = "over";
+      show(createOffer(copy.plan, []));
     };
-    for (const type of ["pointerdown", "keydown"]) panel.addEventListener(type, finish, { capture: true });
+    // A screen reader hears what the visitor does, not what the plan writes by itself.
+    for (const node of spoken) node.setAttribute("aria-live", "off");
+    // The lines stay in place between the press and the click, otherwise the click would find nothing.
+    let held = false;
+    const hold = () => {
+      held = true;
+      clearTimeout(timer);
+      if (state !== "over") timer = window.setTimeout(finish, 1000);
+      for (const node of spoken) node.setAttribute("aria-live", "polite");
+    };
+    const release = () => {
+      if (!held || state === "over") return;
+      clearTimeout(timer);
+      timer = window.setTimeout(finish, 300);
+    };
+    for (const type of ["pointerdown", "keydown"]) panel.addEventListener(type, hold, { capture: true });
+    for (const type of ["pointerup", "pointercancel", "keyup"]) window.addEventListener(type, release);
+    panel.addEventListener("click", finish, { capture: true });
     whenSeen(panel, { rootMargin: "50% 0px" }, () => {
       if (state === "waiting") show(empty);
     });

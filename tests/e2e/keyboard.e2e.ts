@@ -46,3 +46,21 @@ test("after the handover the focus stands on the result", async ({ page }) => {
   await panel.locator("[data-confirm]").press("Enter");
   await expect(panel.locator("[data-note]")).toBeFocused();
 });
+
+test("while the offer writes itself a tap counts and nothing is announced", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const offer = page.locator("#teklif");
+  await offer.locator(".chart-box").evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(offer.locator("[data-remove]")).toHaveCount(1);
+  for (const live of ["[data-total]", "[data-selection]"])
+    await expect(offer.locator(live)).toHaveAttribute("aria-live", "off");
+  const box = await offer.locator("[data-remove]").first().boundingBox();
+  if (!box) throw new Error("no line");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(offer.locator("[data-remove]")).toHaveCount(2);
+  await expect(offer.getByRole("button", { name: "İmplant satırını kaldır" })).toHaveCount(0);
+  await expect(offer.locator("[data-total]")).toHaveAttribute("aria-live", "polite");
+});
