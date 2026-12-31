@@ -1,4 +1,5 @@
 import type { TextPageCopy } from "../types.ts";
+import { contact } from "./contact.ts";
 
 const title = "Bilgilerinizin silinmesini isteyin";
 
@@ -6,7 +7,7 @@ const title = "Bilgilerinizin silinmesini isteyin";
 export const dataDeletion: TextPageCopy = {
   meta: {
     title: `${title} | Hospiva`,
-    description: `${title}. info@hospiva.net adresine yazın. Talebinizi klinikle birlikte ele alırız ve sonucu size yazarız.`,
+    description: `${title}. ${contact.email} adresine yazın. Talebinizi klinikle birlikte ele alırız ve sonucu size yazarız.`,
   },
   turkish: {
     title,
