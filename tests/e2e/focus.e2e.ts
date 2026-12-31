@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./browser.ts";
 
 /**
  * How much of the focus ring can be seen: the pixels that change by at least 3:1 when the ring is hidden,

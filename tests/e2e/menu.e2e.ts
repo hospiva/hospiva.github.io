@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./browser.ts";
 
 const open = (page: Page) => page.getByRole("button", { name: "Menü" });
 const close = (page: Page) => page.getByRole("button", { name: "Kapat" });

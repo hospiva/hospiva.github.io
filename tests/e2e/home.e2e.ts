@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./browser.ts";
 
 const log = (page: Page) => page.locator("#yetki .log-row");
 

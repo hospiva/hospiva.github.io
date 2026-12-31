@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser.ts";
 
 test("how it works: Sophie is assigned, called, and leaves the list", async ({ page }) => {
   await page.goto("/nasil-calisir/");

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./browser.ts";
 
 /** Where the focus stands, or nothing when it fell back to the page. */
 const focused = (page: Page) =>

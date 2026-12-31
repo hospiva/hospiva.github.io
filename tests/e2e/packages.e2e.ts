@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser.ts";
 import { tr } from "../../src/content/tr/index.ts";
 
 for (const route of ["/", "/fiyatlar/"]) {

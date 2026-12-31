@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./browser.ts";
 
 const messageOf = async (page: Page, link: string) =>
   new URL((await page.locator(link).getAttribute("href")) ?? "").searchParams.get("text");
