@@ -102,3 +102,15 @@ for (const [file, { texts, numbers }] of pages) {
     expect(new Set(shown.map((one) => `+9${one.replaceAll(" ", "")}`))).toEqual(dialled);
   });
 }
+
+test("the privacy page names who runs the site, in the list with the other facts", async () => {
+  const facts: { title: string; text: string }[] = [];
+  await new HTMLRewriter()
+    .on(".plain dl > div", { element: () => void facts.push({ title: "", text: "" }) })
+    .on(".plain dl > div > dt", { text: ({ text }) => void (facts.at(-1)!.title += text) })
+    .on(".plain dl > div > dd", { text: ({ text }) => void (facts.at(-1)!.text += text) })
+    .transform(new Response(Bun.file("dist/gizlilik/index.html")))
+    .text();
+  expect(facts.map(({ title }) => title)).toContain("Çerez yok.");
+  expect(facts).toContainEqual({ title: "Bu siteyi kim işletir?", text: "Mehmet Fatih Dayan (Pixelon)." });
+});
