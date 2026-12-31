@@ -636,13 +636,22 @@
     max-width: 236px;
     font-size: 16px;
   }
+}
+/*
+ * Tablets on their side: the words, both buttons and the office hours, which take two lines when the office is closed,
+ * stay on the wall, above the skirting board and left of the chair.
+ */
+@media (min-width: 900px) and (max-width: 1279px) and (min-height: 520px) and (min-aspect-ratio: 1/1) {
   .pg-talk .pg-copy p {
     max-width: 300px;
+    font-size: 18px;
+    margin-top: 16px;
   }
   .pg-talk .cta {
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 20px;
+    margin-top: 16px;
+  }
+  .pg-talk .cta .btn {
+    padding-inline: 18px;
   }
 }
 /* the photograph is taller than the window is wide, so its floor begins lower */
@@ -655,6 +664,12 @@
   .pg-price .pg-copy p {
     max-width: 216px;
     text-wrap: balance;
+  }
+  .pg-talk .cta {
+    gap: 8px;
+  }
+  .pg-talk .cta .btn {
+    padding-inline: 14px;
   }
 }
 /*

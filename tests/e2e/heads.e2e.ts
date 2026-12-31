@@ -34,3 +34,23 @@ for (const [width, height] of [
     expect.soft(await faintWords(page, page.locator(".pg-price .pg-copy p"), 4.5)).toEqual({});
     await expect(page.locator(".pg-price .pg-copy p")).toBeInViewport({ ratio: 1 });
   });
+
+for (const [state, time] of [
+  ["open", "2026-12-30T10:00:00+03:00"],
+  ["closed", "2026-12-30T19:00:00+03:00"],
+] as const)
+  test(`/demo/ on a tablet lying on its side: the office hours can be read while the office is ${state}`, async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date(time));
+    for (const [width, height] of [
+      [1080, 736],
+      [1180, 746],
+      [1194, 760],
+    ] as const) {
+      await open(page, "/demo/", width, height);
+      const hours = page.locator(".now");
+      await expect(hours).toHaveText(state === "open" ? /arayabilirsiniz/ : /mesai dışı/);
+      expect.soft(await faintWords(page, hours, 4.5), `${width}x${height}`).toEqual({});
+    }
+  });
