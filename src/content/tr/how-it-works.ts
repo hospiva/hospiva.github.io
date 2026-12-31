@@ -1,12 +1,17 @@
 import { messaging } from "./messaging.ts";
 import { notes, offerNumber, people, shared, stages, tenPercent } from "./samples.ts";
 
+const tuesday = "Salı";
+const thursday = "Perşembe";
+const friday = "Cuma";
 const times = {
-  request: "Salı 09:14",
-  assignment: "Salı 10:26",
-  call: "Salı 10:31",
-  followUp: "Perşembe 10:00",
-  offer: "Cuma 15:20",
+  request: { day: tuesday, time: "09:14" },
+  assignment: { day: tuesday, time: "10:26" },
+  call: { day: tuesday, time: "10:31" },
+  followUp: { day: thursday, time: "10:00" },
+  xray: { day: friday, time: "09:40" },
+  offer: { day: friday, time: "15:20" },
+  delivery: { day: friday, time: "16:05" },
 };
 
 export const howItWorks = {
@@ -15,44 +20,51 @@ export const howItWorks = {
     description:
       "Sophie Fransa’dan yazdı. Talebi havuza düştü, tercümana atandı, takibi yapıldı, teklifi diş şemasından çıktı. Hospiva’yı ekranlarıyla adım adım görün.",
   },
-  heading: { light: "Sophie yazdı.", bold: "Sonra ne oldu?" },
+  heading: ["Sophie yazdı.", "Sonra ne oldu?"],
   lead: "Sophie Fransa’dan iki implant soruyor. Talebinden teklifine kadar altı an var; hepsini Hospiva’nın ekranlarından izleyin. Bazılarında işi siz yaparsınız.",
+  picture: "Karanlık bekleme salonunda bir el, koltukta ışık veren telefonu alıyor.",
   /** Sophie's six moments, in order. `minutes` is how long she has waited, `owner` who is responsible. */
   moments: {
     request: {
-      heading: { light: times.request, bold: "Talep havuza düşer." },
+      when: times.request,
+      heading: "Talep havuza düşer.",
       texts: [
         "Web sitenizdeki form API ile bağlanırsa talep kimse kopyalamadan havuza gelir; bağlantı için kurulum gerekir. Aynı telefon ya da e-posta kayıtlıysa, ikinci kayıt açılırken uyarı çıkar.",
       ],
       lead: { minutes: 1, owner: null },
     },
     assignment: {
-      heading: { light: times.assignment, bold: "Bir saat geçti, kimse aramadı." },
+      when: times.assignment,
+      heading: shared.hourPassed,
       texts: [
         "Sophie 72 dakikadır bekliyor. Rengi kırmızı, yeri listenin başı. Can yönetici; Sophie’yi bir tercümana atar. Siz de seçin.",
       ],
       lead: { minutes: 72, owner: null },
     },
     call: {
-      heading: { light: times.call, bold: "Elif arar, üç soruyu cevaplar." },
+      when: times.call,
+      heading: "Elif arar, üç soruyu cevaplar.",
       texts: [
-        "Kaydedince bekleme biter, sandalye boşalır. Sophie aynı kayıtla Hastalar’a geçer. Sonraki takip seçilmezse yarın 10:00 için hatırlatma oluşur.",
+        "Kaydedince bekleme biter. Sophie aynı kayıtla Hastalar’a geçer. Sonraki takip seçilmezse yarın 10:00 için hatırlatma oluşur.",
       ],
       lead: { minutes: 77, owner: people.elif },
     },
     followUp: {
-      heading: { light: times.followUp, bold: "Şimdi bekleyen sizsiniz." },
+      when: times.followUp,
+      heading: "Şimdi bekleyen sizsiniz.",
       texts: [
         "Sophie röntgenini bugün gönderecekti, daha göndermedi. Sıradaki iş kartı Elif’e Sophie’yi ve neden sırada olduğunu gösterir. Elif işi ertelemek isterse neden seçmek zorundadır; neden geçmişe yazılır.",
       ],
     },
     offer: {
-      heading: { light: times.offer, bold: "Doktorun planı dişlere yazılır." },
+      when: times.offer,
+      heading: "Doktorun planı dişlere yazılır.",
       texts: [
         "Elif dişlere dokunur, tedaviyi ve gelişi seçer; toplam o çalışırken oluşur. Otel ve transfer aynı teklife girer. Üç dokunuşta siz tamamlayın.",
       ],
     },
     delivery: {
+      when: times.delivery,
       heading: messaging.lastMoment,
       texts: [
         "Sophie %10 indirim istedi. Bu, Elif’in sınırının üstünde; teklif Can onaylamadan çıkmaz. Onaydan sonra tutar değişirse onay düşer.",
@@ -81,7 +93,8 @@ export const howItWorks = {
     note: `${notes.sample}. ${messaging.contactButtonsNote}`,
   },
   document: {
-    line: `Tedavi planı, ${offerNumber}, v1`,
+    line: "Tedavi planı",
+    number: `${offerNumber}, v1`,
     patient: people.sophie,
     subtitle: "Kişisel diş tedavi planınız",
     facts: [
@@ -95,7 +108,7 @@ export const howItWorks = {
     note: `${notes.sample}. ${messaging.pdfLanguage}`,
   },
   record: {
-    heading: { light: "Hepsi", bold: "aynı kayıtta durur." },
+    heading: "Hepsi aynı kayıtta durur.",
     text: "Dosya, röntgen, teklif ve geçmiş hastanın kaydındadır. Pazartesi işi başka bir tercüman devralsa, bu listeyi okuyup devam eder.",
     title: `${people.sophie}, Geçmiş`,
     rows: [
@@ -103,11 +116,10 @@ export const howItWorks = {
       { time: times.assignment, text: "Can Demir, Elif Kaya’ya atadı." },
       { time: times.call, text: "Telefonla ulaşıldı, röntgen istendi." },
       { time: times.followUp, text: `Takip ertelendi: ${shared.documentPending}.` },
-      { time: "Cuma 09:40", text: "Panoramik röntgen yüklendi." },
+      { time: times.xray, text: "Panoramik röntgen yüklendi." },
       { time: times.offer, text: "Teklif hazırlandı, v1." },
-      { time: messaging.lastMoment.light, text: "İndirim onaylandı, teklif gönderildi." },
+      { time: times.delivery, text: "İndirim onaylandı, teklif gönderildi." },
     ],
-    note: notes.sample,
   },
   closing: {
     heading: "Sizin kliniğinizde bu yol nasıl?",

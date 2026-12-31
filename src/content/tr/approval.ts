@@ -9,6 +9,8 @@ export const approval = {
   start: { discount: 10, gross: 1800 },
   discounts: [5, 10, 25],
   offerVersion: `${offerNumber} v{version}`,
+  /** The sheet on the door shows the offer as the interpreter wrote it. */
+  sheet: { version: "v{version}", discount: "%{discount} indirim" },
   waitingLabel: "Onayınızı bekliyor",
   question: "Elif’in yazdığı indirim",
   states: {
@@ -24,9 +26,10 @@ export const approval = {
     approve: "Onayla",
     reject: "Reddet",
     addLine: "Kron ekle, {price}",
-    send: "Gönderildi diye işaretle",
+    send: "Gönderildi olarak işaretle",
     revise: "Revize et, v{next}",
   },
+  rulesTitle: "Onaydan sonra ne olur?",
   approvalDrops: "Onaydan sonra tutar değişirse onay düşer, yeniden istenir.",
   lockedVersion: "Gönderilen sürüm kilitlenir. Değişiklik yeni sürümde yapılır, eskisi olduğu gibi kalır.",
   note: "Örnek veri. Sınırlar kliniğinize göre ayarlanır.",

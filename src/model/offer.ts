@@ -103,6 +103,23 @@ export function visitsOf(lines: readonly PlanLine[], prices: Prices) {
   });
 }
 
+/** The button in front of the lines on a phone: 3 kalem, 2 geliş */
+export const foldText = (lines: readonly PlanLine[], copy: { fold: string; foldEmpty: string }): string =>
+  lines.length === 0
+    ? copy.foldEmpty
+    : fill(copy.fold, { lines: lines.length, visits: new Set(lines.map((line) => line.visit)).size });
+
+/** The plan as it writes itself. Each frame follows the one before `after` milliseconds. */
+export const offerPlay = (plan: readonly PlanLine[]): { after: number; offer: Offer }[] =>
+  plan.flatMap((line, index) => {
+    const chosen = createOffer(plan.slice(0, index), line.teeth);
+    const written = createOffer(plan.slice(0, index + 1), []);
+    return [
+      { after: index === 0 ? 350 : 420, offer: chosen },
+      { after: 620, offer: { ...written, fresh: { kind: line.kind, visit: line.visit } } },
+    ];
+  });
+
 interface SelectionCopy {
   selection: { one: string; many: string; none: string; and: string };
 }

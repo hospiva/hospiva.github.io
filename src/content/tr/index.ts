@@ -22,10 +22,14 @@ export const tr = {
     signature: "Hospiva bir Pixelon ürünüdür.",
     menu: { label: "Ana menü", open: "Menü", close: "Kapat" },
     footerLabel: "Alt menü",
+    questions: "Sorular",
+    /** Has to stay as long as generated pictures are shown. */
+    pictures: "Görsellerdeki kişiler ve mekânlar yapay zekâ ile üretildi.",
+    preview: "Göremediğiniz bir bekleme salonunuz var. Karanlık salonda ekranı yanan üç telefon.",
     pages: {
       howItWorks: "Nasıl çalışır",
       patientData: "Hasta verisi",
-      pricing: "Paketler",
+      pricing: "Fiyatlar",
       demo: "Demo",
       privacy: "Gizlilik",
     },
@@ -49,8 +53,10 @@ export const tr = {
   privacy,
   notFound: {
     meta: { title: "Sayfa bulunamadı | Hospiva", description: "Aradığınız sayfa burada değil." },
-    heading: { light: "Bu sandalye", bold: "boş." },
+    heading: ["Bu sandalye", "boş."],
+    picture: "Karanlık bekleme salonunda boş bir koltuk.",
     lead: "Aradığınız sayfa burada değil. Adres değişmiş ya da yanlış yazılmış olabilir.",
     back: "Ana sayfaya dönün",
+    write: "Bize yazın",
   },
 };

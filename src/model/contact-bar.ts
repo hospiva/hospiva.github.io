@@ -7,8 +7,13 @@ export interface ContactBar {
 }
 
 /** The bar of small screens. It never stands beside a contact button of the page and offers no call that nobody takes. */
-export const contactBar = (state: { primaryButtonsOnScreen: number; officeOpen: boolean }): ContactBar => ({
-  visible: state.primaryButtonsOnScreen === 0,
+export const contactBar = (state: {
+  /** The first screen has buttons of its own. */
+  atStart: boolean;
+  primaryButtonsOnScreen: number;
+  officeOpen: boolean;
+}): ContactBar => ({
+  visible: !state.atStart && state.primaryButtonsOnScreen === 0,
   call: state.officeOpen,
   note: !state.officeOpen,
 });

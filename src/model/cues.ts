@@ -5,8 +5,8 @@ export interface Cue {
   /** The spoken sentence in its own language. */
   voice?: { lang: string; text: string };
   text: string;
-  /** What the picture shows, for the text version. */
-  picture: string;
+  /** Who speaks, for the text version. */
+  speaker: string;
 }
 
 export const cueAt = (cues: readonly Cue[], time: number): Cue | undefined =>

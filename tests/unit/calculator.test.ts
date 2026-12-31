@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { tr } from "../../src/content/tr/index.ts";
-import { calculatorText, parseAmount, patientsNeeded } from "../../src/model/calculator.ts";
+import { calculatorResult, formatAmount, parseAmount, patientsNeeded } from "../../src/model/calculator.ts";
 
 test("amounts are read the way they are written in Turkish", () => {
   expect(["30000", "30.000", " 30.000 TL ", "1.234.567,50", "0,5"].map(parseAmount)).toEqual([
@@ -9,6 +9,20 @@ test("amounts are read the way they are written in Turkish", () => {
   expect(["", "  ", "0", "0,00", "-5", "abc", "1.5", "12,345", "1e5"].map(parseAmount)).toEqual(
     Array.from({ length: 9 }, () => null),
   );
+});
+
+test("the field shows whole amounts in groups of three while the visitor types", () => {
+  expect(["3", "3000", "30.0005", "1234,50", "12a3", "00", "", "-5", "12345678901"].map(formatAmount)).toEqual([
+    "3",
+    "3.000",
+    "300.005",
+    "1.234",
+    "123",
+    "0",
+    "",
+    "5",
+    "123.456.789",
+  ]);
 });
 
 test("the number of patients is rounded up", () => {
@@ -23,7 +37,8 @@ test("the result names the package, and there is none without an amount", () => 
   const text = (amount: string, index = 1) => {
     const one = tr.pricing.packages[index];
     if (!one) throw new Error("no package");
-    return calculatorText(amount, one, tr.pricing.terms, tr.pricing.calculator);
+    const result = calculatorResult(amount, one, tr.pricing.terms, tr.pricing.calculator);
+    return result && [result.before, result.patients, result.after].join(" ");
   };
   expect(text("130.800")).toBe("Yazdığınız tutarla, Geniş Ekip paketinin bir yılı KDV dahil 1 hastayla karşılanır.");
   expect(text("30.000")).toBe("Yazdığınız tutarla, Geniş Ekip paketinin bir yılı KDV dahil 5 hastayla karşılanır.");

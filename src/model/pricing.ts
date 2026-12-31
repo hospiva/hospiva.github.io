@@ -1,4 +1,4 @@
-import { fill, money } from "./text.ts";
+import { fill, money, wholeNumber } from "./text.ts";
 
 export interface PriceTerms {
   currency: string;
@@ -8,6 +8,8 @@ export interface PriceTerms {
   /** Net monthly price of each further user. */
   extraUser: number;
 }
+
+export type PackageFeature = "branches" | "setup" | "import" | "form" | "training";
 
 /** All amounts are net. Yearly and gross amounts are computed, so that a price stands in one place. */
 export interface PricePackage {
@@ -20,7 +22,7 @@ export interface PricePackage {
   /** Paid once with monthly payment, included in the yearly price. */
   setupFee: number;
   users: number;
-  features: readonly string[];
+  features: Record<PackageFeature, string>;
   action: string;
   whatsappText: string;
 }
@@ -31,20 +33,26 @@ export const withVat = (net: number, { vatPercent }: Pick<PriceTerms, "vatPercen
 export const yearlyPrice = (monthly: number, { monthsPerYear }: Pick<PriceTerms, "monthsPerYear">): number =>
   monthly * monthsPerYear;
 
-type LabelKey = "monthly" | "monthlyGross" | "yearly" | "yearlyGross" | "users";
+interface LabelCopy {
+  net: string;
+  gross: string;
+  yearly: string;
+  yearlyGross: string;
+  users: string;
+}
 
-export function priceLabels(
-  one: PricePackage,
-  copy: Record<LabelKey, string>,
-  terms: PriceTerms,
-): Record<LabelKey, string> {
-  const price = (template: string, amount: number) => fill(template, { price: money(amount, terms.currency) });
+/** The net monthly amount comes without its unit, because the page shows it in large figures. */
+export function priceLabels(one: PricePackage, copy: LabelCopy, terms: PriceTerms) {
+  const net = (amount: number) => fill(copy.net, { price: money(amount, terms.currency) });
+  const gross = (amount: number) => fill(copy.gross, { price: money(withVat(amount, terms), terms.currency) });
   const yearly = yearlyPrice(one.monthly, terms);
   return {
-    monthly: price(copy.monthly, one.monthly),
-    monthlyGross: price(copy.monthlyGross, withVat(one.monthly, terms)),
-    yearly: price(copy.yearly, yearly),
-    yearlyGross: price(copy.yearlyGross, withVat(yearly, terms)),
+    monthly: wholeNumber(one.monthly),
+    monthlyGross: gross(one.monthly),
+    yearly: fill(copy.yearly, { net: net(yearly) }),
+    yearlyGross: fill(copy.yearlyGross, { gross: gross(yearly) }),
+    setup: net(one.setupFee),
+    setupGross: gross(one.setupFee),
     users: fill(copy.users, { count: one.users }),
   };
 }

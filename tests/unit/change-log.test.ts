@@ -39,8 +39,8 @@ test("approval steps name the offer version, a new line also both amounts", () =
   });
   expect(visitorEntry(visitor, "addLine", values("addLine"), now, "Europe/Istanbul")).toMatchObject({
     item: "TK-2026-0150 v1, tutar",
-    from: "1.800 €",
-    to: "1.960 €",
+    from: "1.800\u00a0€",
+    to: "1.960\u00a0€",
   });
 });
 

@@ -43,7 +43,7 @@ export const offer = {
     many: "Seçili dişler: {teeth}",
     none: "Dişlere dokunun, sonra tedaviyi seçin.",
     tooEarly: "Önce bir dişe dokunun, sonra tedaviyi seçin.",
-    clear: "Seçimi bırak",
+    clear: "Seçimi temizle",
     and: "ve",
   },
   visitQuestion: "Hangi gelişte?",
@@ -62,5 +62,10 @@ export const offer = {
     { name: "Otel", value: "Pakete dahil" },
     { name: "Transfer", value: "Ücretsiz" },
   ],
-  note: "Örnek veri, tutarlar kurgudur. Hospiva bugün bilgisayar ekranı için tasarlandı; telefonda şemayı bölge bölge gösteriyoruz.",
+  /** The button that opens the lines on a phone. */
+  fold: "{lines} kalem, {visits} geliş",
+  foldEmpty: "Henüz satır yok",
+  note: "Örnek veri, tutarlar kurgudur.",
+  /** Follows the note where there is room. */
+  screenNote: "Hospiva bugün bilgisayar ekranı için tasarlandı; telefonda şemayı bölge bölge gösteriyoruz.",
 };

@@ -6,7 +6,9 @@ export const privacy = {
     description:
       "Bu sitede çerez, ölçüm aracı ve form yok. Barındırma, WhatsApp ve telefon sırasında hangi bilginin görüldüğünü burada okuyun.",
   },
-  heading: { light: "Bu site", bold: "sizi izlemez." },
+  heading: ["Bu site", "sizi izlemez."],
+  picture: "Karanlık bekleme salonunda üç koltukta üç telefon duruyor, ekranları kapalı.",
+  factsLabel: "Ne tutulur, ne tutulmaz",
   /** The link to the patient data page stands between the two halves. */
   lead: {
     before: "Aşağıdakiler bu tanıtım sitesi içindir. Hospiva’nın içindeki hasta kayıtlarını",

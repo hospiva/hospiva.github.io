@@ -13,15 +13,29 @@ export function parseAmount(input: string): number | null {
 export const patientsNeeded = (price: number, amount: number): number =>
   Math.ceil(Math.round(price * 100) / Math.round(amount * 100));
 
-/** The sentence below the field, or null while there is no amount. */
-export function calculatorText(
+/** Whole amounts of up to nine digits, as the field writes them while the visitor types. */
+export function formatAmount(input: string): string {
+  const digits = (input.split(",")[0] ?? "").replaceAll(/\D/g, "").slice(0, 9);
+  return digits === "" ? "" : wholeNumber(Number(digits));
+}
+
+export interface CalculatorCopy {
+  result: { before: string; patients: string; after: string };
+}
+
+/** The sentence below the field in three parts, or null while there is no amount. */
+export function calculatorResult(
   input: string,
-  one: PricePackage,
+  one: Pick<PricePackage, "name" | "monthly">,
   terms: PriceTerms,
-  copy: { result: string },
-): string | null {
+  { result }: CalculatorCopy,
+): CalculatorCopy["result"] | null {
   const amount = parseAmount(input);
   if (amount === null) return null;
   const patients = patientsNeeded(withVat(yearlyPrice(one.monthly, terms), terms), amount);
-  return fill(copy.result, { package: one.name, patients: wholeNumber(patients) });
+  return {
+    before: fill(result.before, { package: one.name }),
+    patients: fill(result.patients, { patients: wholeNumber(patients) }),
+    after: result.after,
+  };
 }

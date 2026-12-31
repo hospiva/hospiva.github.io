@@ -1,5 +1,6 @@
+import { leads } from "./leads.ts";
 import { messaging } from "./messaging.ts";
-import { people, roles, shared } from "./samples.ts";
+import { notes, people, roles, shared } from "./samples.ts";
 
 export const home = {
   meta: {
@@ -8,22 +9,39 @@ export const home = {
       "Yurt dışından yazan hasta kaç dakikadır bekliyor, hangi tercümanda? Talebi atayın, takibi görün, diş şemasından PDF teklif hazırlayın. Demo isteyin.",
   },
   room: {
-    heading: { light: "Göremediğiniz", medium: "bir bekleme", bold: "salonunuz var." },
-    lead: "Yurt dışından yazan hastalar orada cevap bekliyor. Hospiva, diş kliniğinize kimin kaç dakikadır beklediğini ve hangi tercümanda olduğunu gösterir.",
-    contactNote: "WhatsApp’tan yazın ya da arayın:",
+    heading: ["Göremediğiniz", "bir bekleme", "salonunuz var."],
+    lead: "Hospiva, diş kliniğinize yurt dışından yazan hastanın kaç dakikadır beklediğini ve hangi tercümanda olduğunu gösterir.",
+    picture:
+      "Mesai sonrası lacivert bir bekleme salonu. Boş koltuklarda ekranı yanan üç telefon duruyor, açık kapıda bir tercüman onlara bakıyor.",
     unassigned: "Kimsede değil",
-    limits: { mid: "1 saat", ok: "15 dakika" },
     listLabel: "Örnek veri: ilk teması bekleyen üç hasta",
+    door: "Salon boş görünüyor.",
   },
-  leads: {
+  sophie: {
+    picture: "Akşam, Fransa’da bir mutfak. Elli yaşlarında bir kadın telefonuna bakıp cevap bekliyor.",
+    /** The clock runs between these minutes. The spoken form is for screen readers. */
+    clock: { from: 6, to: 72, spoken: "1 saat 12 dakika" },
+    heading: shared.hourPassed,
+    text: "Sophie Fransa’dan iki implant soruyor. Talebi kimsede değil. Cevap alamayan hasta sizi beklemek zorunda değil, başka bir kliniğe de yazabilir.",
+    link: "Onu ekranınızda görün",
+  },
+  desk: {
     heading: "Aynı üç kişi, bu kez ekranınızda.",
-    order: "En uzun bekleyen en üstte durur. Salondaki her minder 15 dakikaydı; ekrandaki renkler aynı kurala uyar.",
-    key: { ok: "15 dakikaya kadar yeşil", mid: "Bir saate kadar turuncu", late: "Sonrası kırmızı" },
-    assigning: "Havuzdaki talebi bir tercümana siz atarsınız. İlk temas kaydedilince bekleme biter, sandalye boşalır.",
+    text: "En uzun bekleyen en üstte durur. 15 dakikaya kadar yeşil, bir saate kadar turuncu, sonrası kırmızı. Talebi siz atarsınız, ilk temas kaydedilince bekleme biter.",
+    picture: "Kliniğin bankosunda açık bir dizüstü bilgisayar, arkada sabah ışığında bekleme salonu.",
+    menu: ["Dashboard", leads.title, "Hastalar", "Takip", "Teklifler"],
+    note: notes.fictional,
   },
   offer: {
     heading: "Hastanın beklediği cevap, diş şemasından çıkar.",
     text: "Dişlere dokunun, tedaviyi seçin, hangi gelişte yapılacağını belirleyin. Toplam siz çalışırken oluşur.",
+  },
+  suitcase: {
+    heading: "Bavulu da teklife girer.",
+    text: "Hasta dişi için yazar, sonra nerede kalacağını sorar. Otel ve transfer, tedaviyle aynı teklifte durur.",
+    picture:
+      "Mavi bir odada, diş tedavi koltuğunda önlük takılmış bir bavul oturuyor. Üzerinde muayene lambası yanıyor.",
+    note: notes.sample,
   },
   approval: {
     heading: "Sınırı aşan indirim sizi bekler.",
@@ -41,7 +59,7 @@ export const home = {
     inPool: "Havuzda",
     hidden: "Elif görmez",
     listLabel: "Örnek salon: Sophie havuzda, Lukas Deniz’in hastası, Maria Elif’in hastası",
-    liveLog: "Bu sayfada atadığınız talep, onayladığınız indirim de bu listeye düşer. Sayfayı kapatınca silinir.",
+    note: notes.fictional,
     link: "Hasta verisini kim görür",
   },
   firstCustomer: {
@@ -74,19 +92,24 @@ export const home = {
       },
     ] as { question: string; answer: string; link?: string }[],
   },
+  prices: {
+    setup: "Aylık ödemede kurulum bir kez ayrıca ücretlendirilir, yıllık peşinde dahildir.",
+    link: "Ücretlerin ayrıntısını görün",
+    fold: "Neler dahil",
+  },
   visitor: {
+    picture: "Aynı bekleme salonu sabah ışığında. Dördüncü koltukta tek bir telefon duruyor.",
+    you: "Siz",
     justOpened: {
-      light: "Bu sayfayı",
-      bold: "yeni açtınız.",
+      heading: ["Bu sayfayı", "yeni açtınız."],
       text: "Şu anda yazan bir hastanın bekleme süresi de yeni başladı.",
     },
-    light: "Bu sayfayı açalı",
-    bold: "{duration} oldu.",
+    later: {
+      heading: ["Bu sayfayı açalı", "{duration} oldu."],
+      text: "O anda yazan bir hasta da {duration} cevap bekliyor olurdu.",
+    },
     minutes: "{minutes} dakika",
-    text: "O anda yazan bir hasta da {duration} cevap bekliyor olurdu. {colour}",
     waitingFor: "{minutes} dakikadır",
     waitingLong: "bir saatten uzun süredir",
-    colours: { ok: "Şimdilik yeşil.", mid: "Rengi artık turuncu.", late: "Rengi artık kırmızı." },
-    closing: "Bize yazın, kliniğinizdeki akışı birlikte konuşalım ve Hospiva’yı canlı gösterelim.",
   },
 };

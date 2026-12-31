@@ -9,21 +9,24 @@ test("only whole minutes count", () => {
 });
 
 test("the text follows the minutes on the page", () => {
-  expect(text(0)).toEqual(tr.home.visitor.justOpened);
-  expect(text(4)).toEqual({
-    light: "Bu sayfayı açalı",
-    bold: "4 dakika oldu.",
-    text: "O anda yazan bir hasta da 4 dakikadır cevap bekliyor olurdu. Şimdilik yeşil.",
+  expect(text(0)).toEqual({
+    waited: "0 dk",
+    heading: ["Bu sayfayı", "yeni açtınız."],
+    text: "Şu anda yazan bir hastanın bekleme süresi de yeni başladı.",
   });
-  expect(text(15).text).toEndWith("Rengi artık turuncu.");
+  expect(text(4)).toEqual({
+    waited: "4 dk",
+    heading: ["Bu sayfayı açalı", "4 dakika oldu."],
+    text: "O anda yazan bir hasta da 4 dakikadır cevap bekliyor olurdu.",
+  });
   expect(text(65)).toEqual({
-    light: "Bu sayfayı açalı",
-    bold: "1 sa 5 dk oldu.",
-    text: "O anda yazan bir hasta da bir saatten uzun süredir cevap bekliyor olurdu. Rengi artık kırmızı.",
+    waited: "1 sa 5 dk",
+    heading: ["Bu sayfayı açalı", "1 sa 5 dk oldu."],
+    text: "O anda yazan bir hasta da bir saatten uzun süredir cevap bekliyor olurdu.",
   });
 });
 
 test("exactly one hour is not longer than one hour", () => {
   expect(text(60).text).toContain("60 dakikadır");
-  expect(text(60).bold).toBe("60 dakika oldu.");
+  expect(text(60).heading).toEqual(["Bu sayfayı açalı", "60 dakika oldu."]);
 });

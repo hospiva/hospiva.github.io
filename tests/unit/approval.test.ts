@@ -27,7 +27,7 @@ test("an approved offer that changes its amount needs approval again", () => {
   expect(actionsFor(approved)).toEqual(["send", "addLine"]);
   const dropped = act(approved, "addLine", rules);
   expect(dropped).toMatchObject({ status: "dropped", gross: 1960 });
-  expect(text(dropped)).toBe("Tutar 1.960 € oldu, onay düştü. Teklif yeniden sizi bekliyor.");
+  expect(text(dropped)).toBe("Tutar 1.960\u00a0€ oldu, onay düştü. Teklif yeniden sizi bekliyor.");
   expect(act(dropped, "approve", rules).status).toBe("approved");
 });
 

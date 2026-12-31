@@ -8,10 +8,10 @@ test("templates are filled, and a missing or unknown value is an error", () => {
 });
 
 test("amounts use the Turkish number format", () => {
-  expect(euro(0)).toBe("0 €");
-  expect(euro(640)).toBe("640 €");
-  expect(euro(1800)).toBe("1.800 €");
-  expect(euro(1234567)).toBe("1.234.567 €");
+  expect(euro(0)).toBe("0\u00a0€");
+  expect(euro(640)).toBe("640\u00a0€");
+  expect(euro(1800)).toBe("1.800\u00a0€");
+  expect(euro(1234567)).toBe("1.234.567\u00a0€");
 });
 
 test("lists end with a word", () => {

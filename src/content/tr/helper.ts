@@ -1,7 +1,12 @@
 /** The message helper: two questions, and the message is ready. */
 export const helper = {
   heading: "Ne yazacağınızı düşünmeyin.",
-  text: "İki seçim yapın, mesajınızı biz yazalım. Göndermeden önce değiştirebilirsiniz.",
+  text: "İki seçim yapın, mesajınızı biz yazalım.",
+  /** Follows where there is room. */
+  editable: "Göndermeden önce değiştirebilirsiniz.",
+  /** Opens a message that only says what is wished. */
+  opening: "Merhaba, Hospiva için yazıyorum.",
+  label: "Mesajınız",
   who: {
     question: "Hospiva’yı kim kullanacak?",
     answers: [
@@ -27,7 +32,6 @@ export const helper = {
       },
     ],
   },
-  preview: "Mesajınız",
   open: "Mesajı WhatsApp’ta açın",
   note: "Seçimleriniz bu sayfada kalır. Mesaj, siz gönderince bize ulaşır. Hasta bilgisi eklemeyin.",
 };

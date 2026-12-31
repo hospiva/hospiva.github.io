@@ -1,66 +1,61 @@
 import type { Cue } from "../../model/cues.ts";
+import { firstNames, roles } from "./samples.ts";
 
 const cues: Cue[] = [
   {
-    from: 0.3,
-    to: 2.4,
-    text: "Salon boş görünüyor.",
-    picture: "Mesai bitti. Beş yeşil koltuk, duvarda pembe, kum ve nane rengi üç bant. Işık sönüyor.",
-  },
-  {
-    from: 2.9,
-    to: 5.1,
+    from: 0.5,
+    to: 2.5,
+    speaker: firstNames.sophie,
     voice: { lang: "fr", text: "Bonjour, vous avez bien reçu ma radio\u00a0?" },
     text: "Merhaba, röntgenim size ulaştı mı?",
-    picture: "Bir koltuktaki telefon yanıyor.",
   },
   {
-    from: 5.4,
-    to: 7.55,
+    from: 2.55,
+    to: 4.75,
+    speaker: firstNames.lukas,
     voice: { lang: "de", text: "Hallo, was kostet ein Implantat bei Ihnen?" },
     text: "Merhaba, sizde bir implant ne kadar?",
-    picture: "Yanındaki telefon da yanıyor.",
   },
   {
-    from: 7.8,
-    to: 10.1,
+    from: 5.1,
+    to: 7.35,
+    speaker: firstNames.maria,
     voice: { lang: "ro", text: "Bună seara, pot să vin în martie?" },
     text: "İyi akşamlar, martta gelebilir miyim?",
-    picture: "Üç telefon yanıyor. Salonda kimse yok.",
   },
   {
-    from: 11,
-    to: 14,
-    text: "Önce en uzun bekleyen: Sophie, 1 saat 12 dakika.",
-    picture: "Kapı açık. Tercüman geri dönüyor, iki telefonun önünden geçip üçüncüde duruyor ve onu eline alıyor.",
+    from: 8.65,
+    to: 11.55,
+    speaker: "Ekranda",
+    text: "Önce en uzun bekleyen: Sophie, 1\u00a0saat\u00a012\u00a0dakika.",
   },
   {
-    from: 15.7,
-    to: 17.9,
+    from: 13.6,
+    to: 15.85,
+    speaker: roles.interpreter,
     voice: { lang: "fr", text: "Bonsoir Sophie, je vous écoute." },
     text: "İyi akşamlar Sophie, sizi dinliyorum.",
-    picture: "Koltuğa oturuyor, telefon kulağında.",
-  },
-  {
-    from: 18.1,
-    to: 20,
-    text: "Hospiva. Bekleyen hastayı görün.",
-    picture: "Işık yeniden açık. Duvardaki boya çizgilerinde 15 dakika ve 1 saat yazıyor.",
   },
 ];
 
 export const film = {
-  label: "Tanıtım filmi, 20 saniye. Metni aşağıda.",
-  posterAlt: "Mesai sonrası loş bir bekleme salonu. Üç yeşil koltukta ekranı yanan birer telefon duruyor.",
-  play: "Filmi oynat",
-  pause: "Filmi durdur",
+  label: "Tanıtım filmi, sesi kapalı başlar. Metni aşağıda.",
+  posterAlt:
+    "Tercüman boş bekleme salonunda oturuyor, telefon kulağında. Arkasındaki koltuklarda iki telefon daha ışık veriyor.",
+  play: "Oynat",
+  pause: "Durdur",
+  replay: "Baştan oynat",
   unmute: "Sesi aç",
   mute: "Sesi kapat",
   textTitle: "Filmin metni",
   cues,
   /** Index of the cue that fits the poster. */
-  posterCue: 3,
-  heading: "Altyazıyı tercümanınız yazar. Sırayı Hospiva tutar.",
-  /** Follows the first messaging statement in the same paragraph. */
-  text: "Hospiva ona sıradaki hastayı ve neden sırada olduğunu gösterir. Filmdeki kişiler kurgudur.",
+  posterCue: 4,
+  /** From this second on the picture is plain light, so the closing line takes over before the file ends. */
+  closesAt: 18,
+  closing: { text: "Bekleyen hastayı görün.", link: "Listeye bakın" },
+  heading: ["Altyazıyı tercümanınız yazar.", "Sırayı Hospiva tutar."],
+  /** Follows the first messaging statement where there is room. */
+  text: "Hospiva ona sıradaki hastayı ve neden sırada olduğunu gösterir.",
+  fictional: "Filmdeki kişiler kurgudur.",
 };

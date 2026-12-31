@@ -1,4 +1,3 @@
-import { contact } from "./contact.ts";
 import { shared } from "./samples.ts";
 
 export const demo = {
@@ -6,7 +5,9 @@ export const demo = {
     title: "Hospiva Demo: Kendi Kliniğinizin Akışıyla Görün",
     description: `WhatsApp’tan yazın veya arayın, kliniğinizdeki akışı birlikte konuşalım ve Hospiva’yı canlı gösterelim. ${shared.noRegistration}`,
   },
-  heading: { light: "Kendi kliniğinizin", bold: "akışını konuşalım." },
+  heading: ["Kendi kliniğinizin", "akışını konuşalım."],
+  picture:
+    "Sabah ışığında bekleme salonu. Bir masanın iki yanında birbirine dönük iki mavi koltuk, masada iki fincan ve açık bir defter.",
   lead: `WhatsApp’tan yazın ya da arayın. ${shared.noRegistration}`,
   office: {
     open: "Şu an mesai saati, arayabilirsiniz.",
@@ -30,15 +31,12 @@ export const demo = {
       },
     ],
   },
-  message: {
-    heading: "Düğme WhatsApp’ı bu cümleyle açar.",
-    text: "Göndermeden önce değiştirebilirsiniz. Kliniğinizin adını ve size uyan bir saati eklerseniz iş hızlanır. Hasta adı, fotoğrafı ya da röntgeni göndermeyin.",
-  },
   phoneTitle: shared.phone,
+  /** {hours} are the office hours of contact.ts. */
   facts: [
     {
       title: "Saatler",
-      text: `${contact.hoursLabel}. Bu saatler dışında yazdığınızı mesai içinde cevaplarız.`,
+      text: "{hours}. Bu saatler dışında yazdığınızı mesai içinde cevaplarız.",
     },
     { title: "Kiminle konuşursunuz?", text: "Hospiva’yı geliştiren Pixelon ekibiyle." },
   ],

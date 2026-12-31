@@ -14,7 +14,8 @@ export function fill(template: string, values: Record<string, string | number>):
 }
 
 export const wholeNumber = (value: number): string => value.toLocaleString(locale);
-export const money = (amount: number, currency: string): string => `${wholeNumber(amount)} ${currency}`;
+/** The amount and its currency never part at the end of a line. */
+export const money = (amount: number, currency: string): string => `${wholeNumber(amount)}\u00a0${currency}`;
 export const euro = (amount: number): string => money(amount, "€");
 export const lowerCase = (text: string): string => text.toLocaleLowerCase(locale);
 

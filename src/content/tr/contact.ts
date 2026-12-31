@@ -1,5 +1,3 @@
-const greeting = "Merhaba, Hospiva demosu için yazıyorum.";
-
 /** The only place with contact data: every link, line and opening time on the site comes from here. */
 export const contact = {
   phone: "+905065229034",
@@ -12,15 +10,14 @@ export const contact = {
   seePrices: "Paketleri ve fiyatları görün",
   seeOffer: "Bunu demoda canlı görün",
   /** The bar at the bottom of small screens. */
-  bar: { write: "WhatsApp’tan yazın", call: "Arayın", closed: "Mesai içinde cevaplarız." },
+  bar: { write: "WhatsApp’tan yazın", call: "Arayın", closed: "Mesai içinde cevaplarız.", label: "Hızlı iletişim" },
   /** Texts that WhatsApp opens with, by place. The packages carry their own. */
   messages: {
-    general: greeting,
+    general: "Merhaba, Hospiva demosu için yazıyorum.",
     offer: "Merhaba, Hospiva’da diş şemasından teklif hazırlamayı canlı görmek istiyorum.",
     undecided: "Merhaba, Hospiva paketlerinden hangisinin kliniğimize uyduğunu sormak istiyorum.",
     howItWorks: "Merhaba, sitenizdeki Sophie örneğini inceledim. Aynı akışı kendi kliniğimiz için konuşmak istiyorum.",
     patientData: "Merhaba, Hospiva’da hasta verisini kimin gördüğü ve nasıl saklandığı hakkında sorularım var.",
-    demo: `${greeting} Kliniğimizin adı: ... Bize uyan gün ve saat: ...`,
     notFound: "Merhaba, sitenizde aradığım sayfayı bulamadım. Hospiva hakkında bilgi rica ediyorum.",
   },
 };

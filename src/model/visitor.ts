@@ -1,32 +1,34 @@
 import { fill } from "./text.ts";
-import { type Tone, toneOf, waitingLabel } from "./waiting.ts";
+import { toneOf, waitingLabel } from "./waiting.ts";
 
-export interface VisitorText {
-  light: string;
-  bold: string;
+interface VisitorMessage {
+  heading: readonly string[];
   text: string;
 }
+export interface VisitorText extends VisitorMessage {
+  /** The waiting time as the product writes it. */
+  waited: string;
+}
 
-interface VisitorCopy extends VisitorText {
-  justOpened: VisitorText;
+export interface VisitorCopy {
+  justOpened: VisitorMessage;
+  later: VisitorMessage;
   minutes: string;
   waitingFor: string;
   waitingLong: string;
-  colours: Record<Tone, string>;
 }
 
 /** Whole minutes between two times in milliseconds. */
 export const minutesSince = (start: number, now: number): number => Math.floor((now - start) / 60_000);
 
 export function visitorText(minutes: number, copy: VisitorCopy, units: { hour: string; minute: string }): VisitorText {
-  if (minutes === 0) return copy.justOpened;
+  const waited = waitingLabel(minutes, units);
+  if (minutes === 0) return { waited, ...copy.justOpened };
   const short = toneOf(minutes) !== "late";
+  const duration = short ? fill(copy.minutes, { minutes }) : waited;
   return {
-    light: copy.light,
-    bold: fill(copy.bold, { duration: short ? fill(copy.minutes, { minutes }) : waitingLabel(minutes, units) }),
-    text: fill(copy.text, {
-      duration: short ? fill(copy.waitingFor, { minutes }) : copy.waitingLong,
-      colour: copy.colours[toneOf(minutes)],
-    }),
+    waited,
+    heading: copy.later.heading.map((line) => line.replace("{duration}", duration)),
+    text: fill(copy.later.text, { duration: short ? fill(copy.waitingFor, { minutes }) : copy.waitingLong }),
   };
 }

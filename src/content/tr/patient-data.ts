@@ -6,7 +6,9 @@ export const patientData = {
     description:
       "Tercüman yalnızca kendi hastalarını ve havuzu görür. Değişiklikler kişi, saat, eski ve yeni değerle yazılır. Hesap kapatılırken hastaları devralacak kişi seçilir.",
   },
-  heading: { light: "Kimin hastasını", bold: "kim görür?" },
+  heading: ["Kimin hastasını", "kim görür?"],
+  picture: "Karanlık bekleme salonunda bir sıra koltuk. Üç koltukta üç hastanın telefonu ışık veriyor.",
+  rolesLabel: "Üç rol",
   lead: "Üç rol var. Aşağıdan birini seçin, salona onun gözünden bakın.",
   note: "Örnek veri. Tercüman: Elif Kaya.",
   roles: [
@@ -44,12 +46,12 @@ export const patientData = {
     note: notes.sample,
   },
   sessions: {
-    heading: "Beş yanlış şifre, 15 dakika bekleme.",
+    heading: "Beş yanlış şifre, 15\u00a0dakika bekleme.",
     texts: [
       "Beş yanlış denemeden sonra hesap 15 dakika kilitlenir. İlk girişte herkes kendi şifresini belirlemek zorundadır.",
       "Doktor ve hasta için ayrı giriş yoktur. Hasta Hospiva’ya girmez, kaydını kliniğiniz tutar.",
     ],
-    locked: { minutes: 15, label: "Hesap kilitli" },
+    figure: "15 dk",
   },
   upFront: {
     heading: "İki konuyu baştan söyleyelim.",

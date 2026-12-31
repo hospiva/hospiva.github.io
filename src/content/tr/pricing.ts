@@ -1,6 +1,5 @@
 import { type PricePackage, type PriceTerms, withVat, yearlyPrice } from "../../model/pricing.ts";
 import { money } from "../../model/text.ts";
-import { contact } from "./contact.ts";
 
 /** Change a price here and nowhere else. All amounts are net. */
 const terms: PriceTerms = { currency: "TL", vatPercent: 20, monthsPerYear: 10, extraUser: 1200 };
@@ -20,13 +19,13 @@ const small: PricePackage = {
   monthly: 4900,
   setupFee: smallSetup,
   users: 3,
-  features: [
-    oneBranch,
-    "Hesabınızı, kullanıcılarınızı ve fiyat listenizi hazırlarız",
-    "Excel listenizden 500 kayda kadar",
-    "API hazır, bağlantıyı yazılımcınız yapar",
-    "2 saat, çevrimiçi",
-  ],
+  features: {
+    branches: oneBranch,
+    setup: "Hesabınızı, kullanıcılarınızı ve fiyat listenizi hazırlarız",
+    import: "Excel listenizden 500 kayda kadar",
+    form: "API hazır, bağlantıyı yazılımcınız yapar",
+    training: "2 saat, çevrimiçi",
+  },
   action: action(names.small),
   whatsappText: request(names.small),
 };
@@ -37,13 +36,13 @@ const team: PricePackage = {
   monthly: 10900,
   setupFee: smallSetup,
   users: 8,
-  features: [
-    oneBranch,
-    "Ayrıca aşamaları kendi işleyişinize göre düzenleriz",
-    "Excel listenizden 2.000 kayda kadar",
-    "Bir formun API bağlantısında yazılımcınıza destek veririz",
-    "4 saat, çevrimiçi",
-  ],
+  features: {
+    branches: oneBranch,
+    setup: "Ayrıca aşamaları kendi işleyişinize göre düzenleriz",
+    import: "Excel listenizden 2.000 kayda kadar",
+    form: "Bir formun API bağlantısında yazılımcınıza destek veririz",
+    training: "4 saat, çevrimiçi",
+  },
   action: action(names.team),
   whatsappText: request(names.team),
 };
@@ -54,51 +53,76 @@ const branches: PricePackage = {
   monthly: 23900,
   setupFee: largeSetup,
   users: 20,
-  features: [
-    "5 şubeye kadar",
-    "Ayrıca şubelerinizi ve her şubenin ekibini tanımlarız",
-    "Excel listenizden 5.000 kayda kadar",
-    "Üç forma kadar API bağlantısında yazılımcınıza destek veririz",
-    "8 saat, çevrimiçi, şubelere bölünebilir",
-  ],
+  features: {
+    branches: "5 şubeye kadar",
+    setup: "Ayrıca şubelerinizi ve her şubenin ekibini tanımlarız",
+    import: "Excel listenizden 5.000 kayda kadar",
+    form: "Üç forma kadar API bağlantısında yazılımcınıza destek veririz",
+    training: "8 saat, çevrimiçi, şubelere bölünebilir",
+  },
   action: action(names.branches),
   whatsappText: `${request(names.branches)} Şube sayımız:`,
 };
 
-const net = (amount: number) => `${money(amount, terms.currency)} + KDV`;
+const net = (amount: number) => `${money(amount, terms.currency)}\u00a0+\u00a0KDV`;
 const gross = (amount: number) => `KDV dahil ${money(withVat(amount, terms), terms.currency)}`;
 const both = (amount: number) => `${net(amount)} (${gross(amount)})`;
 const fourUsers = small.monthly + (4 - small.users) * terms.extraUser;
 
 export const pricing = {
   meta: {
-    title: "Paketler ve Fiyatlar | Hospiva",
-    description: `${names.small}, ${names.team} ve ${names.branches}: üç pakette de aynı özellikler. Aylık ve yıllık fiyatları KDV hariç ve KDV dahil görün.`,
+    title: "Fiyatlar ve Paketler | Hospiva",
+    description:
+      "Diş klinikleri için üç Hospiva paketi: kullanıcı, şube, kurulum, liste aktarımı ve eğitim yan yana. Özelliklerin hepsi her pakette var.",
   },
   heading: "Üç paket, aynı Hospiva.",
+  picture: "Sabah ışığında bekleme salonu. Beş mavi koltuk yan yana, hepsi aynı.",
   text: "Özelliklerin hepsi her pakette var. Paketi, kaç kişi çalıştığınız, kaç şubeniz olduğu ve kurulumda bizden ne beklediğiniz belirler.",
   terms,
   packages: [small, team, branches],
   labels: {
-    monthly: "{price} + KDV / ay",
-    monthlyGross: "KDV dahil {price}",
-    yearly: "Yıllık peşin: {price} + KDV",
-    yearlyGross: "KDV dahil {price}, kurulum dahil",
+    /** The net monthly amount stands alone in large figures, the unit beside it. */
+    unit: `${terms.currency} + KDV`,
+    perMonth: "/ ay",
+    gross: "KDV dahil {price}",
+    net: "{price}\u00a0+\u00a0KDV",
+    yearly: "Yıllık peşin: {net}",
+    yearlyGross: "{gross}, kurulum dahil",
+    board: "Paketler yan yana",
+    choose: "Hangi paket?",
     users: "{count} kullanıcı",
   },
-  /** Names of the package features, in their order. */
-  featureNames: ["Şube", "Kurulum", "Liste aktarımı", "Web formu", "Eğitim"],
+  featureNames: {
+    users: "Kullanıcı",
+    branches: "Şube",
+    setup: "Kurulum",
+    import: "Liste aktarımı",
+    form: "Web formu",
+    training: "Eğitim",
+    setupFee: "Aylık ödemede kurulum",
+  },
   /** Stands directly below the packages in the size of the body text. */
   note: "Fiyatlar bilgi içindir. Kesin teklifi görüşmeden sonra yazılı veririz.",
   undecided: "Kararsızsanız sorun",
-  rows: {
-    monthly: `Aylık ödemede taahhüt yok, dilediğiniz ayın sonunda bırakırsınız. Kurulum bir kez ödenir: ${names.small} ve ${names.team}’te ${both(smallSetup)}, ${names.branches}’de ${both(largeSetup)}.`,
-    yearly:
-      "Yıllık peşin ödemede on aylık ücret ödersiniz, kurulum için ayrıca ücret almayız. Sözleşme bir yıllıktır, fiyat bu sürede değişmez.",
-    extraUser: `Ek kullanıcı: ayda ${both(terms.extraUser)}, yıllık peşin ${both(yearlyPrice(terms.extraUser, terms))}. Doktor ve hasta için kullanıcı gerekmez.`,
-    between: `İki küçük şubeniz varsa ya da ${branches.users} kullanıcıyı, 5 şubeyi aşıyorsanız yazın; size göre yazılı teklif verelim.`,
-    support: `Destek her pakette aynı: ${contact.hoursLabel}, telefon ve WhatsApp.`,
+  payment: {
+    heading: "Ödemenin iki yolu var.",
+    rows: [
+      {
+        title: "Aylık",
+        text: `Taahhüt yok, dilediğiniz ayın sonunda bırakırsınız. Kurulum bir kez ödenir: ${names.small} ve ${names.team}’te ${both(smallSetup)}, ${names.branches}’de ${both(largeSetup)}.`,
+      },
+      {
+        title: "Yıllık peşin",
+        text: "On aylık ücret ödersiniz, kurulum için ayrıca ücret almayız. Sözleşme bir yıllıktır, fiyat bu sürede değişmez.",
+      },
+      {
+        title: "Ek kullanıcı",
+        text: `Ayda ${both(terms.extraUser)}, yıllık peşin ${both(yearlyPrice(terms.extraUser, terms))}. Doktor ve hasta için kullanıcı gerekmez.`,
+      },
+      { title: "Destek", text: "Her pakette aynı: {hours}, telefon ve WhatsApp." },
+    ],
   },
+  between: `İki küçük şubeniz varsa ya da ${branches.users} kullanıcıyı, 5 şubeyi aşıyorsanız yazın; size göre yazılı teklif verelim.`,
   everyPackage: {
     heading: "Her pakette olanlar",
     features: [
@@ -154,7 +178,14 @@ export const pricing = {
     field: "Tutar, TL",
     /** Package that is selected at the beginning. */
     preselected: 1,
-    result: "Yazdığınız tutarla, {package} paketinin bir yılı KDV dahil {patients} hastayla karşılanır.",
+    packageQuestion: "Hangi paketle?",
+    /** The patients stand out in the sentence. */
+    result: {
+      before: "Yazdığınız tutarla, {package} paketinin bir yılı KDV dahil",
+      patients: "{patients} hastayla",
+      after: "karşılanır.",
+    },
     note: "Size kaç hasta kazandıracağımızı söyleyemeyiz, hesap sizin rakamınızla yapılır. Yazdığınız tutar bu sayfadan çıkmaz.",
   },
+  closing: { heading: "Hangisi size uyar, birlikte bakalım." },
 };

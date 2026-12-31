@@ -6,7 +6,6 @@ export interface Lead {
   name: string;
   country: string;
   language: string;
-  source: string;
   /** Waiting time when the page opened. */
   minutes: number;
   /** The responsible interpreter, or null while the lead is in the pool. */

@@ -17,7 +17,9 @@ const stageMove: LogEntry = {
 
 export const changeLog = {
   title: "İşlem geçmişi",
-  text: "Kim, hangi kayıtta, ne zaman, neyi değiştirdi.",
+  text: "Kim, ne zaman, neyi değiştirdi. Bu sayfada yaptıklarınız da buraya düşer",
+  /** Continues the sentence where there is room. */
+  deleted: ", sayfayı kapatınca silinir",
   homeRows: [
     {
       time: "Dün 16:40",

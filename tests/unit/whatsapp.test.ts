@@ -14,11 +14,11 @@ test("two choices make one message", () => {
   );
 });
 
-test("without a choice the general message is sent, and it opens a message that only has a wish", () => {
+test("without a choice the general message is sent, and a wish alone gets its own opening", () => {
   expect(compose(null, null)).toBe("Merhaba, Hospiva demosu için yazıyorum.");
   expect(compose(1, null)).toBe("Merhaba, Hospiva’yı tek şubede 4 veya daha fazla kişi kullanacağız.");
   expect(compose(null, 2)).toBe(
-    "Merhaba, Hospiva demosu için yazıyorum. Telefonla görüşmek istiyoruz, size uyan saati yazar mısınız?",
+    "Merhaba, Hospiva için yazıyorum. Telefonla görüşmek istiyoruz, size uyan saati yazar mısınız?",
   );
   expect(() => compose(3, null)).toThrow("answer 3");
 });

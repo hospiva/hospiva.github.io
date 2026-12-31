@@ -10,7 +10,7 @@ export const messaging = {
   contactButtons: ["Ara", "WhatsApp", "Viber"],
   contactButtonsNote:
     "Ara, WhatsApp ve Viber düğmeleri tercümanın kendi uygulamasını açar; konuşma Hospiva’ya gelmez, sonucu tercüman kaydeder.",
-  delivery: "Elif onu Sophie’ye kendi kanalından gönderir ve teklifi gönderildi diye işaretler.",
+  delivery: "Elif onu Sophie’ye kendi kanalından gönderir ve teklifi gönderildi olarak işaretler.",
   pdfLanguage: "PDF Türkçe hazırlanır; hastaya kendi dilinde anlatan yine tercümanınızdır.",
-  lastMoment: { light: "Cuma 16:05", bold: "Can onaylar, Elif iletir." },
+  lastMoment: "Can onaylar, Elif iletir.",
 };

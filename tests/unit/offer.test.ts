@@ -5,6 +5,8 @@ import {
   clearSelection,
   createGuidedOffer,
   createOffer,
+  foldText,
+  offerPlay,
   removeLine,
   selectionText,
   selectVisit,
@@ -20,7 +22,7 @@ const { plan, prices, guide, preselected } = tr.offer;
 const start = () => createOffer(plan, preselected);
 
 test("the sample plan costs 1.800 € in two visits", () => {
-  expect(euro(totalOf(plan, prices))).toBe("1.800 €");
+  expect(euro(totalOf(plan, prices))).toBe("1.800\u00a0€");
   expect(
     visitsOf(plan, prices).map(({ visit, total, lines }) => [visit, total, lines.map((line) => line.amount)]),
   ).toEqual([
@@ -112,4 +114,26 @@ test("a tooth is named by number, place and treatments", () => {
   expect(toothName(16, plan, tr.offer)).toBe("Diş 16, üst sağ birinci büyük azı, implant, zirkonyum kron");
   expect(toothName(38, plan, tr.offer)).toBe("Diş 38, alt sol yirmi yaş dişi");
   expect(() => toothName(19, plan, tr.offer)).toThrow("19");
+});
+
+test("the fold tells how much is behind it", () => {
+  expect(foldText(plan, tr.offer)).toBe("3 kalem, 2 geliş");
+  expect(foldText(plan.slice(0, 1), tr.offer)).toBe("1 kalem, 1 geliş");
+  expect(foldText([], tr.offer)).toBe("Henüz satır yok");
+});
+
+test("the offer writes itself: teeth are chosen, then their line is added", () => {
+  const frames = offerPlay(plan);
+  expect(frames.map(({ after, offer }) => [after, offer.selection.length, offer.lines.length])).toEqual([
+    [350, 2, 0],
+    [620, 0, 1],
+    [420, 2, 1],
+    [620, 0, 2],
+    [420, 4, 2],
+    [620, 0, 3],
+  ]);
+  expect(frames.at(-1)?.offer.lines).toEqual(plan);
+  expect(frames[1]?.offer.fresh).toEqual({ kind: "implant", visit: 1 });
+  // The switch stays on the first visit, where the visitor starts.
+  expect(frames.every(({ offer }) => offer.visit === 1)).toBe(true);
 });

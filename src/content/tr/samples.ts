@@ -11,6 +11,8 @@ export const people = {
   selin: "Selin Aras",
 };
 
+export const firstNames = { sophie: "Sophie", lukas: "Lukas", maria: "Maria" };
+
 export const roles = { interpreter: "Tercüman", manager: "Yönetici", admin: "Admin" };
 
 /** Turkish case endings follow the name, so the inflected forms are stored with the person. */
@@ -44,6 +46,7 @@ export const shared = {
   cancel: "Vazgeç",
   documentPending: "Belge bekleniyor",
   total: "Toplam",
+  hourPassed: "Bir saat geçti, kimse aramadı.",
   noRegistration: "Kayıt ve kredi kartı gerekmez.",
   noPatientData: "Mesajınıza hasta bilgisi eklemeyin.",
 };
