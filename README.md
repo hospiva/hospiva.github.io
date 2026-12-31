@@ -38,7 +38,7 @@ bunx playwright install chromium webkit
 - `src/assets` holds images, fonts and film files that the build processes.
 - `src/styles` holds the reset, the design tokens and the base styles.
 - `tests` holds unit tests, tests of the built files, browser tests and type check fixtures.
-- `tests/fixture-site` is a second small site for the browser tests, with a test clip and test prices that are never published.
+- `tests/fixture-site` is a second small site for the browser tests, with a test clip that is never published.
 
 The browser tests find the pages in the build, so a new page is tested without further work.
 
