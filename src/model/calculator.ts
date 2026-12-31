@@ -4,7 +4,7 @@ import { fill, wholeNumber } from "./text.ts";
 /** Reads "30.000", "30000" or "1.234,50 TL". Everything else, and zero, is no amount. */
 export function parseAmount(input: string): number | null {
   const text = input.trim().replace(/\s*TL$/i, "");
-  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(text)) return null;
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{0,2})?$/.test(text)) return null;
   const amount = Number(text.replaceAll(".", "").replace(",", "."));
   return amount > 0 ? amount : null;
 }
@@ -13,10 +13,12 @@ export function parseAmount(input: string): number | null {
 export const patientsNeeded = (price: number, amount: number): number =>
   Math.ceil(Math.round(price * 100) / Math.round(amount * 100));
 
-/** Whole amounts of up to nine digits, as the field writes them while the visitor types. */
+/** Amounts of up to nine digits and two behind the comma, as the field writes them while the visitor types. */
 export function formatAmount(input: string): string {
-  const digits = (input.split(",")[0] ?? "").replaceAll(/\D/g, "").slice(0, 9);
-  return digits === "" ? "" : wholeNumber(Number(digits));
+  const [whole = "", ...rest] = input.split(",").map((part) => part.replaceAll(/\D/g, ""));
+  if (whole === "") return "";
+  const coins = rest.length > 0 ? `,${rest.join("").slice(0, 2)}` : "";
+  return wholeNumber(Number(whole.slice(0, 9))) + coins;
 }
 
 export interface CalculatorCopy {

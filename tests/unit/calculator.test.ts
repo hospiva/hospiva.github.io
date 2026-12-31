@@ -16,13 +16,21 @@ test("the field shows whole amounts in groups of three while the visitor types",
     "3",
     "3.000",
     "300.005",
-    "1.234",
+    "1.234,50",
     "123",
     "0",
     "",
     "5",
     "123.456.789",
   ]);
+  expect(formatAmount("7000,505,1")).toBe("7.000,50");
+});
+
+test("an amount with a comma stays the same amount while it is typed", () => {
+  const typed = "7000,50".split("").reduce((field, key) => formatAmount(field + key), "");
+  expect(typed).toBe("7.000,50");
+  expect(parseAmount(typed)).toBe(7000.5);
+  expect(parseAmount("7.000,")).toBe(7000);
 });
 
 test("the number of patients is rounded up", () => {
