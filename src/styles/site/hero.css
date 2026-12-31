@@ -372,7 +372,7 @@
     display: none;
   }
   .waiting li {
-    margin-left: clamp(0px, (28px - var(--fit)) * 999, 2000px);
+    margin-left: clamp(0px, (28px - var(--fit)) * 9999999, 2000px);
   }
 }
 @media (min-width: 640px) {

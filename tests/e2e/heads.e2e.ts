@@ -82,6 +82,36 @@ test("the headline of the home page stays readable in a small, nearly square win
   for (const label of await page.locator(".waiting li").all()) await expect(label).not.toBeInViewport();
 });
 
+test("the labels of the home page are over their seats or out of the window, never half of both", async ({ page }) => {
+  await open(page, "/", 390, 472);
+  for (const [width, middle] of [
+    [360, 464],
+    [363, 465],
+    [390, 472],
+    [393, 473],
+    [430, 484],
+    [441, 488],
+  ] as const)
+    for (const height of [middle - 1, middle, middle + 1]) {
+      await page.setViewportSize({ width, height });
+      const astray = await page.locator(".waiting li").evaluateAll((labels) =>
+        labels.flatMap((label, index) => {
+          const { left, right } = label.getBoundingClientRect();
+          const seat = document.querySelector(`.off-${index + 1}`)?.getBoundingClientRect();
+          if (!seat) throw new Error("A label has no seat");
+          const aside = Math.round((left + right - seat.left - seat.right) / 2);
+          const over = left >= 0 && right <= innerWidth && Math.abs(aside) <= 20;
+          return over || left >= innerWidth ? [] : [`label ${index + 1} is ${aside}px beside its seat`];
+        }),
+      );
+      expect.soft(astray, `${width}x${height}`).toEqual([]);
+    }
+  // The window closest to the switch in which the labels still stay.
+  await page.setViewportSize({ width: 346, height: 460 });
+  for (const label of await page.locator(".waiting li").all())
+    await expect.soft(label, "346x460").toHaveCSS("margin-left", "0px");
+});
+
 test("the phone button of the first screen stays left of the light from the door", async ({ page }) => {
   await open(page, "/", 1280, 720);
   expect(await faintWords(page, page.locator(".hero-act a[href^='tel:']"), 4.5)).toEqual({});
