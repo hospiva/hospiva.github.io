@@ -194,8 +194,10 @@ for (const route of ["/", "/nasil-calisir/"])
   test(`${route}: a click on the middle of a tooth reaches this tooth`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(route);
+    // The room that a classic scroll bar takes from the page, it counts into the width of the window.
+    await page.evaluate(() => document.documentElement.style.setProperty("margin-right", "17px"));
     const chart = page.locator(".chart");
-    for (const width of [768, 1000, 1024, 1084, 1085, 1280, 1440]) {
+    for (const width of [768, 1000, 1024, 1084, 1085, 1086, 1101, 1102, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const missed = await chart.evaluate((node) => {
         node.scrollIntoView({ block: "center", behavior: "instant" });

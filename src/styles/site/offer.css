@@ -654,7 +654,7 @@
   }
 }
 /* the first width at which every tooth is wide enough for a click on its middle, also beside a scroll bar */
-@media (min-width: 1085px) {
+@media (min-width: 1102px) {
   .offer {
     grid-template-columns: minmax(0, 372px) minmax(0, 1fr);
     grid-template-areas: "side chart" "side pick";

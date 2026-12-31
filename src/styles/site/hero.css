@@ -358,12 +358,21 @@
     --lab: calc(44px + 3.78*var(--step));
   }
 }
-@media (max-aspect-ratio: 1/1) and (max-height: 519px) {
+/*
+ * Small, nearly square windows show only the buttons at the bottom. Where even that leaves the headline less than 28px,
+ * it keeps 28px and the labels step aside.
+ */
+@media (max-aspect-ratio: 1/1) and (max-height: 539px),
+  (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) and (max-width: 599px) and (max-height: 599px) {
   .hero {
     --act: 136px;
+    --h: max(28px,min(clamp(39px,12.2vw,60px),var(--fit)));
   }
   .hero-act p {
     display: none;
+  }
+  .waiting li {
+    margin-left: clamp(0px, (28px - var(--fit)) * 9999999, 2000px);
   }
 }
 @media (min-width: 640px) {
@@ -507,6 +516,13 @@
   }
   .hero {
     --in: min(0px,calc(317*var(--u) - 130px));
+  }
+}
+/* from 1200 to 1365px the words take three shorter lines, so the phone button stays left of the light from the door */
+@media (min-width: 1200px) and (max-width: 1365px) and (min-height: 680px) and (min-aspect-ratio: 1/1),
+  (min-width: 1200px) and (max-width: 1279px) and (min-aspect-ratio: 1/1) {
+  .hero-act {
+    grid-template-columns: minmax(0, calc(50vw - 238px)) auto;
   }
 }
 /* a phone lying on its side and any wide but very low window: words left, the lit seats right, the camera closer */

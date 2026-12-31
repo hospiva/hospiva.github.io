@@ -29,7 +29,10 @@ const settle = (page: Page) =>
     await frame();
   });
 
-/** The free space between the ink of the headline and the ink of the closest label, and how many labels there are. */
+/**
+ * The free space between the ink of the headline and the ink of the closest label, and between a label and the closest
+ * text or button at the bottom, and how many labels there are.
+ */
 const firstScreen = (page: Page) =>
   page.evaluate(() => {
     const canvas = document.createElement("canvas").getContext("2d");
@@ -50,8 +53,11 @@ const firstScreen = (page: Page) =>
       };
     };
     const lines = [...document.querySelectorAll("#h-salon span")].map(ink);
-    const labels = [...document.querySelectorAll(".waiting b")]
-      .filter((label) => label.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    const shown = (selector: string) =>
+      [...document.querySelectorAll(selector)].filter((node) =>
+        node.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      );
+    const labels = shown(".waiting b")
       .map(ink)
       .filter(({ left, right }) => left >= 0 && right <= innerWidth);
     const gaps = lines.flatMap((line) =>
@@ -59,7 +65,15 @@ const firstScreen = (page: Page) =>
         Math.max(label.left - line.right, line.left - label.right, label.top - line.bottom, line.top - label.bottom),
       ),
     );
-    return { lines: lines.length, labels: labels.length, gap: Math.min(...gaps) };
+    const below = shown(".hero-act p, .hero-act a").map((node) => node.getBoundingClientRect());
+    const rooms = shown(".waiting li")
+      .map((label) => label.getBoundingClientRect())
+      .flatMap((label) =>
+        below.map((text) =>
+          Math.max(text.top - label.bottom, label.top - text.bottom, text.left - label.right, label.left - text.right),
+        ),
+      );
+    return { lines: lines.length, labels: labels.length, gap: Math.min(...gaps), room: Math.min(...rooms) };
   });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -72,10 +86,11 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       const size = `${width}x${height}`;
       await page.setViewportSize({ width, height });
       await settle(page);
-      const { lines, labels, gap } = await firstScreen(page);
+      const { lines, labels, gap, room } = await firstScreen(page);
       expect.soft(lines, size).toBeGreaterThan(0);
       expect.soft(labels, size).toBeGreaterThan(0);
       expect.soft(gap, size).toBeGreaterThanOrEqual(12);
+      expect.soft(room, `${size}, below the labels`).toBeGreaterThanOrEqual(12);
       await expect
         .soft(page.locator(".hero-act").getByRole("link", { name: "Demo isteyin" }), size)
         .toBeInViewport({ ratio: 1 });
@@ -83,10 +98,15 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
   });
 }
 
-test("a phone lying on its side can read the header and the headline over the picture", async ({ page }) => {
+test("the header and the headline can be read over the picture in low windows", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 667, height: 375 });
-  for (const route of ["/fiyatlar/", "/demo/"]) {
+  for (const [route, width, height] of [
+    ["/fiyatlar/", 667, 375],
+    ["/fiyatlar/", 1366, 625],
+    ["/fiyatlar/", 1536, 703],
+    ["/demo/", 667, 375],
+  ] as const) {
+    await page.setViewportSize({ width, height });
     await page.goto(route);
     await settle(page);
     for (const [name, least] of [
@@ -95,6 +115,7 @@ test("a phone lying on its side can read the header and the headline over the pi
       ["h1 span", 3],
     ] as const) {
       for (const text of await page.locator(`.top ${name}, .pg-head ${name}`).all()) {
+        if (!(await text.isVisible())) continue;
         const box = await text.boundingBox();
         if (!box) throw new Error(`${name} has no box`);
         const ink = await text.evaluate((node) => {
@@ -113,9 +134,29 @@ test("a phone lying on its side can read the header and the headline over the pi
         await plate.evaluate((sheet) => sheet.remove());
         // The darkest or brightest speck of a photograph does not decide, one pixel in twenty does.
         const worst = ground.map((light) => contrast(light, letter)).toSorted((a, b) => a - b);
-        expect.soft(worst[Math.floor(worst.length / 20)], `${route} ${name}`).toBeGreaterThanOrEqual(least);
+        expect
+          .soft(worst[Math.floor(worst.length / 20)], `${route} ${width}x${height} ${name}`)
+          .toBeGreaterThanOrEqual(least);
       }
     }
+  }
+});
+
+test("a phone lying on its side gets the wide picture of the person, an upright one the tall picture", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height, file] of [
+    [667, 375, /\/sophie\.[^/]*avif$/],
+    [844, 390, /\/sophie\.[^/]*avif$/],
+    [932, 430, /\/sophie\.[^/]*avif$/],
+    [390, 844, /\/sophie-m\.[^/]*avif$/],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator(".sophie-pic img"), `${width}x${height}`).toHaveJSProperty("complete", true);
+    const source = await page.locator(".sophie-pic img").evaluate((image: HTMLImageElement) => image.currentSrc);
+    expect.soft(source, `${width}x${height}`).toMatch(file);
   }
 });
 
