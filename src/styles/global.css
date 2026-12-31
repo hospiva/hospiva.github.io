@@ -1,0 +1,24 @@
+@layer reset, tokens, base;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Colours, spacing and type sizes go here as custom properties once the design is chosen. */
+@layer tokens {
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+  }
+}

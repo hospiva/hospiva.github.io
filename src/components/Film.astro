@@ -1,0 +1,92 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { SiteCopy } from "@/content/types.ts";
+
+interface Props {
+  /** File name prefix in src/assets/film. */
+  name: string;
+  copy: SiteCopy["film"];
+}
+
+const { name, copy } = Astro.props;
+if (!copy.posterAlt) throw new Error("The film needs a posterAlt text");
+
+const folder = "/src/assets/film";
+const videos = import.meta.glob<string>("/src/assets/film/*.mp4", { query: "?url", import: "default", eager: true });
+const images = import.meta.glob<ImageMetadata>("/src/assets/film/*.{jpg,png}", { import: "default", eager: true });
+
+function video(version: string): string {
+  const url = videos[`${folder}/${name}-${version}.mp4`];
+  if (!url) throw new Error(`Missing film file: ${folder}/${name}-${version}.mp4`);
+  return url;
+}
+
+const poster = images[`${folder}/${name}-poster.png`] ?? images[`${folder}/${name}-poster.jpg`];
+if (!poster) throw new Error(`Missing film poster: ${folder}/${name}-poster.png or .jpg`);
+
+const av1 = 'video/mp4; codecs="av01.0.05M.08"';
+const h264 = 'video/mp4; codecs="avc1.640028"';
+const desktop = "(min-width: 768px)";
+---
+
+<figure class="film" data-film>
+  <Picture
+    src={poster}
+    alt={copy.posterAlt}
+    formats={["avif", "webp"]}
+    width={1280}
+    height={720}
+    layout="full-width"
+    priority
+  />
+  <video muted loop playsinline disablepictureinpicture preload="none" width="1280" height="720" aria-hidden="true">
+    <source src={video("desktop.av1")} type={av1} media={desktop} />
+    <source src={video("desktop.h264")} type={h264} media={desktop} />
+    <source src={video("mobile.av1")} type={av1} />
+    <source src={video("mobile.h264")} type={h264} />
+  </video>
+  <button type="button" data-play={copy.play} data-pause={copy.pause} hidden>
+    {copy.play}
+  </button>
+</figure>
+
+<script>
+  import { startFilm } from "@/components/film.ts";
+
+  for (const film of document.querySelectorAll<HTMLElement>("[data-film]")) startFilm(film);
+</script>
+
+<style>
+  .film {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .film :global(img),
+  .film video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .film video {
+    opacity: 0;
+  }
+
+  .film[data-playing] video {
+    opacity: 1;
+  }
+
+  .film button {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+</style>

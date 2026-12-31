@@ -1,0 +1,13 @@
+---
+import { copyFor, defaultLocale } from "@/content/index.ts";
+import Page from "@/layouts/Page.astro";
+
+const copy = copyFor(defaultLocale).notFound;
+---
+
+<Page meta={copy.meta} locale={defaultLocale} indexable={false}>
+  <main>
+    <h1>{copy.heading}</h1>
+    <a href="/">{copy.back}</a>
+  </main>
+</Page>

@@ -1,0 +1,50 @@
+---
+import "@/styles/global.css";
+import { Font } from "astro:assets";
+import type { Locale } from "@/content/index.ts";
+import type { PageMeta } from "@/content/types.ts";
+
+interface Props {
+  meta: PageMeta;
+  locale: Locale;
+  indexable?: boolean;
+}
+
+const { meta, locale, indexable = true } = Astro.props;
+if (!Astro.site) throw new Error("site is missing in astro.config.ts");
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    {indexable ? (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    {meta.image ? (
+      <>
+        <meta property="og:image" content={new URL(meta.image.src.src, Astro.site)} />
+        <meta property="og:image:alt" content={meta.image.alt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    ) : (
+      <meta name="twitter:card" content="summary" />
+    )}
+    <Font cssVariable="--font-body" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
