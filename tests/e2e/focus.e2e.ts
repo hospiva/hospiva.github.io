@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "./browser.ts";
+import { contrast, luminances } from "./pixels.ts";
 
 /**
  * How much of the focus ring can be seen: the pixels that change by at least 3:1 when the ring is hidden,
@@ -28,42 +29,9 @@ async function ringShare(page: Page, target: Locator): Promise<number> {
   const without = await page.screenshot({ clip });
   await target.evaluate((node: HTMLElement) => node.style.removeProperty("outline-color"));
 
-  // An empty page reads the pictures, because the site itself allows no foreign image.
-  const reader = await page.context().newPage();
-  const seen = await reader.evaluate(
-    async (pictures) => {
-      const [a, b] = await Promise.all(
-        pictures.map(async (picture) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${picture}`;
-          await image.decode();
-          const canvas = document.createElement("canvas");
-          [canvas.width, canvas.height] = [image.width, image.height];
-          const context = canvas.getContext("2d");
-          if (!context) throw new Error("no canvas");
-          context.drawImage(image, 0, 0);
-          return context.getImageData(0, 0, image.width, image.height).data;
-        }),
-      );
-      if (!a || !b) throw new Error("no picture");
-      const light = (data: Uint8ClampedArray, at: number) => {
-        const [red = 0, green = 0, blue = 0] = [0, 1, 2].map((part) => {
-          const value = (data[at + part] ?? 0) / 255;
-          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-      };
-      let count = 0;
-      for (let at = 0; at < a.length; at += 4) {
-        const [one, two] = [light(a, at), light(b, at)];
-        if ((Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05) >= 3) count += 1;
-      }
-      return count;
-    },
-    [withRing.toString("base64"), without.toString("base64")],
-  );
-  await reader.close();
-  return seen / (2 * (box.width + box.height) * 3);
+  const [seen, hidden] = [await luminances(page, withRing), await luminances(page, without)];
+  const count = seen.filter((light, at) => contrast(light, hidden[at] ?? light) >= 3).length;
+  return count / (2 * (box.width + box.height) * 3);
 }
 
 test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
