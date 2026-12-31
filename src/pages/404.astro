@@ -1,10 +1,11 @@
 ---
+import Contact from "@/components/Contact.astro";
 import Heading from "@/components/Heading.astro";
 import { copyFor, defaultLocale } from "@/content/index.ts";
 import { homePath } from "@/content/routes.ts";
 import Page from "@/layouts/Page.astro";
 
-const { notFound } = copyFor(defaultLocale);
+const { contact, notFound } = copyFor(defaultLocale);
 ---
 
 <Page meta={notFound.meta} locale={defaultLocale} addressable={false}>
@@ -13,4 +14,5 @@ const { notFound } = copyFor(defaultLocale);
   <a class="target" href={homePath}>
     {notFound.back}
   </a>
+  <Contact copy={contact} message="notFound" />
 </Page>

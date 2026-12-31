@@ -13,7 +13,8 @@ export function fill(template: string, values: Record<string, string | number>):
   return text;
 }
 
-export const money = (amount: number, currency: string): string => `${amount.toLocaleString(locale)} ${currency}`;
+export const wholeNumber = (value: number): string => value.toLocaleString(locale);
+export const money = (amount: number, currency: string): string => `${wholeNumber(amount)} ${currency}`;
 export const euro = (amount: number): string => money(amount, "€");
 export const lowerCase = (text: string): string => text.toLocaleLowerCase(locale);
 

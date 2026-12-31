@@ -2,6 +2,7 @@
 import Contact from "@/components/Contact.astro";
 import Heading from "@/components/Heading.astro";
 import { copyFor, defaultLocale } from "@/content/index.ts";
+import { paths } from "@/content/routes.ts";
 import Page from "@/layouts/Page.astro";
 import { euro } from "@/model/text.ts";
 
@@ -67,6 +68,9 @@ const { closing, document: plan, heading, lead, meta, moments, record, task } = 
   <section>
     <h2>{closing.heading}</h2>
     <p>{closing.text}</p>
-    <Contact copy={copy.contact} />
+    <Contact copy={copy.contact} message="howItWorks" />
+    <a class="target" href={paths.pricing}>
+      {copy.contact.seePrices}
+    </a>
   </section>
 </Page>

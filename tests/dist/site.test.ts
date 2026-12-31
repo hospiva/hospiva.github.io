@@ -141,10 +141,13 @@ for (const page of pages.filter((one) => one.canonical)) {
   });
 }
 
-test("prices are shown and linked exactly when there are packages", async () => {
-  const has = tr.pricing.packages.length > 0;
-  expect((await Bun.file("dist/fiyatlar/index.html").text()).includes(tr.pricing.vatNote)).toBe(has);
-  expect(pages.some((page) => page.references.includes("/fiyatlar/"))).toBe(has);
+test("both places with packages show the same text and the menu links to the page", async () => {
+  const packages = async (file: string) =>
+    /<ul data-packages>.*?<\/ul>/s.exec(await Bun.file(`dist/${file}`).text())?.[0];
+  const own = (await packages("fiyatlar/index.html")) ?? "";
+  expect(own).toContain(tr.pricing.packages[0]?.name ?? "none");
+  expect((await packages("index.html"))?.replaceAll("h3>", "h2>")).toBe(own);
+  expect(pages.every((page) => page.references.includes("/fiyatlar/"))).toBe(true);
 });
 
 test("titles and descriptions are unique", () => {

@@ -1,35 +1,50 @@
 import { fill, money } from "./text.ts";
 
+export interface PriceTerms {
+  currency: string;
+  vatPercent: number;
+  /** Months that a year costs when it is paid in advance. */
+  monthsPerYear: number;
+  /** Net monthly price of each further user. */
+  extraUser: number;
+}
+
+/** All amounts are net. Yearly and gross amounts are computed, so that a price stands in one place. */
 export interface PricePackage {
   name: string;
   /** One line about who the package is for. */
   audience: string;
+  /** Set on the highlighted package only. It says whom it fits, not how popular it is. */
+  label: string | null;
   monthly: number;
-  yearly: number;
-  /** Users included in the price. */
+  /** Paid once with monthly payment, included in the yearly price. */
+  setupFee: number;
   users: number;
-  /** Monthly price of each further user. */
-  extraUser: number;
   features: readonly string[];
-  /** Text of the WhatsApp message that the package button opens. */
+  action: string;
   whatsappText: string;
-  highlighted: boolean;
 }
 
-interface PriceCopy {
-  currency: string;
-  monthly: string;
-  yearly: string;
-  users: string;
-  extraUser: string;
-}
+export const withVat = (net: number, { vatPercent }: Pick<PriceTerms, "vatPercent">): number =>
+  Math.round(net * (100 + vatPercent)) / 100;
 
-export function priceLabels(one: PricePackage, copy: PriceCopy): Omit<PriceCopy, "currency"> {
-  const price = (template: string, amount: number) => fill(template, { price: money(amount, copy.currency) });
+export const yearlyPrice = (monthly: number, { monthsPerYear }: Pick<PriceTerms, "monthsPerYear">): number =>
+  monthly * monthsPerYear;
+
+type LabelKey = "monthly" | "monthlyGross" | "yearly" | "yearlyGross" | "users";
+
+export function priceLabels(
+  one: PricePackage,
+  copy: Record<LabelKey, string>,
+  terms: PriceTerms,
+): Record<LabelKey, string> {
+  const price = (template: string, amount: number) => fill(template, { price: money(amount, terms.currency) });
+  const yearly = yearlyPrice(one.monthly, terms);
   return {
     monthly: price(copy.monthly, one.monthly),
-    yearly: price(copy.yearly, one.yearly),
+    monthlyGross: price(copy.monthlyGross, withVat(one.monthly, terms)),
+    yearly: price(copy.yearly, yearly),
+    yearlyGross: price(copy.yearlyGross, withVat(yearly, terms)),
     users: fill(copy.users, { count: one.users }),
-    extraUser: price(copy.extraUser, one.extraUser),
   };
 }

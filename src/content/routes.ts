@@ -11,11 +11,5 @@ export const paths: Record<PageKey, string> = {
   privacy: "/gizlilik/",
 };
 
-/** Pages in the header menu. The price page joins as soon as there are packages. */
-export const menuPages = ({ pricing }: SiteCopy): PageKey[] => [
-  "howItWorks",
-  "patientData",
-  ...(pricing.packages.length > 0 ? (["pricing"] as const) : []),
-  "demo",
-];
-export const footerPages = (copy: SiteCopy): PageKey[] => [...menuPages(copy), "privacy"];
+export const menuPages: PageKey[] = ["howItWorks", "patientData", "pricing", "demo"];
+export const footerPages: PageKey[] = [...menuPages, "privacy"];

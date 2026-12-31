@@ -3,6 +3,7 @@ import { changeLog } from "./change-log.ts";
 import { contact } from "./contact.ts";
 import { demo } from "./demo.ts";
 import { film } from "./film.ts";
+import { helper } from "./helper.ts";
 import { home } from "./home.ts";
 import { howItWorks } from "./how-it-works.ts";
 import { leads } from "./leads.ts";
@@ -24,7 +25,7 @@ export const tr = {
     pages: {
       howItWorks: "Nasıl çalışır",
       patientData: "Hasta verisi",
-      pricing: pricing.heading,
+      pricing: "Paketler",
       demo: "Demo",
       privacy: "Gizlilik",
     },
@@ -39,6 +40,7 @@ export const tr = {
   approval,
   changeLog,
   film,
+  helper,
   home,
   howItWorks,
   patientData,

@@ -1,25 +1,36 @@
 import { expect, test } from "@playwright/test";
-import { fixtureOrigin } from "./routes.ts";
+import { tr } from "../../src/content/tr/index.ts";
 
-test("packages show their prices with the tax note and lead to a conversation", async ({ page }) => {
-  await page.goto(`${fixtureOrigin}/packages/`);
-  const items = page.locator("[data-packages] > li");
-  await expect(items).toHaveCount(2);
-  const first = items.first();
-  for (const price of ["1.234 TL / ay", "12.340 TL / yıl", "Ek kullanıcı: 111 TL / ay"])
-    await expect(first.locator("p", { hasText: price })).toContainText("KDV hariç");
-  await expect(first).toContainText("3 kullanıcı dahil");
-  await expect(page.getByText("Önerilen")).toHaveCount(1);
-  const link = first.getByRole("link", { name: "Demo isteyin, Test Paketi A" });
-  expect(new URL((await link.getAttribute("href")) ?? "").searchParams.get("text")).toBe(
-    "Merhaba, test paketi A için yazıyorum.",
-  );
-});
+for (const route of ["/", "/fiyatlar/"]) {
+  test(`${route} shows the packages with net and gross prices, each with its own message`, async ({ page }) => {
+    await page.goto(route);
+    const items = page.locator("[data-packages] > li");
+    await expect(items).toHaveCount(3);
+    const team = items.nth(1);
+    for (const price of [
+      "10.900 TL + KDV / ay",
+      "KDV dahil 13.080 TL",
+      "Yıllık peşin: 109.000 TL + KDV",
+      "KDV dahil 130.800 TL, kurulum dahil",
+    ])
+      await expect(team.getByText(price, { exact: true })).toBeVisible();
+    for (const one of tr.pricing.packages) {
+      const href = await page.getByRole("link", { name: one.action }).getAttribute("href");
+      expect(new URL(href ?? "").searchParams.get("text")).toBe(one.whatsappText);
+    }
+  });
 
-test("the note stands directly under the packages in the size of the body text", async ({ page }) => {
-  await page.goto(`${fixtureOrigin}/packages/`);
-  const note = page.locator("[data-packages] + p");
-  await expect(note).toHaveText("Fiyatlar bilgi içindir. Kesin teklifi görüşmeden sonra yazılı veririz.");
-  const size = (element: Element) => getComputedStyle(element).fontSize;
-  expect(await note.evaluate(size)).toBe(await page.locator("body").evaluate(size));
+  test(`${route} shows the note directly under the packages in the size of the body text`, async ({ page }) => {
+    await page.goto(route);
+    const note = page.locator("[data-packages] + p");
+    await expect(note).toHaveText("Fiyatlar bilgi içindir. Kesin teklifi görüşmeden sonra yazılı veririz.");
+    const size = (element: Element) => getComputedStyle(element).fontSize;
+    expect(await note.evaluate(size)).toBe(await page.locator("body").evaluate(size));
+  });
+}
+
+test("the first screen leads to the packages", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Paketleri ve fiyatları görün" }).click();
+  await expect(page.locator("#paketler")).toBeInViewport();
 });

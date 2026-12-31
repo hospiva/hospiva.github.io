@@ -1,0 +1,34 @@
+import { expect, test } from "bun:test";
+import { tr } from "../../src/content/tr/index.ts";
+import { calculatorText, parseAmount, patientsNeeded } from "../../src/model/calculator.ts";
+
+test("amounts are read the way they are written in Turkish", () => {
+  expect(["30000", "30.000", " 30.000 TL ", "1.234.567,50", "0,5"].map(parseAmount)).toEqual([
+    30000, 30000, 30000, 1234567.5, 0.5,
+  ]);
+  expect(["", "  ", "0", "0,00", "-5", "abc", "1.5", "12,345", "1e5"].map(parseAmount)).toEqual(
+    Array.from({ length: 9 }, () => null),
+  );
+});
+
+test("the number of patients is rounded up", () => {
+  expect(patientsNeeded(130800, 130800)).toBe(1);
+  expect(patientsNeeded(130800, 130799)).toBe(2);
+  expect(patientsNeeded(130800, 43600)).toBe(3);
+  expect(patientsNeeded(130800, 200000)).toBe(1);
+  expect(patientsNeeded(58800, 0.1)).toBe(588000);
+});
+
+test("the result names the package, and there is none without an amount", () => {
+  const text = (amount: string, index = 1) => {
+    const one = tr.pricing.packages[index];
+    if (!one) throw new Error("no package");
+    return calculatorText(amount, one, tr.pricing.terms, tr.pricing.calculator);
+  };
+  expect(text("130.800")).toBe("Yazdığınız tutarla, Geniş Ekip paketinin bir yılı KDV dahil 1 hastayla karşılanır.");
+  expect(text("30.000")).toBe("Yazdığınız tutarla, Geniş Ekip paketinin bir yılı KDV dahil 5 hastayla karşılanır.");
+  expect(text("30.000", 0)).toContain("Tek Klinik paketinin bir yılı KDV dahil 2 hastayla");
+  expect(text("100", 2)).toContain("2.868 hastayla");
+  expect(text("")).toBeNull();
+  expect(text("0")).toBeNull();
+});

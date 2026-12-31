@@ -28,6 +28,10 @@ export const privacy = {
       text: "Ana sayfadaki bekleme süresi ve işlem listesi açık sekmenizde tutulur, bize gönderilmez. Sayfayı kapatınca silinir.",
     },
     {
+      title: "Fiyat hesabı ve mesaj yardımcısı sizde kalır.",
+      text: "Yazdığınız tutar ve seçimleriniz açık sekmenizde tutulur, bize gönderilmez.",
+    },
+    {
       title: "Barındırma kaydı vardır.",
       text: "Site GitHub Pages üzerinde durur. GitHub, siteyi açanların IP adresini güvenlik amacıyla kaydeder.",
     },

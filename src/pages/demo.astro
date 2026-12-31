@@ -12,7 +12,7 @@ const { call, facts, heading, lead, message, meta, phoneTitle } = copy.demo;
 <Page meta={meta} locale={defaultLocale} name={copy.site.pages.demo}>
   <Heading as="h1" parts={heading} />
   <p>{lead}</p>
-  <Contact copy={contact} />
+  <Contact copy={contact} message="demo" />
   <section>
     <h2>{call.heading}</h2>
     <ol>
@@ -27,7 +27,7 @@ const { call, facts, heading, lead, message, meta, phoneTitle } = copy.demo;
   <section>
     <h2>{message.heading}</h2>
     <blockquote>
-      <p>{contact.whatsappText}</p>
+      <p>{contact.messages.demo}</p>
     </blockquote>
     <p>{message.text}</p>
     <dl>

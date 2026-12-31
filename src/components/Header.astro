@@ -21,7 +21,7 @@ const { name, homeLink, menu } = copy.site;
     {menu.open}
   </button>
   <nav id="menu" aria-label={menu.label}>
-    <PageLinks pages={menuPages(copy)} copy={copy} />
+    <PageLinks pages={menuPages} copy={copy} />
     <div class="contact">
       <Contact copy={copy.contact} />
     </div>

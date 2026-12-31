@@ -1,27 +1,31 @@
-import { fill } from "./text.ts";
-
-/** What the visitor has chosen. All parts are optional. */
-export interface MessageDetails {
-  packageName?: string;
-  clinicType?: string;
-  teamSize?: string;
-  bestTime?: string;
+interface Question {
+  question: string;
+  /** The label stands on the button, the sentence goes into the message. */
+  answers: readonly { label: string; sentence: string }[];
 }
 
-/** Keeps the lines in this order, whatever the order of the answers. */
-const order = ["packageName", "clinicType", "teamSize", "bestTime"] as const;
+/** The chosen answers by position, null while nothing is chosen. */
+export interface HelperChoices {
+  who: number | null;
+  wish: number | null;
+}
 
-/** The base text, then one line for each given detail. */
+function sentenceOf({ answers }: Question, choice: number | null): string | null {
+  if (choice === null) return null;
+  const answer = answers[choice];
+  if (!answer) throw new Error(`There is no answer ${choice}`);
+  return answer.sentence;
+}
+
+/** One message from two choices. The first sentence greets, so the general message takes its place when it is missing. */
 export function composeMessage(
-  base: string,
-  details: MessageDetails,
-  copy: Record<(typeof order)[number], string>,
+  choices: HelperChoices,
+  copy: { who: Question; wish: Question },
+  general: string,
 ): string {
-  const lines = order.flatMap((key) => {
-    const value = details[key]?.trim();
-    return value ? [fill(copy[key], { value })] : [];
-  });
-  return [base, ...lines].join("\n");
+  const wish = sentenceOf(copy.wish, choices.wish);
+  const opening = sentenceOf(copy.who, choices.who) ?? general;
+  return wish === null ? opening : `${opening} ${wish}`;
 }
 
 export const whatsappLink = (phone: string, text: string): string =>

@@ -3,11 +3,13 @@ import Contact from "@/components/Contact.astro";
 import Film from "@/components/Film.astro";
 import { filmFootage, filmPosters } from "@/components/film-files.ts";
 import Heading from "@/components/Heading.astro";
+import Packages from "@/components/Packages.astro";
 import { homeFilm } from "@/content/film.ts";
 import { copyFor, defaultLocale } from "@/content/index.ts";
 import Page from "@/layouts/Page.astro";
 
-const { contact, film, home } = copyFor(defaultLocale);
+const copy = copyFor(defaultLocale);
+const { contact, film, home } = copy;
 const footage = homeFilm?.footage ? filmFootage(homeFilm.name, homeFilm.footage) : null;
 ---
 
@@ -15,5 +17,11 @@ const footage = homeFilm?.footage ? filmFootage(homeFilm.name, homeFilm.footage)
   <Heading as="h1" parts={home.room.heading} />
   <p>{home.room.lead}</p>
   <Contact copy={contact} />
+  <a class="target" href="#paketler">
+    {contact.seePrices}
+  </a>
   {homeFilm && <Film posters={filmPosters(homeFilm.name)} copy={film} footage={footage} />}
+  <section id="paketler">
+    <Packages copy={copy} level={2} />
+  </section>
 </Page>
