@@ -693,12 +693,13 @@
 }
 /*
  * The sentence stays left of the second chair foot: three lines where there is room, five beside a foot that is near,
- * and from 2000px on three lines below it.
+ * and from 2000px on three lines below it. Where a system rounds the letters to
+ * whole pixels a line is up to 5px narrower, so the two widths for three lines leave room on both sides.
  */
 @media (min-width: 1280px) and (max-width: 1439px) and (max-height: 999px) and (min-aspect-ratio: 1/1),
   (min-width: 1530px) and (max-height: 1079px) and (min-aspect-ratio: 5/3) {
   .pg-price .pg-copy p {
-    max-width: 340px;
+    max-width: 330px;
   }
 }
 @media (min-width: 1280px) and (max-width: 1365px) and (min-aspect-ratio: 5/3) {
@@ -706,7 +707,7 @@
     --say: 72px;
   }
   .pg-price .pg-copy p {
-    max-width: 322px;
+    max-width: 312px;
     font-size: 16px;
   }
 }
