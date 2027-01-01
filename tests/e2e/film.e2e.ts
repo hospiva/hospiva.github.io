@@ -183,6 +183,44 @@ test.describe("with footage", () => {
     expect(await frames()).toBe(before);
   });
 
+  test("the film asks for one frame at a time, however often it starts again", async ({ page }) => {
+    await page.addInitScript(() => {
+      const counter = window as Window & { most?: number };
+      const ask = window.requestAnimationFrame.bind(window);
+      const stop = window.cancelAnimationFrame.bind(window);
+      const waiting = new Set<number>();
+      counter.most = 0;
+      window.requestAnimationFrame = (callback) => {
+        const id = ask((time) => {
+          waiting.delete(id);
+          callback(time);
+        });
+        waiting.add(id);
+        counter.most = Math.max(counter.most ?? 0, waiting.size);
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => {
+        waiting.delete(id);
+        stop(id);
+      };
+    });
+    await page.goto("/");
+    await show(page);
+    await expect(film(page)).toHaveClass(/live/);
+    const most = await video(page).evaluate(async (element: HTMLVideoElement) => {
+      const counter = window as Window & { most?: number };
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      counter.most = 0;
+      for (let turn = 0; turn < 10; turn++) {
+        element.pause();
+        await element.play();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return counter.most;
+    });
+    expect(most).toBe(1);
+  });
+
   test("the film stops off the screen and stays stopped when the visitor paused it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");

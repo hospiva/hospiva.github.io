@@ -93,15 +93,21 @@ export function startFilm(film: HTMLElement): void {
     film.style.setProperty("--fade", String(view.words));
     film.classList.toggle("ended", view.ended);
   };
+  // One pending frame at a time: every start and every seek would otherwise add a loop of its own.
+  let pending = 0;
+  const followNext = () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(follow);
+  };
   const follow = () => {
     drawCaption();
     drawLight();
-    if (!video.paused) requestAnimationFrame(follow);
+    if (!video.paused) followNext();
   };
 
   video.addEventListener("playing", () => {
     film.classList.add("live");
-    requestAnimationFrame(follow);
+    followNext();
   });
   for (const type of ["play", "pause", "volumechange"]) video.addEventListener(type, drawButtons);
   video.addEventListener("seeked", follow);
