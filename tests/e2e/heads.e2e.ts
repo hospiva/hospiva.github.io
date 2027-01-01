@@ -113,6 +113,13 @@ test("the labels of the home page are over their seats or out of the window, nev
 });
 
 test("the phone button of the first screen stays left of the light from the door", async ({ page }) => {
-  await open(page, "/", 1280, 720);
-  expect(await faintWords(page, page.locator(".hero-act a[href^='tel:']"), 4.5)).toEqual({});
+  for (const [width, height] of [
+    [1280, 672],
+    [1284, 676],
+    [1280, 720],
+  ] as const) {
+    await open(page, "/", width, height);
+    const call = page.locator(".hero-act a[href^='tel:']");
+    expect.soft(await faintWords(page, call, 4.5), `${width}x${height}`).toEqual({});
+  }
 });
