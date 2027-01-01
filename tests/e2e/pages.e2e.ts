@@ -159,7 +159,7 @@ for (const [route, part, columns] of [
   ["/", ".pack", ".pack-size, .pack-work"],
   ["/fiyatlar/", ".board", ".col"],
 ] as const)
-  test(`the prices of ${route} leave a gap before the column beside them`, async ({ page }) => {
+  test(`the prices of ${route} stay on one line and leave a gap before the column beside them`, async ({ page }) => {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     for (const width of [900, 1024, 1280, 1440, 1536, 1680, 1920, 2560]) {
@@ -191,7 +191,10 @@ for (const [route, part, columns] of [
                   .filter((line) => line.left > left && line.top < bottom && line.bottom > top)
                   .map((line) => Math.round(line.left - right));
                 const gap = Math.min(...gaps);
-                return gap < 16 ? [`${price.textContent} ends ${gap}px before the next column`] : [];
+                return [
+                  ...(new Set(own.map((line) => Math.round(line.top))).size > 1 ? [`${price.textContent} breaks`] : []),
+                  ...(gap < 16 ? [`${price.textContent} ends ${gap}px before the next column`] : []),
+                ];
               });
           }),
         columns,
