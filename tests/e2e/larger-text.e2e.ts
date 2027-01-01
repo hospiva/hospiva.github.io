@@ -180,3 +180,29 @@ test("a style of the visitor for the spacing or the size of every text is not ta
   }
   await context.close();
 });
+
+test("a row of choices keeps every choice inside when a phone enlarges the text", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const route of siteRoutes) {
+    await page.goto(route);
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      for (const scale of [1.3, 1.5]) {
+        await enlarge(page, scale);
+        const beyond = await page
+          .locator(".seg")
+          .evaluateAll((rows) =>
+            rows.map((row) =>
+              Math.max(
+                0,
+                ...[...row.children].map((choice) =>
+                  Math.round(choice.getBoundingClientRect().right - row.getBoundingClientRect().right),
+                ),
+              ),
+            ),
+          );
+        expect.soft(beyond, `${route} at ${width}px with ${scale}`).toEqual(beyond.map(() => 0));
+      }
+    }
+  }
+});
