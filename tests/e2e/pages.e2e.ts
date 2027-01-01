@@ -82,31 +82,50 @@ test("the pages also fit when a phone enlarges them", async ({ page }) => {
   }
 });
 
+/** Makes every letter larger, as the text size of a browser does. */
+const enlarge = (page: Page, scale: number) =>
+  page.evaluate(async (by) => {
+    await document.fonts.ready;
+    const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
+    const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+    for (const [index, node] of nodes.entries())
+      node.style?.setProperty("font-size", `${by * (sizes[index] ?? 0)}px`, "important");
+  }, scale);
+
+/** The texts in this part of the page that leave the window. */
+const cutTexts = (page: Page, within: string) =>
+  page.locator(within).evaluateAll((parts) =>
+    parts.flatMap((part) => {
+      const found: string[] = [];
+      const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
+        if (right > innerWidth) found.push(`${walker.currentNode.textContent?.trim()} ends at ${Math.round(right)}px`);
+      }
+      return found;
+    }),
+  );
+
 // Larger text alone is not the same as a smaller window: the rules for small windows do not help it.
 for (const route of ["/gizlilik/uygulama/", "/veri-silme/"])
   for (const width of [320, 390])
     test(`${route} at ${width}px keeps its text in the window with text of 200 percent`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(route);
-      const cut = await page.evaluate(async () => {
-        await document.fonts.ready;
-        const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
-        const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-        for (const [index, node] of nodes.entries())
-          node.style?.setProperty("font-size", `${2 * (sizes[index] ?? 0)}px`, "important");
-        const found: string[] = [];
-        const walker = document.createTreeWalker(document.querySelector("main") ?? document.body, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const range = document.createRange();
-          range.selectNodeContents(walker.currentNode);
-          const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
-          if (right > innerWidth)
-            found.push(`${walker.currentNode.textContent?.trim()} ends at ${Math.round(right)}px`);
-        }
-        return found;
-      });
-      expect(cut).toEqual([]);
+      await enlarge(page, 2);
+      expect(await cutTexts(page, "main")).toEqual([]);
     });
+
+test("the prices of the home page stay in the window of a phone with larger text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const scale of [1.1, 1.25, 1.5]) {
+    await page.goto("/");
+    await enlarge(page, scale);
+    expect.soft(await cutTexts(page, ".packs"), `${Math.round(100 * scale)} percent`).toEqual([]);
+  }
+});
 
 test("a mail address that stands alone is large enough for a finger", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
