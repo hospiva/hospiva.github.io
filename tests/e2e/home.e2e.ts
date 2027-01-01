@@ -229,18 +229,29 @@ for (const balanced of [true, false])
       ).toMatch(/^wrap/);
     // Without balanced lines the narrowest window leaves less room than this, no tablet is that small.
     const sizes = balanced ? [[900, 600] as const, ...closing] : closing;
-    for (const [waited, wait, windows] of [
-      ["0 dk", "00", sizes],
-      ["12 dk", "12:06", sizes],
+    for (const [waited, wait, least, windows] of [
+      ["0 dk", "00", 16, sizes],
+      ["12 dk", "12:06", 16, sizes],
       [
         "1 sa 5 dk",
         "53:00",
+        16,
         [
           [900, 600],
           [932, 430],
           [1024, 690],
           [1080, 715],
           [1280, 768],
+        ],
+      ],
+      // Two digits make the time wider, so less room is left.
+      [
+        "1 sa 48 dk",
+        "43:00",
+        4,
+        [
+          [1001, 600],
+          [1024, 701],
         ],
       ],
     ] as const) {
@@ -262,7 +273,7 @@ for (const balanced of [true, false])
           );
           return { gap: Math.round(Math.min(...gaps)), rows: text.length };
         });
-        expect.soft(gap, `${width}x${height}, ${waited}: gap`).toBeGreaterThanOrEqual(16);
+        expect.soft(gap, `${width}x${height}, ${waited}: gap`).toBeGreaterThanOrEqual(least);
         // A third line would stand on the chairs.
         expect.soft(rows, `${width}x${height}, ${waited}: lines`).toBe(2);
       }

@@ -142,7 +142,7 @@
     font-size: 26px;
   }
 }
-@media (min-width: 900px) and (max-width: 1000px) and (min-aspect-ratio: 5/4) {
+@media (min-width: 900px) and (max-width: 1060px) and (min-aspect-ratio: 5/4) {
   .hours .dawn-copy p {
     font-size: 17px;
   }
