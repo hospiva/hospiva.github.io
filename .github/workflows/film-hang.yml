@@ -21,18 +21,6 @@ jobs:
           - { name: suite-4, run: "bun run test:e2e" }
           - { name: suite-5, run: "bun run test:e2e" }
           - { name: suite-6, run: "bun run test:e2e" }
-          - { name: film-1, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-2, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-3, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-4, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-5, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-6, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-7, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-8, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-9, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: film-10, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
-          - { name: break-1, break: true, run: "bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 5" }
-          - { name: break-2, break: true, run: "bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 5" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,14 +46,14 @@ jobs:
       - run: |
           uname -a
           mkdir -p /tmp/cores; if [ "$RUNNER_OS" = Linux ]; then sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p; fi
-          if [ -d debug ]; then bash debug/bare.sh "$VARIANT"; fi
+          ls dist/*.html
           if [ "$VARIANT" = page-direct ]; then sed -i 's/ data-film=/ data-nofilm=/' dist/index.html; fi
           if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
           VARIANT: ${{ matrix.film || matrix.name }}
       - run: |
           cat > /tmp/watch.sh <<'W'
-          for i in $(seq 120); do
+          for i in $(seq 400); do
             for p in $(pgrep WPEWebProcess); do echo "WEBPROCESS $(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep WEBKIT_GST || echo without)"; done
             sleep 0.5
           done | sort | uniq -c > /tmp/env.txt
