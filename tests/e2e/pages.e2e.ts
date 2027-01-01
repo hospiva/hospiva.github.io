@@ -82,36 +82,82 @@ test("the pages also fit when a phone enlarges them", async ({ page }) => {
   }
 });
 
+/** Makes every letter larger, as the text size of a browser does. */
+const enlarge = (page: Page, scale: number) =>
+  page.evaluate(async (by) => {
+    await document.fonts.ready;
+    const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
+    const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+    for (const [index, node] of nodes.entries())
+      node.style?.setProperty("font-size", `${by * (sizes[index] ?? 0)}px`, "important");
+  }, scale);
+
+/** The texts in this part of the page that leave the window. */
+const cutTexts = (page: Page, within: string) =>
+  page.locator(within).evaluateAll((parts) =>
+    parts.flatMap((part) => {
+      const found: string[] = [];
+      const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
+        if (right > innerWidth) found.push(`${walker.currentNode.textContent?.trim()} ends at ${Math.round(right)}px`);
+      }
+      return found;
+    }),
+  );
+
 // Larger text alone is not the same as a smaller window: the rules for small windows do not help it.
 for (const route of ["/gizlilik/uygulama/", "/veri-silme/"])
   for (const width of [320, 390])
     test(`${route} at ${width}px keeps its text in the window with text of 200 percent`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(route);
-      const cut = await page.evaluate(async () => {
-        await document.fonts.ready;
-        const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
-        const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-        for (const [index, node] of nodes.entries())
-          node.style?.setProperty("font-size", `${2 * (sizes[index] ?? 0)}px`, "important");
-        const found: string[] = [];
-        const walker = document.createTreeWalker(document.querySelector("main") ?? document.body, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const range = document.createRange();
-          range.selectNodeContents(walker.currentNode);
-          const right = Math.max(...[...range.getClientRects()].map((box) => box.right));
-          if (right > innerWidth)
-            found.push(`${walker.currentNode.textContent?.trim()} ends at ${Math.round(right)}px`);
-        }
-        return found;
-      });
-      expect(cut).toEqual([]);
+      await enlarge(page, 2);
+      expect(await cutTexts(page, "main")).toEqual([]);
     });
+
+test("the prices of the home page stay in the window of a phone with larger text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const scale of [1.1, 1.25, 1.5]) {
+    await page.goto("/");
+    await enlarge(page, scale);
+    expect.soft(await cutTexts(page, ".packs"), `${Math.round(100 * scale)} percent`).toEqual([]);
+  }
+});
 
 test("a mail address that stands alone is large enough for a finger", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/gizlilik/uygulama/");
-  const links = await page.locator(".row-text > p > a[href^='mailto:']:only-child").all();
+  const links = await page.locator(".row-text > p > :only-child > a[href^='mailto:']").all();
   expect(links).toHaveLength(2);
   for (const link of links) expect.soft((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+test("a full stop stays on the line of the link before it, with larger text too", async ({ page }) => {
+  for (const route of ["/gizlilik/uygulama/", "/veri-silme/"])
+    for (const scale of [1, 1.25, 1.5, 2]) {
+      await page.goto(route);
+      await enlarge(page, scale);
+      for (const width of [320, 332, 360, 390, 400, 415, 430]) {
+        await page.setViewportSize({ width, height: 844 });
+        const together = await page.locator("main :is(p, li) a").evaluateAll((links) =>
+          links.flatMap((link) => {
+            const next = link.nextSibling;
+            const at = next?.textContent?.search(/\S/) ?? -1;
+            if (!next || !/^[.,;:!?)]/.test(next.textContent?.slice(at) ?? "")) return [];
+            const range = document.createRange();
+            range.setStart(next, at);
+            range.setEnd(next, at + 1);
+            const sign = range.getBoundingClientRect();
+            range.selectNodeContents(link);
+            const line = [...range.getClientRects()].at(-1);
+            return [!!line && sign.top < line.bottom && sign.left >= line.right - 1];
+          }),
+        );
+        // Each of the two pages has one such link.
+        expect.soft(together, `${route} at ${width}px and ${100 * scale} percent`).toEqual([true]);
+      }
+    }
 });

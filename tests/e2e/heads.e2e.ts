@@ -14,17 +14,26 @@ async function open(page: Page, route: string, width: number, height: number): P
   });
 }
 
+const fontSize = (page: Page, selector: string): Promise<number> =>
+  page.locator(selector).evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+
 test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
 
 for (const [width, height] of [
+  [900, 600],
+  [920, 880],
+  [1200, 700],
   [1280, 577],
   [1280, 648],
+  [1280, 720],
+  [1280, 800],
   [1366, 625],
   [1366, 657],
   [1536, 703],
   [1536, 730],
   [1600, 775],
   [1920, 945],
+  [2048, 1002],
 ] as const)
   test(`/fiyatlar/ at ${width}x${height}: the headline stays on the wall and the sentence on the floor`, async ({
     page,
@@ -75,11 +84,20 @@ test("/demo/ on a phone lying on its side: the phone button can be read and both
   }
 });
 
+test("the headline of /fiyatlar/ keeps its size in a low window, where it only moves up", async ({ page }) => {
+  await open(page, "/fiyatlar/", 1366, 625);
+  expect(await fontSize(page, ".pg-price h1")).toBeGreaterThanOrEqual(100);
+});
+
 test("the headline of the home page stays readable in a small, nearly square window", async ({ page }) => {
   await open(page, "/", 393, 400);
-  const size = await page.locator("#h-salon").evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-  expect(size).toBeGreaterThanOrEqual(28);
+  expect(await fontSize(page, "#h-salon")).toBeGreaterThanOrEqual(28);
   for (const label of await page.locator(".waiting li").all()) await expect(label).not.toBeInViewport();
+});
+
+test("the headline of the home page gets the room of the sentence in a low, narrow window", async ({ page }) => {
+  await open(page, "/", 390, 525);
+  expect(await fontSize(page, "#h-salon")).toBeGreaterThanOrEqual(28);
 });
 
 test("the labels of the home page are over their seats or out of the window, never half of both", async ({ page }) => {
@@ -113,6 +131,13 @@ test("the labels of the home page are over their seats or out of the window, nev
 });
 
 test("the phone button of the first screen stays left of the light from the door", async ({ page }) => {
-  await open(page, "/", 1280, 720);
-  expect(await faintWords(page, page.locator(".hero-act a[href^='tel:']"), 4.5)).toEqual({});
+  for (const [width, height] of [
+    [1280, 672],
+    [1284, 676],
+    [1280, 720],
+  ] as const) {
+    await open(page, "/", width, height);
+    const call = page.locator(".hero-act a[href^='tel:']");
+    expect.soft(await faintWords(page, call, 4.5), `${width}x${height}`).toEqual({});
+  }
 });

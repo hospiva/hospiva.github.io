@@ -8,6 +8,18 @@ interface Props {
 }
 
 const { text, links } = Astro.props;
+const parts = splitAtPlaces(text, links);
+/** The signs at the start of a text, such as the full stop after a link. */
+const signs = (part?: string | object) => (typeof part === "string" ? (/^[.,;:!?)]+/.exec(part)?.[0] ?? "") : "");
 ---
 
-{splitAtPlaces(text, links).map((part) => (typeof part === "string" ? part : <a href={part.href}>{part.text}</a>))}
+{parts.map((part, index) =>
+  typeof part === "string" ? (
+    part.slice(signs(part).length)
+  ) : (
+    <span class="linked">
+      <a href={part.href}>{part.text}</a>
+      {signs(parts[index + 1])}
+    </span>
+  ),
+)}

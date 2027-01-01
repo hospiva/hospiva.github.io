@@ -26,8 +26,24 @@ const show = (page: Page) =>
   film(page)
     .locator(".film-frame")
     .evaluate((frame) => frame.scrollIntoView({ block: "center", behavior: "instant" }));
-const seek = (page: Page, time: number) =>
-  video(page).evaluate((element: HTMLVideoElement, to) => void (element.currentTime = to), time);
+/**
+ * WebKit on Linux can lose a seek that follows a pause at once: "seeked" arrives, but the clock stays where it was.
+ * Only then the film is asked again, and a clock that never arrives fails the test with the times it showed.
+ */
+const seek = async (page: Page, time: number) => {
+  const clocks = await video(page).evaluate(async (element: HTMLVideoElement, to) => {
+    const shown: number[] = [];
+    for (let turn = 0; turn < 3; turn++) {
+      const done = new Promise((resolve) => element.addEventListener("seeked", resolve, { once: true }));
+      element.currentTime = to;
+      await done;
+      shown.push(element.currentTime);
+      if (Math.abs(element.currentTime - to) < 0.05) break;
+    }
+    return shown;
+  }, time);
+  expect(clocks.at(-1), `a seek to ${time}, the clock showed ${clocks.join(", ")}`).toBeCloseTo(time, 1);
+};
 
 test("the poster keeps its line, and the text of the film stands below it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

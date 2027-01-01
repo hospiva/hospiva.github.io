@@ -6,7 +6,7 @@ interface Props {
   /** The net monthly amount and the gross one. */
   monthly: string;
   gross: string;
-  /** Keeps the unit and the month on one line at every width. */
+  /** Keeps the number, and the unit with the month, on one line at every width and text size. */
   oneLine?: boolean;
 }
 
@@ -14,7 +14,7 @@ const { copy, monthly, gross, oneLine = false } = Astro.props;
 ---
 
 <p class="amount">
-  <b>{monthly}</b>{" "}
+  <b set:html={oneLine ? monthly : monthly.replace(".", ".<wbr>")} />{" "}
   <span>
     {copy.unit} {oneLine ? copy.perMonth : <i>{copy.perMonth}</i>}
   </span>
