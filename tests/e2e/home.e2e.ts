@@ -101,7 +101,7 @@ test("the offer writes itself, and any touch leaves the finished plan", async ({
   });
   await expect(total).toHaveText("0 €");
   await expect(total).toHaveText("1.000 €");
-  await page.locator("#teklif .corner").first().dispatchEvent("pointerdown");
+  for (const type of ["pointerdown", "pointerup"]) await page.locator("#teklif .corner").first().dispatchEvent(type);
   await expect(total).toHaveText("1.800 €");
 });
 

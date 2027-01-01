@@ -69,8 +69,8 @@ test("while the offer writes itself a tap counts and nothing is announced", asyn
     await expect(offer.locator(live)).toHaveAttribute("aria-live", "off");
   await remove.hover();
   await page.mouse.down();
-  // Without the press the lines would be drawn anew now.
-  await page.clock.runFor(900);
+  // Without the press the lines would be drawn anew now. A slow finger rests longer than a second.
+  await page.clock.runFor(1500);
   await page.mouse.up();
   await expect(remove).toHaveCount(2);
   await expect(offer.getByRole("button", { name: "İmplant satırını kaldır" })).toHaveCount(0);

@@ -178,12 +178,12 @@ export function startOffer(panel: HTMLElement): void {
     };
     // A screen reader hears what the visitor does, not what the plan writes by itself.
     for (const node of spoken) node.setAttribute("aria-live", "off");
-    // The lines stay in place between the press and the click, otherwise the click would find nothing.
+    // The lines stay in place between the press and the click, however long the press takes, otherwise the click would
+    // find nothing. Also the window can end a press, for example when it loses the focus.
     let held = false;
     const hold = () => {
       held = true;
       clearTimeout(timer);
-      if (state !== "over") timer = window.setTimeout(finish, 1000);
       speak();
     };
     const release = () => {
@@ -192,7 +192,8 @@ export function startOffer(panel: HTMLElement): void {
       timer = window.setTimeout(finish, 300);
     };
     for (const type of ["pointerdown", "keydown"]) panel.addEventListener(type, hold, { capture: true });
-    for (const type of ["pointerup", "pointercancel", "keyup"]) window.addEventListener(type, release);
+    for (const type of ["pointerup", "pointercancel", "keyup", "contextmenu", "blur"])
+      window.addEventListener(type, release);
     panel.addEventListener("click", finish, { capture: true });
     whenSeen(panel, { rootMargin: "50% 0px" }, () => {
       if (state === "waiting") write(empty);
