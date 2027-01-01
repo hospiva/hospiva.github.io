@@ -15,22 +15,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: engine-alone-1, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: engine-alone-2, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: engine-alone-3, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: engine-alone-4, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: engine-mixed-1, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: engine-mixed-2, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: engine-mixed-3, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: engine-mixed-4, film: engine, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: pause-alone-1, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: pause-alone-2, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: pause-alone-3, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: pause-alone-4, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
-          - { name: pause-mixed-1, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: pause-mixed-2, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: pause-mixed-3, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
-          - { name: pause-mixed-4, film: pause, run: "python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 25" }
+          - { name: bare-1, film: bare, run: "bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: bare-2, film: bare, run: "bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: bare-300-1, film: bare, run: "GAP=300-360 bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: bare-300-2, film: bare, run: "GAP=300-360 bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: bare-1000, film: bare, run: "GAP=1000-1060 bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: mac-1, film: bare, os: macos-15, run: "bunx playwright test -c debug/hang.config.ts seek --project webkit --repeat-each 300" }
+          - { name: settle-1, film: pause, run: "SETTLE=300 python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: settle-2, film: pause, run: "SETTLE=300 python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: settle-3, film: pause, run: "SETTLE=300 python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: settle-4, film: pause, run: "SETTLE=300 python3 debug/log.py; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: plain-1, film: pause, run: "python3 debug/log.py; sed -i 's/, launchOptions: { env: webkitEnv }//' playwright.config.ts; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: plain-2, film: pause, run: "python3 debug/log.py; sed -i 's/, launchOptions: { env: webkitEnv }//' playwright.config.ts; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: plain-3, film: pause, run: "python3 debug/log.py; sed -i 's/, launchOptions: { env: webkitEnv }//' playwright.config.ts; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
+          - { name: plain-4, film: pause, run: "python3 debug/log.py; sed -i 's/, launchOptions: { env: webkitEnv }//' playwright.config.ts; bunx playwright test tests/e2e/film.e2e.ts --project webkit -g captions --repeat-each 100" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,7 +54,7 @@ jobs:
       - run: |
           uname -a
           mkdir -p /tmp/cores; if [ "$RUNNER_OS" = Linux ]; then sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p; fi
-          ls dist/*.html
+          if [ "$VARIANT" = bare ]; then bash debug/bare.sh bare; fi
           if [ "$VARIANT" = page-direct ]; then sed -i 's/ data-film=/ data-nofilm=/' dist/index.html; fi
           if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
