@@ -28,3 +28,5 @@ const measure = () => {
 };
 measure();
 new ResizeObserver(measure).observe(letter);
+// Some apps enlarge only what stands in the body.
+document.addEventListener("DOMContentLoaded", () => document.body.append(letter));

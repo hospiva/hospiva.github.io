@@ -134,3 +134,17 @@ test("nothing moves after the first paint of a phone with larger text", async ({
     await context.close();
   }
 });
+
+test("the page also answers to an app that enlarges the texts of the body only", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium can enlarge the texts by itself");
+  const context = await browser.newContext({ isMobile: true, viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  const html = page.locator("html");
+  await page.goto("/");
+  await expect(html).not.toHaveClass(/larger/);
+  await page.evaluate(() => document.body.style.setProperty("text-size-adjust", "130%"));
+  await expect(html).toHaveClass(/larger/);
+  await page.evaluate(() => document.body.style.removeProperty("text-size-adjust"));
+  await expect(html).not.toHaveClass(/larger/);
+  await context.close();
+});
