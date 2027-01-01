@@ -15,7 +15,7 @@ export const enlarge = (page: Page, scale: number, spacing: "grows" | "stays" = 
       const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")].filter((node) => node.style);
       for (const node of nodes) for (const name of ["font-size", "letter-spacing"]) node.style.removeProperty(name);
       const probe = document.querySelector<HTMLElement>(".text-probe");
-      probe?.style.setProperty("font-size", `${seen ? by * 100 : 100}px`);
+      probe?.style.setProperty("font-size", `${seen ? by * 100 : 100}px`, "important");
       await frames();
       const others = nodes.filter((node) => node !== probe);
       const now = others.map((node) => {

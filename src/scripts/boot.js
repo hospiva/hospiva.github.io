@@ -17,8 +17,10 @@ const letter = document.createElement("span");
 letter.className = "text-probe";
 letter.textContent = "0";
 letter.setAttribute("aria-hidden", "true");
-// The style sheets are not there yet, and the line height makes the height the same in every font.
-letter.style.cssText = "position: absolute; top: 0; left: 0; visibility: hidden; font-size: 100px; line-height: 1";
+// The style sheets are not there yet, and the line height makes the height the same in every font. A style of the
+// visitor for every text, for example more line spacing, must not change the measure.
+letter.style.cssText =
+  "position: absolute; top: 0; left: 0; visibility: hidden; height: auto !important; padding: 0 !important; font-size: 100px !important; line-height: 1 !important";
 root.append(letter);
 const measure = () => {
   const grown = letter.getBoundingClientRect().height / 100;

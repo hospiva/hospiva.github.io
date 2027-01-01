@@ -148,3 +148,35 @@ test("the page also answers to an app that enlarges the texts of the body only",
   await expect(html).not.toHaveClass(/larger/);
   await context.close();
 });
+
+test("a style of the visitor for the spacing or the size of every text is not taken for larger letters", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
+    bypassCSP: true,
+    reducedMotion: "reduce",
+    viewport: { width: 360, height: 740 },
+  });
+  const page = await context.newPage();
+  const html = page.locator("html");
+  const sizes = () =>
+    page
+      .locator("h1, .waiting li *")
+      .evaluateAll((nodes) => nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize)));
+  const spacing = "line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important";
+  for (const style of [spacing, "font-size: 150% !important", "height: 150px !important", "padding: 9px !important"]) {
+    await page.goto("/");
+    const before = await sizes();
+    await page.addStyleTag({ content: `* { ${style} } p { margin-bottom: 2em !important }` });
+    await page.evaluate(async () => {
+      for (let count = 0; count < 3; count++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    await expect.soft(html, style).not.toHaveClass(/larger/);
+    if (!style.startsWith("font-size")) expect.soft(await sizes(), style).toEqual(before);
+    await enlarge(page, 1.3);
+    await expect.soft(html, `${style}, and the phone enlarges`).toHaveAttribute("style", /--grown: ?1\.300/);
+  }
+  await context.close();
+});
