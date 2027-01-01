@@ -15,9 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: sentence, run: "bunx playwright test tests/e2e/heads.e2e.ts --project chromium -g 'fiyatlar/ at 1280x800' --repeat-each 200" }
-          - { name: tap, run: "bunx playwright test tests/e2e/keyboard.e2e.ts --project chromium -g 'a tap counts' --repeat-each 200" }
-          - { name: picture, patch: true, run: "bunx playwright test tests/e2e/heads.e2e.ts --project chromium -g 'fiyatlar/ at 1280x800'" }
           - { name: suite-1, run: "bunx playwright test" }
           - { name: suite-2, run: "bunx playwright test" }
           - { name: suite-3, run: "bunx playwright test" }

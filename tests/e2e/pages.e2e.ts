@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./browser.ts";
+import { enlarge } from "./larger-text.ts";
 import { siteRoutes, widths } from "./routes.ts";
 
 const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
@@ -82,16 +83,6 @@ test("the pages also fit when a phone enlarges them", async ({ page }) => {
   }
 });
 
-/** Makes every letter larger, as the text size of a browser does. */
-const enlarge = (page: Page, scale: number) =>
-  page.evaluate(async (by) => {
-    await document.fonts.ready;
-    const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
-    const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-    for (const [index, node] of nodes.entries())
-      node.style?.setProperty("font-size", `${by * (sizes[index] ?? 0)}px`, "important");
-  }, scale);
-
 /** The texts in this part of the page that leave the window. */
 const cutTexts = (page: Page, within: string) =>
   page.locator(within).evaluateAll((parts) =>
@@ -159,7 +150,7 @@ for (const [route, part, columns] of [
   ["/", ".pack", ".pack-size, .pack-work"],
   ["/fiyatlar/", ".board", ".col"],
 ] as const)
-  test(`the prices of ${route} leave a gap before the column beside them`, async ({ page }) => {
+  test(`the prices of ${route} stay on one line and leave a gap before the column beside them`, async ({ page }) => {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     for (const width of [900, 1024, 1280, 1440, 1536, 1680, 1920, 2560]) {
@@ -191,7 +182,10 @@ for (const [route, part, columns] of [
                   .filter((line) => line.left > left && line.top < bottom && line.bottom > top)
                   .map((line) => Math.round(line.left - right));
                 const gap = Math.min(...gaps);
-                return gap < 16 ? [`${price.textContent} ends ${gap}px before the next column`] : [];
+                return [
+                  ...(new Set(own.map((line) => Math.round(line.top))).size > 1 ? [`${price.textContent} breaks`] : []),
+                  ...(gap < 16 ? [`${price.textContent} ends ${gap}px before the next column`] : []),
+                ];
               });
           }),
         columns,

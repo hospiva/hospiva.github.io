@@ -1,3 +1,4 @@
+import process from "node:process";
 import { expect, type Page, test } from "./browser.ts";
 
 const filmRequests = (page: Page) => {
@@ -28,20 +29,24 @@ const show = (page: Page) =>
     .evaluate((frame) => frame.scrollIntoView({ block: "center", behavior: "instant" }));
 /**
  * WebKit on Linux can lose a seek that follows a pause at once: "seeked" arrives, but the clock stays where it was.
- * Only then the film is asked again, and a clock that never arrives fails the test with the times it showed.
+ * Only there the film is asked again, and a clock that never arrives fails the test with the times it showed.
  */
 const seek = async (page: Page, time: number) => {
-  const clocks = await video(page).evaluate(async (element: HTMLVideoElement, to) => {
-    const shown: number[] = [];
-    for (let turn = 0; turn < 3; turn++) {
-      const done = new Promise((resolve) => element.addEventListener("seeked", resolve, { once: true }));
-      element.currentTime = to;
-      await done;
-      shown.push(element.currentTime);
-      if (Math.abs(element.currentTime - to) < 0.05) break;
-    }
-    return shown;
-  }, time);
+  const tries = process.platform === "linux" && page.context().browser()?.browserType().name() === "webkit" ? 3 : 1;
+  const clocks = await video(page).evaluate(
+    async (element: HTMLVideoElement, [to, turns]) => {
+      const shown: number[] = [];
+      for (let turn = 0; turn < turns; turn++) {
+        const done = new Promise((resolve) => element.addEventListener("seeked", resolve, { once: true }));
+        element.currentTime = to;
+        await done;
+        shown.push(element.currentTime);
+        if (Math.abs(element.currentTime - to) < 0.05) break;
+      }
+      return shown;
+    },
+    [time, tries] as const,
+  );
   expect(clocks.at(-1), `a seek to ${time}, the clock showed ${clocks.join(", ")}`).toBeCloseTo(time, 1);
 };
 
