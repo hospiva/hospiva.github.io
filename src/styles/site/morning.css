@@ -105,9 +105,45 @@
     margin-top: 22px;
   }
 }
-/* Here the first of the two lines would reach the time above the phone. Two even lines end before it. */
+/*
+ * Here the first of the two lines would reach the time above the phone, so two even lines end before it. The width does
+ * the same in browsers that do not know balanced lines: a little less, and the sentence takes a third line.
+ */
 @media (min-width: 900px) and (max-width: 1230px) and (min-aspect-ratio: 5/4) {
   .dawn-copy p {
+    max-width: 17.6em;
     text-wrap: balance;
+  }
+}
+/* Browsers that know balanced lines also avoid a short last line, and then the first one ends here by itself. */
+@media (min-width: 1231px) and (max-width: 1400px) and (min-aspect-ratio: 5/4) {
+  .dawn-copy p {
+    max-width: 22em;
+    text-wrap: wrap;
+  }
+}
+/* In a low window the second line would stand on the dark chairs. */
+@media (min-width: 900px) and (max-width: 1230px) and (max-height: 700px) and (min-aspect-ratio: 5/4) {
+  .dawn-copy {
+    top: calc(var(--bar) + 1.5vh);
+  }
+  .dawn-copy p {
+    margin-top: 12px;
+  }
+}
+/* After an hour the sentence is longer and the time above the phone is wider. */
+@media (min-width: 900px) and (max-width: 1400px) and (min-aspect-ratio: 5/4) {
+  .hours .dawn-copy p {
+    max-width: 17.6em;
+  }
+}
+@media (min-width: 900px) and (max-width: 1230px) and (min-aspect-ratio: 5/4) {
+  .hours .dawn-tag b {
+    font-size: 26px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1000px) and (min-aspect-ratio: 5/4) {
+  .hours .dawn-copy p {
+    font-size: 17px;
   }
 }
