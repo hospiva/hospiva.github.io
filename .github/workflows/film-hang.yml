@@ -15,20 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: old-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: new-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
-          - { name: old-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: new-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
-          - { name: all-old-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
-          - { name: all-new-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
-          - { name: all-old-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
-          - { name: all-new-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
-          - { name: all-old-3, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
-          - { name: all-new-3, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
-          - { name: live1, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
-          - { name: live2, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
-          - { name: bare-busy, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 300" }
-          - { name: mac, os: macos-26, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: old-trace-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace retain-on-failure" }
+          - { name: new-notrace-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: live3-1, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: old-trace-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace retain-on-failure" }
+          - { name: new-notrace-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: live3-2, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

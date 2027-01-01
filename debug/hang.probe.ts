@@ -107,20 +107,26 @@ test("film sequence", async ({ page }, info) => {
     await step("show 1", show);
     await step("plays 1", () => paused(page, false));
     // live1 waits until the film really runs before it goes away, live2 also before the click.
-    const runs = () => page.waitForFunction(() => {
+    // Five steps forward of the film clock, counted from now on.
+    const runs = () => page.evaluate(() => new Promise<void>((done) => {
       const video = document.querySelector("video");
-      const state = window as Window & { last?: number };
-      const now = video?.currentTime ?? 0;
-      const moved = now > (state.last ?? now);
-      state.last = now;
-      return moved && video?.paused === false;
-    }, undefined, { timeout: 60_000 });
+      let last = video?.currentTime ?? 0;
+      let steps = 0;
+      const look = () => {
+        const now = video?.currentTime ?? 0;
+        steps = now > last ? steps + 1 : now < last ? 0 : steps;
+        last = now;
+        if (steps >= 5 && video?.paused === false) done();
+        else setTimeout(look, 30);
+      };
+      look();
+    }));
     if (variant.startsWith("live")) await step("runs 1", runs);
     await step("away 1", away);
     await step("stands 1", () => paused(page, true));
     await step("show 2", show);
     await step("plays 2", () => paused(page, false));
-    if (variant === "live2") await step("runs 2", runs);
+    if (variant.startsWith("live3")) await step("runs 2", runs);
     await step("click", () => page.locator("#film").getByRole("button", { name: "Durdur", exact: true }).click({ timeout: 60_000 }));
     await step("away 2", away);
     await step("show 3", show);
