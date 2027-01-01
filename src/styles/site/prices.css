@@ -217,7 +217,7 @@
     font-size: 18px;
   }
   .amount b {
-    font-size: min(13.6vw, 212px);
+    font-size: min(13.6vw, 196px);
     line-height: 0.8;
   }
   .amount {
