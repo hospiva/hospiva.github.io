@@ -1,22 +1,11 @@
 /* The same as in site/larger-text.css for the pages behind the home page: labels and words that stand on a picture. */
-.larger .pg-head .tags b {
-  font-size: clamp(20px / var(--grown), 24px / var(--grown), 20px);
-}
-.larger .pg-head .tags span {
-  font-size: clamp(14px / var(--grown), 17px / var(--grown), 14px);
-}
-.larger .when {
-  font-size: calc(clamp(70px, 22vw, 120px) / var(--grown));
-}
-/* the offer as a sheet of paper keeps its form */
-.larger .doc {
-  font-size: calc(14px / var(--grown));
-}
-.larger .doc b {
-  font-size: calc(34px / var(--grown));
-}
-.larger .doc-sum strong {
-  font-size: calc(30px / var(--grown));
+@media (max-width: 639px) {
+  .larger .pg-head .tags b {
+    font-size: clamp(20px / var(--grown), 24px / var(--grown), 20px);
+  }
+  .larger .pg-head .tags span {
+    font-size: clamp(14px / var(--grown), 17px / var(--grown), 14px);
+  }
 }
 .larger .rec li {
   grid-template-columns: 1fr;

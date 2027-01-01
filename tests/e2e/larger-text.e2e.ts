@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "./browser.ts";
-import { enlarge, faults } from "./larger-text.ts";
+import { drawnSizes, enlarge, faults } from "./larger-text.ts";
 import { siteRoutes } from "./routes.ts";
 
 const phones = [
@@ -148,3 +148,90 @@ test("the page also answers to an app that enlarges the texts of the body only",
   await expect(html).not.toHaveClass(/larger/);
   await context.close();
 });
+
+test("a style of the visitor for the spacing or the size of every text is not taken for larger letters", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
+    bypassCSP: true,
+    reducedMotion: "reduce",
+    viewport: { width: 360, height: 740 },
+  });
+  const page = await context.newPage();
+  const html = page.locator("html");
+  const sizes = () =>
+    page
+      .locator("h1, .waiting li *")
+      .evaluateAll((nodes) => nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize)));
+  const spacing = "line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important";
+  for (const style of [spacing, "font-size: 150% !important", "height: 150px !important", "padding: 9px !important"]) {
+    await page.goto("/");
+    const before = await sizes();
+    await page.addStyleTag({ content: `* { ${style} } p { margin-bottom: 2em !important }` });
+    await page.evaluate(async () => {
+      for (let count = 0; count < 3; count++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    await expect.soft(html, style).not.toHaveClass(/larger/);
+    if (!style.startsWith("font-size")) expect.soft(await sizes(), style).toEqual(before);
+    await enlarge(page, 1.3);
+    await expect.soft(html, `${style}, and the phone enlarges`).toHaveAttribute("style", /--grown: ?1\.300/);
+  }
+  await context.close();
+});
+
+test("a row of choices keeps every choice inside when a phone enlarges the text", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const route of siteRoutes) {
+    await page.goto(route);
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 640 });
+      for (const scale of [1.3, 1.5]) {
+        await enlarge(page, scale);
+        const beyond = await page
+          .locator(".seg")
+          .evaluateAll((rows) =>
+            rows.map((row) =>
+              Math.max(
+                0,
+                ...[...row.children].map((choice) =>
+                  Math.round(choice.getBoundingClientRect().right - row.getBoundingClientRect().right),
+                ),
+              ),
+            ),
+          );
+        expect.soft(beyond, `${route} at ${width}px with ${scale}`).toEqual(beyond.map(() => 0));
+      }
+    }
+  }
+});
+
+for (const [width, height] of [
+  [360, 640],
+  [844, 390],
+  [820, 1180],
+  [1100, 480],
+  [1440, 900],
+] as const)
+  test(`no text becomes smaller when the letters are larger, ${width}x${height}`, async ({ page }) => {
+    // On a low phone the headline of the first screen gives a little of its size to the words around the seats.
+    const headline = width === 360 ? ".hero h1" : "";
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    for (const route of siteRoutes) {
+      await page.goto(route);
+      await enlarge(page, 1);
+      const normal = await drawnSizes(page, headline);
+      expect(normal.length, route).toBeGreaterThan(20);
+      for (const scale of [1.1, 1.3]) {
+        await enlarge(page, scale);
+        const larger = await drawnSizes(page, headline);
+        const smaller = normal.flatMap(({ text, size }, index) => {
+          const now = larger[index]!.size;
+          return now < size - 0.1 ? [`"${text}" from ${size} to ${now}`] : [];
+        });
+        expect.soft(smaller, `${route} with ${scale}`).toEqual([]);
+      }
+    }
+  });

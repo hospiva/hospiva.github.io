@@ -93,7 +93,7 @@ test("the role view plays once: the manager sees all three, then one light goes 
   await expect(room.locator(".unseen")).toContainText("Lukas");
 });
 
-for (const ending of ["pointerup", "contextmenu", "blur"])
+for (const ending of ["pointerup", "pointercancel", "keyup", "contextmenu", "blur"])
   test(`the offer writes itself, and any touch leaves the finished plan, also one that ends with ${ending}`, async ({
     page,
   }) => {

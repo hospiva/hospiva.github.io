@@ -15,10 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: suite-1, run: "bunx playwright test" }
-          - { name: suite-2, run: "bunx playwright test" }
-          - { name: suite-3, run: "bunx playwright test" }
-          - { name: suite-4, run: "bunx playwright test" }
+          - { name: larger-chromium, run: "bunx playwright test tests/e2e/larger-text.e2e.ts --project=chromium" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
