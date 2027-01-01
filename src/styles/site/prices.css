@@ -77,7 +77,7 @@
  */
 .packs .amount {
   flex-wrap: wrap;
-  margin-right: -12px;
+  margin-right: -14px;
 }
 .packs .amount b {
   white-space: normal;
