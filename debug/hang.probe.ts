@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../tests/e2e/browser.ts";
@@ -11,7 +10,12 @@ test("film sequence", async ({ page }, info) => {
   const log: string[] = [];
   const note = (text: string) => void log.push(`${String(Date.now() - t0).padStart(6)} ${text}`);
   page.on("console", (message) => note(`page    ${message.text()}`));
-  page.on("crash", () => note("CRASH"));
+  const keep = () => writeFileSync(info.outputPath("log.txt"), log.join("\n"));
+  page.on("crash", () => {
+    note("CRASH");
+    keep();
+    console.log(`CRASH in run ${info.repeatEachIndex}\n${log.slice(-60).join("\n")}`);
+  });
 
   await page.addInitScript((one) => {
     const say = (text: string) => console.log(`${Math.round(performance.now())} ${text}`);
@@ -62,15 +66,8 @@ test("film sequence", async ({ page }, info) => {
     if (first === late && !hung) {
       hung = true;
       note(`HANG    ${name}`);
-      try {
-        const out = execFileSync("bash", ["debug/dump.sh", String(process.pid)], { cwd: `${import.meta.dirname}/..`, maxBuffer: 1 << 28, timeout: 90_000 });
-        writeFileSync(info.outputPath("process.txt"), out);
-      } catch (error) {
-        note(`dump failed ${String(error).slice(0, 300)}`);
-      }
-      note("dump written");
-      const second = await Promise.race([work, new Promise((done) => setTimeout(() => done(late), 30_000))]);
-      note(second === late ? "still hung after 30 more seconds" : "came back by itself");
+      const second = await Promise.race([work, new Promise((done) => setTimeout(() => done(late), 3_000))]);
+      note(second === late ? "still hung after 3 more seconds" : "came back by itself");
       writeFileSync(info.outputPath("log.txt"), log.join("\n"));
       console.log(`HANG in run ${info.repeatEachIndex}, ${name}\n${log.slice(-60).join("\n")}`);
       throw new Error(`hung in ${name}`);
@@ -83,6 +80,8 @@ test("film sequence", async ({ page }, info) => {
   const paused = (page: Page, value: boolean) => expect(page.locator("video").first()).toHaveJSProperty("paused", value, { timeout: 60_000 });
   await page.setViewportSize({ width: 1440, height: 900 });
   await step("open", () => page.goto(bare ? "/bare.html" : "/"));
+  // Gaps in milliseconds between the calls, another set in every run.
+  const gap = (turn: number) => (variant === "bare-gaps" ? ((info.repeatEachIndex + 1) * [37, 89, 53][turn]!) % 400 : 0);
   if (bare) {
     const call = (name: "play" | "pause") => page.evaluate((name) => void document.querySelector("video")?.[name]()?.catch(() => {}), name);
     await step("play 1", () => page.evaluate(() => {
@@ -93,10 +92,13 @@ test("film sequence", async ({ page }, info) => {
       void video.play().catch(() => {});
     }));
     await step("plays 1", () => paused(page, false));
+    await step(`gap ${gap(0)}`, () => page.waitForTimeout(gap(0)));
     await step("pause 1", () => call("pause"));
     await step("stands 1", () => paused(page, true));
+    await step(`gap ${gap(1)}`, () => page.waitForTimeout(gap(1)));
     await step("play 2", () => call("play"));
     await step("plays 2", () => paused(page, false));
+    await step(`gap ${gap(2)}`, () => page.waitForTimeout(gap(2)));
     await step("click", () => page.getByRole("button").click());
     await step("stands 2", () => paused(page, true));
   } else {

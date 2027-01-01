@@ -15,17 +15,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: alone, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 60" }
-          - { name: neighbours, run: "bunx playwright test film --project webkit --repeat-each 12" }
-          - { name: page, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 100" }
-          - { name: one, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 100" }
-          - { name: bare, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
-          - { name: bare-h264, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
+          - { name: old-1, ref: 7bdd323, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: old-2, ref: 7bdd323, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: new-1, ref: 7c74157, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
+          - { name: new-2, ref: 7c74157, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
+          - { name: page, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
+          - { name: page-h264, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
+          - { name: bare-gaps, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 300" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ matrix.ref || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
@@ -36,12 +39,22 @@ jobs:
       - run: bun run build
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: sudo apt-get install -y gdb
-      - run: nproc; free -m; bash debug/bare.sh "$VARIANT"
+      - run: |
+          nproc; cat /proc/sys/kernel/core_pattern; dpkg -l | grep -i gstreamer | awk '{print $2, $3}'
+          mkdir -p /tmp/cores; sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p
+          if [ -d debug ]; then bash debug/bare.sh "$VARIANT"; fi
+          if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
           VARIANT: ${{ matrix.name }}
-      - run: ${{ matrix.run }}
+      - run: ulimit -c unlimited; ${{ matrix.run }} 2> /tmp/stderr.txt
         env:
           VARIANT: ${{ matrix.name }}
+          DEBUG: pw:browser
+      - if: always()
+        run: |
+          ls /tmp/cores | wc -l
+          grep -aE "\[err\]" /tmp/stderr.txt | sed 's/^[^[]*//; s/[0-9]\{3,\}/N/g' | sort | uniq -c | sort -rn | head -40
+          if [ -f debug/cores.sh ]; then bash debug/cores.sh; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
