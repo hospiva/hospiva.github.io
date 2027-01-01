@@ -127,6 +127,51 @@ test("the prices of the home page stay in the window of a phone with larger text
   }
 });
 
+for (const [route, part, columns] of [
+  ["/", ".pack", ".pack-size, .pack-work"],
+  ["/fiyatlar/", ".board", ".col"],
+] as const)
+  test(`the prices of ${route} leave a gap before the column beside them`, async ({ page }) => {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [900, 1024, 1280, 1440, 1536, 1680, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const close = await page.locator(part).evaluateAll(
+        (parts, beside) =>
+          parts.flatMap((board) => {
+            // The lines of text as they are drawn, because a number can be wider than its box.
+            const linesOf = (node: Element) => {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              return [...range.getClientRects()].filter((line) => line.width > 0);
+            };
+            return [...board.querySelectorAll<HTMLElement>(".amount b")]
+              .filter((price) => price.checkVisibility())
+              .flatMap((price) => {
+                const own = linesOf(price);
+                const [left, right] = [
+                  Math.min(...own.map((line) => line.left)),
+                  Math.max(...own.map((line) => line.right)),
+                ];
+                const [top, bottom] = [
+                  Math.min(...own.map((line) => line.top)),
+                  Math.max(...own.map((line) => line.bottom)),
+                ];
+                const gaps = [...board.querySelectorAll(beside)]
+                  .filter((column) => !column.contains(price))
+                  .flatMap(linesOf)
+                  .filter((line) => line.left > left && line.top < bottom && line.bottom > top)
+                  .map((line) => Math.round(line.left - right));
+                const gap = Math.min(...gaps);
+                return gap < 24 ? [`${price.textContent} ends ${gap}px before the next column`] : [];
+              });
+          }),
+        columns,
+      );
+      expect.soft(close, `${width}px`).toEqual([]);
+    }
+  });
+
 test("a mail address that stands alone is large enough for a finger", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/gizlilik/uygulama/");
