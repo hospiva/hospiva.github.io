@@ -190,6 +190,49 @@ test("the visitor’s own phone counts the minutes on the page", async ({ page }
   await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı açalı 1 sa 5 dk oldu.");
 });
 
+test("the closing sentence ends before the time above the visitor’s phone", async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const stage = page.locator("#iletisim");
+  for (const waited of ["0 dk", "12 dk"]) {
+    if (waited === "12 dk") await page.clock.fastForward("12:06");
+    await expect(stage.locator("[data-waited]")).toHaveText(waited);
+    for (const [width, height] of [
+      [900, 600],
+      [930, 640],
+      [1000, 700],
+      [1024, 690],
+      [1080, 715],
+      [1100, 720],
+      [1112, 735],
+      [1133, 650],
+      [1180, 745],
+      [1220, 860],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const { gap, rows } = await stage.evaluate((node) => {
+        const linesOf = (selector: string) =>
+          [...node.querySelectorAll(selector)].flatMap((part) => {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            return [...range.getClientRects()];
+          });
+        const text = linesOf(".dawn-copy [data-text]");
+        const tag = linesOf(".dawn-tag > *");
+        const gaps = text.flatMap((line) =>
+          tag.map((part) => Math.max(part.left - line.right, part.top - line.bottom, line.top - part.bottom)),
+        );
+        return { gap: Math.round(Math.min(...gaps)), rows: text.length };
+      });
+      expect.soft(gap, `${width}x${height}, ${waited}: gap`).toBeGreaterThanOrEqual(16);
+      // A third line would stand on the chairs.
+      expect.soft(rows, `${width}x${height}, ${waited}: lines`).toBe(2);
+    }
+  }
+});
+
 for (const route of ["/", "/nasil-calisir/"])
   test(`${route}: a click on the middle of a tooth reaches this tooth`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
