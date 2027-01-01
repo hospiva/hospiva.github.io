@@ -15,7 +15,7 @@ const signs = (part?: string | object) => (typeof part === "string" ? (/^[.,;:!?
 
 {parts.map((part, index) =>
   typeof part === "string" ? (
-    part.slice(signs(part).length)
+    part.slice(index > 0 ? signs(part).length : 0)
   ) : (
     <span class="linked">
       <a href={part.href}>{part.text}</a>

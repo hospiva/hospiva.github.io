@@ -93,18 +93,22 @@ test("the role view plays once: the manager sees all three, then one light goes 
   await expect(room.locator(".unseen")).toContainText("Lukas");
 });
 
-test("the offer writes itself, and any touch leaves the finished plan", async ({ page }) => {
-  await page.goto("/");
-  const total = page.locator("#teklif output");
-  await expect(total).toHaveText("1.800 €");
-  await page.locator("#teklif .chart-box").evaluate((node) => {
-    node.scrollIntoView({ block: "center", behavior: "instant" });
+for (const ending of ["pointerup", "contextmenu", "blur"])
+  test(`the offer writes itself, and any touch leaves the finished plan, also one that ends with ${ending}`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const total = page.locator("#teklif output");
+    await expect(total).toHaveText("1.800 €");
+    await page.locator("#teklif .chart-box").evaluate((node) => {
+      node.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    await expect(total).toHaveText("0 €");
+    await expect(total).toHaveText("1.000 €");
+    await page.locator("#teklif .corner").first().dispatchEvent("pointerdown");
+    await page.evaluate((type) => dispatchEvent(new Event(type)), ending);
+    await expect(total).toHaveText("1.800 €");
   });
-  await expect(total).toHaveText("0 €");
-  await expect(total).toHaveText("1.000 €");
-  for (const type of ["pointerdown", "pointerup"]) await page.locator("#teklif .corner").first().dispatchEvent(type);
-  await expect(total).toHaveText("1.800 €");
-});
 
 test("the offer: teeth, visit and treatment make a line, and the lines open on a phone", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

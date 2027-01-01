@@ -109,6 +109,7 @@ test("the header and the headline can be read over the picture in low windows", 
     await page.setViewportSize({ width, height });
     await page.goto(route);
     await settle(page);
+    const measured = new Set<string>();
     for (const [name, least] of [
       [".logo span", 4.5],
       [".menu-btn", 4.5],
@@ -116,6 +117,7 @@ test("the header and the headline can be read over the picture in low windows", 
     ] as const) {
       for (const text of await page.locator(`.top ${name}, .pg-head ${name}`).all()) {
         if (!(await text.isVisible())) continue;
+        measured.add(name);
         const box = await text.boundingBox();
         if (!box) throw new Error(`${name} has no box`);
         const ink = await text.evaluate((node) => {
@@ -139,6 +141,10 @@ test("the header and the headline can be read over the picture in low windows", 
           .toBeGreaterThanOrEqual(least);
       }
     }
+    // The menu button is only there where the links do not fit.
+    expect
+      .soft([...measured], `${route} ${width}x${height}`)
+      .toEqual(expect.arrayContaining([".logo span", "h1 span"]));
   }
 });
 
