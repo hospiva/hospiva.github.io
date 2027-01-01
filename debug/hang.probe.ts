@@ -100,14 +100,23 @@ test("film sequence", async ({ page }, info) => {
     }));
     await step("plays 1", () => paused(page, false));
     await step(`gap ${gap(0)}`, () => page.waitForTimeout(gap(0)));
+    const scroll = (top: number) => page.evaluate((top) => scrollTo({ top, behavior: "instant" }), top);
+    if (variant === "bare-scroll") await step("away", () => scroll(5000));
     await step("pause 1", () => call("pause"));
     await step("stands 1", () => paused(page, true));
     await step(`gap ${gap(1)}`, () => page.waitForTimeout(gap(1)));
+    if (variant === "bare-scroll") await step("back", () => scroll(0));
     await step("play 2", () => call("play"));
     await step("plays 2", () => paused(page, false));
     await step(`gap ${gap(2)}`, () => page.waitForTimeout(gap(2)));
     await step("click", () => (direct ? call("pause") : page.getByRole("button").click()));
     await step("stands 2", () => paused(page, true));
+    if (variant === "bare-scroll") {
+      await step("away again", () => scroll(5000));
+      await step("back again", () => scroll(0));
+      await page.waitForTimeout(300);
+      await step("stands 3", () => paused(page, true));
+    }
   } else {
     const show = () => page.locator("#film .film-frame").evaluate((frame) => frame.scrollIntoView({ block: "center", behavior: "instant" }));
     const away = () => page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));

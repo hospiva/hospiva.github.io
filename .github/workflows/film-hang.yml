@@ -15,10 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: direct-1, film: page-direct, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: direct-2, film: page-direct, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: frame-test, run: "bunx playwright test film -g 'one frame' --project webkit --repeat-each 200" }
-          - { name: frame-fix, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 200" }
+          - { name: scroll-1, film: bare-scroll, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: scroll-2, film: bare-scroll, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: scroll-keep, film: bare-scroll, run: "WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: page-keep, film: page, run: "WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: page-again, film: page, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: test-keep, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 200" }
+          - { name: mac, film: page, os: macos-latest, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: mac-scroll, film: bare-scroll, os: macos-15, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
