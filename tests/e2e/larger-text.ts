@@ -137,3 +137,20 @@ export const faults = (page: Page) =>
     if (beyond > 0) found.push(`the page is ${beyond}px wider than the window`);
     return [...new Set(found)];
   });
+
+/** Every text of the page with the size of its letters, in the order of the page. `except` is a selector. */
+export const drawnSizes = (page: Page, except = "") =>
+  page.evaluate(
+    (without) => {
+      const sizes: { text: string; size: number }[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const { parentElement: owner, textContent } = walker.currentNode;
+        const text = textContent?.trim().replaceAll(/\s+/g, " ").slice(0, 28);
+        if (!text || !owner || owner.closest(`script, style, template, noscript, .text-probe${without}`)) continue;
+        sizes.push({ text, size: Math.round(Number.parseFloat(getComputedStyle(owner).fontSize) * 100) / 100 });
+      }
+      return sizes;
+    },
+    except && `, ${except}`,
+  );

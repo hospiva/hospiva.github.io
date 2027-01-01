@@ -161,6 +161,11 @@
     font-size: calc(17px / var(--grown));
   }
 }
+@media (min-width: 1000px) and (max-height: 519px) {
+  .larger .hero-act .more {
+    font-size: calc(18px / var(--grown));
+  }
+}
 /* the closing scene of a phone lying on its side: the time stands right beside the headline */
 @media (min-width: 900px) and (max-width: 1230px) and (max-height: 519px) {
   .larger .dawn-copy h2 {

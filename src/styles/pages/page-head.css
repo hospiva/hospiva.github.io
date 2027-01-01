@@ -225,10 +225,10 @@
     max-width: 440px;
   }
   .tags b {
-    font-size: 28px;
+    font-size: calc(28px / var(--grown));
   }
   .tags span {
-    font-size: 16px;
+    font-size: calc(16px / var(--grown));
   }
   .who {
     font-size: 32px;
@@ -573,10 +573,10 @@
     width: 440px;
   }
   .tags b {
-    font-size: 30px;
+    font-size: calc(30px / var(--grown));
   }
   .tags span {
-    font-size: 17px;
+    font-size: calc(17px / var(--grown));
   }
   .tags li {
     top: auto !important;

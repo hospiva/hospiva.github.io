@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "./browser.ts";
-import { enlarge, faults } from "./larger-text.ts";
+import { drawnSizes, enlarge, faults } from "./larger-text.ts";
 import { siteRoutes } from "./routes.ts";
 
 const phones = [
@@ -206,3 +206,32 @@ test("a row of choices keeps every choice inside when a phone enlarges the text"
     }
   }
 });
+
+for (const [width, height] of [
+  [360, 640],
+  [844, 390],
+  [820, 1180],
+  [1100, 480],
+  [1440, 900],
+] as const)
+  test(`no text becomes smaller when the letters are larger, ${width}x${height}`, async ({ page }) => {
+    // On a low phone the headline of the first screen gives a little of its size to the words around the seats.
+    const headline = width === 360 ? ".hero h1" : "";
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    for (const route of siteRoutes) {
+      await page.goto(route);
+      await enlarge(page, 1);
+      const normal = await drawnSizes(page, headline);
+      expect(normal.length, route).toBeGreaterThan(20);
+      for (const scale of [1.1, 1.3]) {
+        await enlarge(page, scale);
+        const larger = await drawnSizes(page, headline);
+        const smaller = normal.flatMap(({ text, size }, index) => {
+          const now = larger[index]!.size;
+          return now < size - 0.1 ? [`"${text}" from ${size} to ${now}`] : [];
+        });
+        expect.soft(smaller, `${route} with ${scale}`).toEqual([]);
+      }
+    }
+  });
