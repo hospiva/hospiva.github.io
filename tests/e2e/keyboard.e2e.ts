@@ -48,19 +48,31 @@ test("after the handover the focus stands on the result", async ({ page }) => {
 });
 
 test("while the offer writes itself a tap counts and nothing is announced", async ({ page }) => {
+  // The offer draws its lines anew several times a second, so its clock stands still while the test looks and presses.
+  await page.clock.install({ time: 0 });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await page.clock.pauseAt(60_000);
   const offer = page.locator("#teklif");
+  const remove = offer.locator("[data-remove]");
   await offer.locator(".chart-box").evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
-  await expect(offer.locator("[data-remove]")).toHaveCount(1);
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(50);
+        return remove.count();
+      },
+      { intervals: [20] },
+    )
+    .toBe(1);
   for (const live of ["[data-total]", "[data-selection]"])
     await expect(offer.locator(live)).toHaveAttribute("aria-live", "off");
-  const box = await offer.locator("[data-remove]").first().boundingBox();
-  if (!box) throw new Error("no line");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await remove.hover();
   await page.mouse.down();
+  // Without the press the lines would be drawn anew now. A slow finger rests longer than a second.
+  await page.clock.runFor(1500);
   await page.mouse.up();
-  await expect(offer.locator("[data-remove]")).toHaveCount(2);
+  await expect(remove).toHaveCount(2);
   await expect(offer.getByRole("button", { name: "İmplant satırını kaldır" })).toHaveCount(0);
   await expect(offer.locator("[data-total]")).toHaveAttribute("aria-live", "polite");
 });

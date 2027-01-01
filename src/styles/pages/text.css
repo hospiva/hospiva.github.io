@@ -19,14 +19,25 @@
 .rows :is(h2, h3) {
   word-spacing: normal;
 }
-/* a long address breaks only when a line of its own is too short, and a link is large enough for a finger */
-.rows a,
-.text-head p a {
+/* a link and the full stop after it stay together, and the address breaks only when a line of its own is too short */
+.linked {
   display: inline-block;
-  max-width: 100%;
+  max-width: calc(100% + 2px);
+  /* a little air between the letters and the focus ring */
+  padding-inline: 1px;
+  margin-inline: -1px;
+}
+.linked a {
   overflow-wrap: anywhere;
   padding-block: 11px;
-  margin-block: -11px;
+}
+/* the area for the finger reaches into the lines around the link, so the focus ring goes around the words alone */
+.linked:has(a:focus-visible) {
+  outline: 2px solid var(--ring);
+  border-radius: 3px;
+}
+.linked:has(a:focus-visible) a {
+  outline: none;
 }
 .text-head :is(h1, h2),
 .rows :is(h2, h3) {

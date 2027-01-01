@@ -13,7 +13,7 @@
   position: relative;
   padding: 18px var(--g) 18px;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "id size" "who who" "price price" "btn fold" "work work";
   gap: 0 12px;
   border-top: 1.5px solid var(--night);
@@ -71,6 +71,17 @@
   font-style: normal;
   display: block;
 }
+/*
+ * Larger text puts the unit below the number as soon as it would come close to the edge of the window. A number that is
+ * wider than the window breaks after its dot.
+ */
+.packs .amount {
+  flex-wrap: wrap;
+  margin-right: -14px;
+}
+.packs .amount b {
+  white-space: normal;
+}
 .vat {
   margin-top: 12px;
 }
@@ -84,7 +95,8 @@
 .pack .btn {
   grid-area: btn;
   margin-top: 14px;
-  padding-inline: 14px;
+  padding: 8px 12px;
+  white-space: normal;
 }
 .pack .fold {
   grid-area: fold;
@@ -194,6 +206,7 @@
   .pack .btn {
     margin-top: 0;
     padding-inline: 24px;
+    white-space: nowrap;
     align-self: end;
     justify-self: start;
   }
@@ -204,7 +217,7 @@
     font-size: 18px;
   }
   .amount b {
-    font-size: min(13.6vw, 212px);
+    font-size: min(13.6vw, 196px);
     line-height: 0.8;
   }
   .amount {
@@ -217,6 +230,12 @@
   }
   .amount i {
     display: inline;
+  }
+  .packs .amount {
+    margin-right: 0;
+  }
+  .packs .amount b {
+    white-space: nowrap;
   }
   .vat {
     margin-top: 10px;
@@ -254,7 +273,7 @@
   }
 }
 @media (max-width: 319px) {
-  .amount {
-    flex-wrap: wrap;
+  .packs .amount {
+    margin-right: 0;
   }
 }

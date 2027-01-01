@@ -105,3 +105,9 @@
     margin-top: 22px;
   }
 }
+/* Here the first of the two lines would reach the time above the phone. Two even lines end before it. */
+@media (min-width: 900px) and (max-width: 1230px) and (min-aspect-ratio: 5/4) {
+  .dawn-copy p {
+    text-wrap: balance;
+  }
+}

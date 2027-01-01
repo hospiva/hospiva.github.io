@@ -519,7 +519,7 @@
   }
 }
 /* from 1200 to 1365px the words take three shorter lines, so the phone button stays left of the light from the door */
-@media (min-width: 1200px) and (max-width: 1365px) and (min-height: 680px) and (min-aspect-ratio: 1/1),
+@media (min-width: 1200px) and (max-width: 1365px) and (min-height: 660px) and (min-aspect-ratio: 1/1),
   (min-width: 1200px) and (max-width: 1279px) and (min-aspect-ratio: 1/1) {
   .hero-act {
     grid-template-columns: minmax(0, calc(50vw - 238px)) auto;
