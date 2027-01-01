@@ -19,7 +19,6 @@ import { startRoom } from "@/components/room.ts";
 import { startFolds } from "./folds.ts";
 import { all } from "./dom.ts";
 import { startStages } from "./stages.ts";
-import { startTextSize } from "./text-size.ts";
 
 document.documentElement.dataset["started"] = "";
 
@@ -35,7 +34,6 @@ function run<Result>(start: () => Result): Result | undefined {
 const start = <Result>(name: string, part: (node: HTMLElement) => Result): Result | undefined =>
   all(document, `[data-${name}]`).map((node) => run(() => part(node)))[0];
 
-run(startTextSize);
 start("act", startRoom);
 run(() => startLight(document));
 start("header", startHeader);

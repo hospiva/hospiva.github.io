@@ -2,11 +2,12 @@ import type { Page } from "@playwright/test";
 
 /**
  * Makes every letter larger, as the text size of a phone does. The page first learns the new size and may answer with
- * other sizes, and these are then multiplied. Some phones also enlarge the space between letters, others keep it.
+ * other sizes, and these are then multiplied. Some phones also enlarge the space between letters, others keep it. Without
+ * `letter` the hidden letter of the page stays as it is, as in browsers that enlarge only long texts.
  */
-export const enlarge = (page: Page, scale: number, spacing: "grows" | "stays" = "grows") =>
+export const enlarge = (page: Page, scale: number, spacing: "grows" | "stays" = "grows", letter = true) =>
   page.evaluate(
-    async ([by, stays]) => {
+    async ([by, stays, seen]) => {
       await document.fonts.ready;
       const frames = async () => {
         for (let count = 0; count < 2; count++) await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -14,7 +15,7 @@ export const enlarge = (page: Page, scale: number, spacing: "grows" | "stays" = 
       const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")].filter((node) => node.style);
       for (const node of nodes) for (const name of ["font-size", "letter-spacing"]) node.style.removeProperty(name);
       const probe = document.querySelector<HTMLElement>(".text-probe");
-      if (probe) probe.style.setProperty("font-size", `${by * Number.parseFloat(getComputedStyle(probe).fontSize)}px`);
+      probe?.style.setProperty("font-size", `${seen ? by * 100 : 100}px`);
       await frames();
       const others = nodes.filter((node) => node !== probe);
       const now = others.map((node) => {
@@ -28,7 +29,7 @@ export const enlarge = (page: Page, scale: number, spacing: "grows" | "stays" = 
       }
       await frames();
     },
-    [scale, spacing === "stays"] as const,
+    [scale, spacing === "stays", letter] as const,
   );
 
 /** Every text of the page that lies on another text or on a foreign button, or that is cut. Also a sideways scroll. */

@@ -172,16 +172,6 @@ img {
 .act {
   --ring: #fff;
 }
-/* a letter of 100px that the script measures */
-.text-probe {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 100px;
-  line-height: 1;
-  visibility: hidden;
-  pointer-events: none;
-}
 .defs {
   position: absolute;
   width: 0;
