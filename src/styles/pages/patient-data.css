@@ -48,7 +48,7 @@
   padding-block: 44px 48px;
 }
 .lock-n {
-  font-size: 34vw;
+  font-size: calc(34vw / var(--grown));
   line-height: 0.9;
   letter-spacing: -0.07em;
   font-weight: 400;
@@ -68,7 +68,7 @@
 }
 @media (min-width: 640px) and (max-width: 999px) {
   .lock-n {
-    font-size: 220px;
+    font-size: calc(220px / var(--grown));
   }
 }
 @media (min-width: 1000px) {

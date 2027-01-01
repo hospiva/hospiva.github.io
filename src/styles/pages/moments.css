@@ -16,7 +16,7 @@
 }
 .when {
   display: block;
-  font-size: clamp(70px, 22vw, 120px);
+  font-size: calc(clamp(70px, 22vw, 120px) / var(--grown));
   line-height: 0.92;
   font-weight: 400;
   letter-spacing: -0.06em;
@@ -169,14 +169,14 @@
     0 8px 0 -1px #fff,
     0 40px 60px -26px rgba(4, 8, 46, 0.7);
   transform: rotate(-2deg);
-  font-size: 14px;
+  font-size: calc(14px / var(--grown));
   line-height: 1.4;
 }
 .doc p {
   margin: 0;
 }
 .doc b {
-  font-size: 34px;
+  font-size: calc(34px / var(--grown));
   line-height: 1.05;
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -203,7 +203,7 @@
   justify-content: space-between;
 }
 .doc-sum strong {
-  font-size: 30px;
+  font-size: calc(30px / var(--grown));
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -270,7 +270,7 @@
     margin-top: 20px;
   }
   .when {
-    font-size: min(11vw, 172px);
+    font-size: calc(min(11vw, 172px) / var(--grown));
     margin-bottom: 26px;
   }
   .when i {
@@ -309,14 +309,14 @@
   .doc {
     width: min(100%, 430px);
     padding: 42px 38px;
-    font-size: 16px;
+    font-size: calc(16px / var(--grown));
   }
   .doc b {
-    font-size: 52px;
+    font-size: calc(52px / var(--grown));
     margin: 48px 0 8px;
   }
   .doc-sum strong {
-    font-size: 44px;
+    font-size: calc(44px / var(--grown));
   }
   .task {
     padding: 24px 26px 26px;

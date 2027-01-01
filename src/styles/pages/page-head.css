@@ -201,7 +201,7 @@
   right: 0;
   text-align: center;
   top: calc(var(--bar) + 8vh + 21.5vw);
-  font-size: 9.4vw;
+  font-size: calc(9.4vw / var(--grown));
   line-height: 1.05;
 }
 .pg-lost .pg-copy {
@@ -225,10 +225,10 @@
     max-width: 440px;
   }
   .tags b {
-    font-size: 28px;
+    font-size: calc(28px / var(--grown));
   }
   .tags span {
-    font-size: 16px;
+    font-size: calc(16px / var(--grown));
   }
   .who {
     font-size: 32px;
@@ -258,10 +258,10 @@
     position: absolute;
     left: var(--g);
     top: var(--bar);
-    font-size: 5.4vw;
+    font-size: calc(5.4vw / var(--grown));
   }
   .pg-price h1 {
-    font-size: 8.3vw;
+    font-size: calc(8.3vw / var(--grown));
     white-space: nowrap;
   }
   .pg-copy {
@@ -381,7 +381,7 @@
     right: auto;
     transform: translateX(-50%);
     top: calc(40svh - 1536 * var(--u) * 0.4 + 370 * var(--u));
-    font-size: calc(158 * var(--u));
+    font-size: calc(158 * var(--u) / var(--grown));
     line-height: 1.04;
     white-space: nowrap;
   }
@@ -410,7 +410,7 @@
     margin-top: 6px;
   }
   .pg-talk .who {
-    font-size: min(22px, 3.2vw);
+    font-size: calc(min(22px, 3.2vw) / var(--grown));
   }
 }
 @media (min-width: 900px) and (min-height: 520px) and (min-aspect-ratio: 1/1) {
@@ -573,10 +573,10 @@
     width: 440px;
   }
   .tags b {
-    font-size: 30px;
+    font-size: calc(30px / var(--grown));
   }
   .tags span {
-    font-size: 17px;
+    font-size: calc(17px / var(--grown));
   }
   .tags li {
     top: auto !important;
@@ -634,7 +634,7 @@
     right: auto;
     transform: translateX(-50%);
     top: calc(40vh - 1536 * var(--u) * 0.4 + 370 * var(--u));
-    font-size: calc(158 * var(--u));
+    font-size: calc(158 * var(--u) / var(--grown));
     line-height: 1.04;
     white-space: nowrap;
   }

@@ -94,7 +94,7 @@
     );
   }
   .hero h1 {
-    font-size: var(--h);
+    font-size: calc(var(--h) / var(--grown));
   }
 }
 .sophie {
@@ -125,7 +125,7 @@
   margin-top: -96px;
 }
 .clock {
-  font-size: clamp(60px, 20.4vw, 120px);
+  font-size: calc(clamp(60px, 20.4vw, 120px) / var(--grown));
   line-height: 1;
   font-weight: 400;
   letter-spacing: -0.055em;
@@ -133,7 +133,7 @@
   white-space: nowrap;
 }
 .sophie h2 {
-  font-size: clamp(28px, 7.9vw, 44px);
+  font-size: calc(clamp(28px, 7.9vw, 44px) / var(--grown));
   margin-top: 12px;
 }
 .sophie-copy > p:not(.clock) {
@@ -331,7 +331,7 @@
     left: var(--g);
     right: var(--g);
     top: calc(var(--bar) + 14px);
-    font-size: clamp(39px, 12.2vw, 60px);
+    font-size: calc(clamp(39px, 12.2vw, 60px) / var(--grown));
     line-height: 1;
     letter-spacing: -0.035em;
     font-weight: 500;
@@ -385,7 +385,7 @@
     padding-inline: 26px;
   }
   .sophie h2 {
-    font-size: 44px;
+    font-size: calc(44px / var(--grown));
   }
 }
 @media (min-aspect-ratio: 1/1) {
@@ -482,10 +482,10 @@
     max-width: 46vw;
   }
   .clock {
-    font-size: min(10.6vw, 22vh);
+    font-size: calc(min(10.6vw, 22vh) / var(--grown));
   }
   .sophie h2 {
-    font-size: min(4vw, 56px);
+    font-size: calc(min(4vw, 56px) / var(--grown));
     margin-top: 20px;
   }
   .sophie-copy > p:not(.clock) {
@@ -540,7 +540,7 @@
     mask-image: linear-gradient(90deg, #000 30%, transparent 49%);
   }
   .hero h1 {
-    font-size: min(6.3vw, 11.2svh);
+    font-size: calc(min(6.3vw, 11.2svh) / var(--grown));
   }
   .hero h1 span {
     display: block;
@@ -619,10 +619,10 @@
     bottom: calc(100lvh - 100svh + max(14px, env(safe-area-inset-bottom), calc(var(--foot-bar) - 12px)));
   }
   .clock {
-    font-size: min(8.4vw, 17svh);
+    font-size: calc(min(8.4vw, 17svh) / var(--grown));
   }
   .sophie h2 {
-    font-size: clamp(22px, 6.9svh, 34px);
+    font-size: calc(clamp(22px, 6.9svh, 34px) / var(--grown));
     margin-top: 6px;
   }
   .sophie-copy > p:not(.clock) {
