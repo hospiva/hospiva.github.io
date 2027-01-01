@@ -66,6 +66,8 @@
   --bar: 64px;
   --max: 1280px;
   --foot-bar: 0px;
+  /* how many times larger than asked for a phone draws the letters, set by the script */
+  --grown: 1;
   --out: cubic-bezier(.16,1,.3,1);
   /* the focus ring: every ground that needs another colour sets it beside its background */
   --ring: var(--blue);
@@ -169,6 +171,16 @@ img {
 /* the first act, whose own styles only know its camera */
 .act {
   --ring: #fff;
+}
+/* a letter of 100px that the script measures */
+.text-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 100px;
+  line-height: 1;
+  visibility: hidden;
+  pointer-events: none;
 }
 .defs {
   position: absolute;

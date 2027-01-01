@@ -1,0 +1,174 @@
+/*
+ * For phones that draw the letters larger and leave everything else as it is. Nothing here is valid at the normal size.
+ * What already fills the width of the window keeps its size, what stands on a picture grows as far as its place allows,
+ * and every other text grows as the phone asks and takes more lines.
+ */
+.larger .btn,
+.larger .pbtn,
+.larger .nb,
+.larger .pill,
+.larger .seg label span,
+.larger .seg button,
+.larger .film-ctl button {
+  white-space: normal;
+}
+.larger .btn {
+  max-width: 100%;
+  padding-block: 8px;
+}
+.larger .cta,
+.larger .film-ctl {
+  flex-wrap: wrap;
+}
+.larger .picks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(92px * var(--grown))), 1fr));
+}
+.larger .helper > *,
+.larger .picks > *,
+.larger .bar > * {
+  min-width: 0;
+}
+.larger .helper-c a {
+  width: auto;
+}
+.larger .row-wait {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.larger .total {
+  flex-wrap: wrap;
+}
+.larger .treats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(124px * var(--grown))), 1fr));
+}
+/* the sheet of paper in the door belongs to the photograph */
+.larger .paper {
+  font-size: calc(max(14px, 24 * var(--u)) / var(--grown));
+}
+.larger .paper strong {
+  font-size: calc(52 * var(--u) / var(--grown));
+}
+/*
+ * The first screen: the photograph stays where it is, so the words share the place around the seats. The large words
+ * keep their size, --tag is the size of a label and --tell the size of the sentence, both as large as they fit.
+ */
+.larger .waiting li {
+  font-size: calc(16px / var(--grown));
+}
+.larger .waiting b {
+  font-size: calc(24px / var(--grown));
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 640px) {
+  .larger .waiting b {
+    font-size: calc(28px / var(--grown));
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 639px) {
+  .larger .hero {
+    --tag: clamp(
+      14px,
+      min(320 * var(--u) - var(--in) - 6px, 100vw - 634 * var(--u) + 2 * var(--in) - 12px) / 7.4,
+      14px * var(--grown)
+    );
+    --tell: clamp(16px, 16px + (100svh - var(--y0) - 1021 * var(--u) - var(--act) - 6px) / 11, 16px * var(--grown));
+  }
+  .larger .hero h1 {
+    font-size: calc(
+      min(var(--h), (var(--y0) + 738 * var(--u) - var(--lab) - 4.7 * (var(--tag) - 14px) - var(--bar) - 20px) / 3) /
+        var(--grown)
+    );
+  }
+  .larger .waiting li {
+    font-size: calc(var(--tag) / var(--grown));
+  }
+  .larger .waiting b {
+    font-size: calc(1.5 * var(--tag) / var(--grown));
+  }
+  .larger .waiting span + span {
+    font-size: calc(min(var(--tag), var(--step) + var(--tag) - 14px) / var(--grown));
+  }
+  .larger .hero-act p {
+    font-size: calc(var(--tell) / var(--grown));
+  }
+  /* the words stand on the picture from below, and above them is a face */
+  .larger .sophie-copy > p:not(.clock) {
+    font-size: calc(clamp(16px, 16px + (100svh - 600px) / 26, 16px * var(--grown)) / var(--grown));
+  }
+  .larger .sophie-copy .more {
+    font-size: calc(clamp(17px, 17px + (100svh - 600px) / 26, 17px * var(--grown)) / var(--grown));
+  }
+  .larger .hero-act .btn {
+    font-size: calc(clamp(17px, (100vw - 2 * var(--g) - 50px) / 13.8, 17px * var(--grown)) / var(--grown));
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 639px) {
+  .larger .hero-act .more {
+    font-size: calc(min((100vw - 2 * var(--g)) / 12.2, 17px * var(--grown)) / var(--grown));
+  }
+}
+@media (max-width: 639px) {
+  .larger .faces b {
+    font-size: calc(min(21px * var(--grown), ((100vw - 24px) / 3 - 20px) / 2.7) / var(--grown));
+  }
+}
+@media (max-width: 345px) and (max-aspect-ratio: 1/1) {
+  .larger .hero {
+    --tag: 14px;
+  }
+  .larger .waiting b {
+    font-size: calc(19px / var(--grown));
+  }
+  .larger .waiting li:nth-child(2) b {
+    font-size: calc(min(19px, 1.358 * var(--step)) / var(--grown));
+  }
+  .larger .waiting li:nth-child(2) span,
+  .larger .waiting span + span {
+    font-size: calc(min(14px, var(--step)) / var(--grown));
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 899px), (min-aspect-ratio: 1/1) and (max-height: 519px) {
+  .larger .waiting li {
+    font-size: calc(15px / var(--grown));
+  }
+  .larger .hero-act p {
+    font-size: calc(
+      clamp(16px, 16px + (100svh - var(--bar) - 3.35 * min(6.3vw, 11.2svh) - 145px) / 13, 16px * var(--grown)) /
+        var(--grown)
+    );
+  }
+  .larger .sophie-copy > p:not(.clock) {
+    font-size: calc(clamp(16px, 16px + (100svh - 375px) / 15, 16px * var(--grown)) / var(--grown));
+    max-width: calc(25em * var(--grown));
+  }
+  .larger .sophie-copy .more {
+    font-size: calc(clamp(17px, 17px + (100svh - 375px) / 15, 17px * var(--grown)) / var(--grown));
+  }
+  .larger .hero-act :is(.btn, .more) {
+    font-size: calc(17px / var(--grown));
+  }
+}
+/* the closing scene of a phone lying on its side: the time stands right beside the headline */
+@media (min-width: 900px) and (max-width: 1230px) and (max-height: 519px) {
+  .larger .dawn-copy h2 {
+    font-size: calc(min(6.6vw, 104px) / var(--grown));
+  }
+  .larger .dawn-tag {
+    font-size: calc(18px / var(--grown));
+  }
+  .larger .dawn-tag b {
+    font-size: calc(34px / var(--grown));
+  }
+  .larger .hours .dawn-tag b {
+    font-size: calc(26px / var(--grown));
+  }
+  .larger .dawn-copy p {
+    font-size: calc(20px / var(--grown));
+    max-width: calc(17.6em * var(--grown));
+  }
+}
+@media (min-width: 900px) and (max-width: 1060px) and (max-height: 519px) {
+  .larger .hours .dawn-copy p {
+    font-size: calc(17px / var(--grown));
+  }
+}

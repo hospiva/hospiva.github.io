@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./browser.ts";
+import { enlarge } from "./larger-text.ts";
 import { siteRoutes, widths } from "./routes.ts";
 
 const rules = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
@@ -81,16 +82,6 @@ test("the pages also fit when a phone enlarges them", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBeLessThanOrEqual(260);
   }
 });
-
-/** Makes every letter larger, as the text size of a browser does. */
-const enlarge = (page: Page, scale: number) =>
-  page.evaluate(async (by) => {
-    await document.fonts.ready;
-    const nodes = [...document.querySelectorAll<HTMLElement>("body, body *")];
-    const sizes = nodes.map((node) => Number.parseFloat(getComputedStyle(node).fontSize));
-    for (const [index, node] of nodes.entries())
-      node.style?.setProperty("font-size", `${by * (sizes[index] ?? 0)}px`, "important");
-  }, scale);
 
 /** The texts in this part of the page that leave the window. */
 const cutTexts = (page: Page, within: string) =>
