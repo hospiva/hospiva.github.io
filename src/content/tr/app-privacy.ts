@@ -51,7 +51,7 @@ export const appPrivacy: TextPageCopy = {
       {
         title: "Ne kadar saklanır?",
         blocks: [
-          "Yazışmalar ve form cevapları, klinik ya da siz silinmesini isteyene kadar saklanır. Bir mesajı kanalda herkesten silerseniz ve kanal bunu bildirirse, mesajın metni ve dosyası Hospiva’daki görüşmeden de kaldırılır. Klinik bir dosyayı daha önce hasta kaydınıza eklediyse o kopya kalır, onun için silme talebi gerekir.",
+          "Yazışmalar, yorumlar ve form cevapları, klinik ya da siz silinmesini isteyene kadar saklanır. Bir mesajı kanalda herkesten silerseniz ve kanal bunu bildirirse, mesajın metni ve dosyası Hospiva’daki görüşmeden de kaldırılır. Klinik bir dosyayı daha önce hasta kaydınıza eklediyse o kopya kalır, onun için silme talebi gerekir.",
         ],
       },
       {
@@ -107,7 +107,7 @@ export const appPrivacy: TextPageCopy = {
       {
         title: "How long is it kept?",
         blocks: [
-          "Conversations and form answers are kept until the clinic or you ask for their deletion. If you delete a message for everyone on the channel and the channel reports it, the text and file of the message are also removed from the conversation in Hospiva. If the clinic has already added a file to your patient record, that copy remains and a deletion request is needed for it.",
+          "Conversations, comments and form answers are kept until the clinic or you ask for their deletion. If you delete a message for everyone on the channel and the channel reports it, the text and file of the message are also removed from the conversation in Hospiva. If the clinic has already added a file to your patient record, that copy remains and a deletion request is needed for it.",
         ],
       },
       {
