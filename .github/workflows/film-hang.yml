@@ -15,12 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: old-trace-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace retain-on-failure" }
-          - { name: new-notrace-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: live3-1, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: old-trace-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace retain-on-failure" }
-          - { name: new-notrace-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: live3-2, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: direct-1, film: page-direct, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: direct-2, film: page-direct, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: frame-test, run: "bunx playwright test film -g 'one frame' --project webkit --repeat-each 200" }
+          - { name: frame-fix, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 200" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,12 +41,13 @@ jobs:
           uname -a
           mkdir -p /tmp/cores; if [ "$RUNNER_OS" = Linux ]; then sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p; fi
           if [ -d debug ]; then bash debug/bare.sh "$VARIANT"; fi
+          if [ "$VARIANT" = page-direct ]; then sed -i 's/ data-film=/ data-nofilm=/' dist/index.html; fi
           if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
-          VARIANT: ${{ matrix.name }}
+          VARIANT: ${{ matrix.film || matrix.name }}
       - run: ulimit -c unlimited || true; if [ "$VARIANT" = bare-busy ]; then for i in 1 2 3 4; do (while :; do :; done) & done; fi; ${{ matrix.run }} 2> /tmp/stderr.txt
         env:
-          VARIANT: ${{ matrix.name }}
+          VARIANT: ${{ matrix.film || matrix.name }}
           DEBUG: ${{ matrix.debug }}
       - if: always()
         run: |

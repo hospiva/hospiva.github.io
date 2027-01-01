@@ -3,7 +3,8 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../tests/e2e/browser.ts";
 
 const variant = process.env["VARIANT"] ?? "page";
-const bare = variant.startsWith("bare");
+const direct = variant === "page-direct";
+const bare = variant.startsWith("bare") || direct;
 
 test("film sequence", async ({ page }, info) => {
   const t0 = Date.now();
@@ -79,7 +80,7 @@ test("film sequence", async ({ page }, info) => {
 
   const paused = (page: Page, value: boolean) => expect(page.locator("video").first()).toHaveJSProperty("paused", value, { timeout: 60_000 });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await step("open", () => page.goto(bare ? "/bare.html" : "/"));
+  await step("open", () => page.goto(bare && !direct ? "/bare.html" : "/"));
   // Gaps in milliseconds between the calls, another set in every run.
   const gap = (turn: number) => (variant === "bare-busy" ? ((info.repeatEachIndex + 1) * [37, 89, 53][turn]!) % 400 : 0);
   if (bare) {
@@ -87,6 +88,12 @@ test("film sequence", async ({ page }, info) => {
     await step("play 1", () => page.evaluate(() => {
       const video = document.querySelector("video");
       if (!video) return;
+      const fitting = [...video.querySelectorAll<HTMLSourceElement>("source[data-size=desktop]")];
+      if (fitting.length > 0) {
+        for (const source of fitting) source.src = source.dataset["src"] ?? "";
+        video.replaceChildren(...fitting);
+        video.scrollIntoView({ block: "center", behavior: "instant" });
+      }
       video.preload = "auto";
       video.load();
       void video.play().catch(() => {});
@@ -99,7 +106,7 @@ test("film sequence", async ({ page }, info) => {
     await step("play 2", () => call("play"));
     await step("plays 2", () => paused(page, false));
     await step(`gap ${gap(2)}`, () => page.waitForTimeout(gap(2)));
-    await step("click", () => page.getByRole("button").click());
+    await step("click", () => (direct ? call("pause") : page.getByRole("button").click()));
     await step("stands 2", () => paused(page, true));
   } else {
     const show = () => page.locator("#film .film-frame").evaluate((frame) => frame.scrollIntoView({ block: "center", behavior: "instant" }));
