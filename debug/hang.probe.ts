@@ -81,7 +81,7 @@ test("film sequence", async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await step("open", () => page.goto(bare ? "/bare.html" : "/"));
   // Gaps in milliseconds between the calls, another set in every run.
-  const gap = (turn: number) => (variant === "bare-gaps" ? ((info.repeatEachIndex + 1) * [37, 89, 53][turn]!) % 400 : 0);
+  const gap = (turn: number) => (variant === "bare-busy" ? ((info.repeatEachIndex + 1) * [37, 89, 53][turn]!) % 400 : 0);
   if (bare) {
     const call = (name: "play" | "pause") => page.evaluate((name) => void document.querySelector("video")?.[name]()?.catch(() => {}), name);
     await step("play 1", () => page.evaluate(() => {
@@ -106,10 +106,21 @@ test("film sequence", async ({ page }, info) => {
     const away = () => page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await step("show 1", show);
     await step("plays 1", () => paused(page, false));
+    // live1 waits until the film really runs before it goes away, live2 also before the click.
+    const runs = () => page.waitForFunction(() => {
+      const video = document.querySelector("video");
+      const state = window as Window & { last?: number };
+      const now = video?.currentTime ?? 0;
+      const moved = now > (state.last ?? now);
+      state.last = now;
+      return moved && video?.paused === false;
+    }, undefined, { timeout: 60_000 });
+    if (variant.startsWith("live")) await step("runs 1", runs);
     await step("away 1", away);
     await step("stands 1", () => paused(page, true));
     await step("show 2", show);
     await step("plays 2", () => paused(page, false));
+    if (variant === "live2") await step("runs 2", runs);
     await step("click", () => page.locator("#film").getByRole("button", { name: "Durdur", exact: true }).click({ timeout: 60_000 }));
     await step("away 2", away);
     await step("show 3", show);

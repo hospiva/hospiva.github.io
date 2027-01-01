@@ -9,19 +9,26 @@ permissions:
 
 jobs:
   repeat:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    runs-on: ${{ matrix.os || 'ubuntu-26.04' }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: old-1, ref: 7bdd323, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: old-2, ref: 7bdd323, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
-          - { name: new-1, ref: 7c74157, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
-          - { name: new-2, ref: 7c74157, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
-          - { name: page, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
-          - { name: page-h264, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
-          - { name: bare-gaps, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 300" }
+          - { name: old-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: new-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
+          - { name: old-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100" }
+          - { name: new-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 100 --trace off" }
+          - { name: all-old-1, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
+          - { name: all-new-1, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
+          - { name: all-old-2, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
+          - { name: all-new-2, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
+          - { name: all-old-3, ref: 7bdd32332a44da31c27b56466b6e61ce78b5ad9a, run: "bunx playwright test" }
+          - { name: all-new-3, ref: 7c741571ccbd2c247022e9299f701ed179b870f3, run: "bunx playwright test" }
+          - { name: live1, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
+          - { name: live2, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 150" }
+          - { name: bare-busy, debug: "pw:browser", run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 300" }
+          - { name: mac, os: macos-26, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,20 +46,22 @@ jobs:
       - run: bun run build
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: sudo apt-get install -y gdb
+        if: runner.os == 'Linux'
       - run: |
-          nproc; cat /proc/sys/kernel/core_pattern; dpkg -l | grep -i gstreamer | awk '{print $2, $3}'
-          mkdir -p /tmp/cores; sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p
+          uname -a
+          mkdir -p /tmp/cores; if [ "$RUNNER_OS" = Linux ]; then sudo sysctl kernel.core_pattern=/tmp/cores/core.%e.%p; fi
           if [ -d debug ]; then bash debug/bare.sh "$VARIANT"; fi
           if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
           VARIANT: ${{ matrix.name }}
-      - run: ulimit -c unlimited; ${{ matrix.run }} 2> /tmp/stderr.txt
+      - run: ulimit -c unlimited || true; if [ "$VARIANT" = bare-busy ]; then for i in 1 2 3 4; do (while :; do :; done) & done; fi; ${{ matrix.run }} 2> /tmp/stderr.txt
         env:
           VARIANT: ${{ matrix.name }}
-          DEBUG: pw:browser
+          DEBUG: ${{ matrix.debug }}
       - if: always()
         run: |
-          ls /tmp/cores | wc -l
+          echo "CORES $(ls /tmp/cores | wc -l)"; ls /tmp/cores
+          grep -a 'assertion failed' /tmp/stderr.txt | sed 's/.*ERROR/ERROR/' | sort | uniq -c
           grep -aE "\[err\]" /tmp/stderr.txt | sed 's/^[^[]*//; s/[0-9]\{3,\}/N/g' | sort | uniq -c | sort -rn | head -40
           if [ -f debug/cores.sh ]; then bash debug/cores.sh; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
