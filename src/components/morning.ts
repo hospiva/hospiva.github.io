@@ -13,6 +13,7 @@ export function startMorning(stage: HTMLElement): void {
     if (minutes === shown) return;
     shown = minutes;
     const view = visitorText(minutes, copy, units);
+    stage.classList.toggle("hours", minutes >= 60);
     get(stage, "[data-waited]").textContent = view.waited;
     for (const [index, line] of all(stage, "#h-you span").entries()) line.textContent = view.heading[index] ?? "";
     get(stage, ".dawn-copy [data-text]").textContent = view.text;

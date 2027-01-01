@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./browser.ts";
+import { faintWords } from "./pixels.ts";
 
 const log = (page: Page) => page.locator("#yetki .log-row");
 
@@ -190,45 +191,118 @@ test("the visitor’s own phone counts the minutes on the page", async ({ page }
   await expect(stage.getByRole("heading", { level: 2 })).toHaveText("Bu sayfayı açalı 1 sa 5 dk oldu.");
 });
 
-test("the closing sentence ends before the time above the visitor’s phone", async ({ page }) => {
+const closing = [
+  [930, 640],
+  [1000, 700],
+  [1024, 690],
+  [1080, 715],
+  [1100, 720],
+  [1112, 735],
+  [1133, 650],
+  [1180, 745],
+  [1220, 860],
+  [1280, 768],
+  [1366, 1024],
+] as const;
+for (const balanced of [true, false])
+  test(`the closing sentence ends before the time above the visitor’s phone, ${balanced ? "with" : "without"} balanced lines`, async ({
+    page,
+  }) => {
+    if (!balanced)
+      // Older tablets do not know text-wrap.
+      await page.route("**/*.css", async (route) => {
+        const response = await route.fetch();
+        const css = await response.text();
+        await route.fulfill({ response, body: css.replaceAll("text-wrap:", "unknown-wrap:") });
+      });
+    await page.clock.install();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const stage = page.locator("#iletisim");
+    if (!balanced)
+      expect(
+        await stage
+          .locator(".dawn-copy p")
+          .first()
+          .evaluate((node) => getComputedStyle(node).textWrap),
+      ).toMatch(/^wrap/);
+    // Without balanced lines the narrowest window leaves less room than this, no tablet is that small.
+    const sizes = balanced ? [[900, 600] as const, ...closing] : closing;
+    for (const [waited, wait, least, windows] of [
+      ["0 dk", "00", 16, sizes],
+      ["12 dk", "12:06", 16, sizes],
+      [
+        "1 sa 5 dk",
+        "53:00",
+        16,
+        [
+          [900, 600],
+          [932, 430],
+          [1024, 690],
+          [1080, 715],
+          [1280, 768],
+        ],
+      ],
+      // Two digits make the time wider, so less room is left.
+      [
+        "1 sa 48 dk",
+        "43:00",
+        4,
+        [
+          [1001, 600],
+          [1024, 701],
+        ],
+      ],
+    ] as const) {
+      await page.clock.fastForward(wait);
+      await expect(stage.locator("[data-waited]")).toHaveText(waited);
+      for (const [width, height] of windows) {
+        await page.setViewportSize({ width, height });
+        const { gap, rows } = await stage.evaluate((node) => {
+          const linesOf = (selector: string) =>
+            [...node.querySelectorAll(selector)].flatMap((part) => {
+              const range = document.createRange();
+              range.selectNodeContents(part);
+              return [...range.getClientRects()];
+            });
+          const text = linesOf(".dawn-copy [data-text]");
+          const tag = linesOf(".dawn-tag > *");
+          const gaps = text.flatMap((line) =>
+            tag.map((part) => Math.max(part.left - line.right, part.top - line.bottom, line.top - part.bottom)),
+          );
+          return { gap: Math.round(Math.min(...gaps)), rows: text.length };
+        });
+        expect.soft(gap, `${width}x${height}, ${waited}: gap`).toBeGreaterThanOrEqual(least);
+        // A third line would stand on the chairs.
+        expect.soft(rows, `${width}x${height}, ${waited}: lines`).toBe(2);
+      }
+    }
+  });
+
+test("the closing sentence can be read above the chairs in low windows", async ({ page }) => {
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const stage = page.locator("#iletisim");
-  for (const waited of ["0 dk", "12 dk"]) {
-    if (waited === "12 dk") await page.clock.fastForward("12:06");
+  const sentence = stage.locator(".dawn-copy [data-text]");
+  for (const [waited, wait] of [
+    ["0 dk", "00"],
+    ["12 dk", "12:06"],
+  ] as const) {
+    await page.clock.fastForward(wait);
     await expect(stage.locator("[data-waited]")).toHaveText(waited);
     for (const [width, height] of [
-      [900, 600],
-      [930, 640],
-      [1000, 700],
-      [1024, 690],
-      [1080, 715],
-      [1100, 720],
-      [1112, 735],
-      [1133, 650],
-      [1180, 745],
-      [1220, 860],
+      [932, 430],
+      [956, 440],
+      [1100, 600],
     ] as const) {
       await page.setViewportSize({ width, height });
-      const { gap, rows } = await stage.evaluate((node) => {
-        const linesOf = (selector: string) =>
-          [...node.querySelectorAll(selector)].flatMap((part) => {
-            const range = document.createRange();
-            range.selectNodeContents(part);
-            return [...range.getClientRects()];
-          });
-        const text = linesOf(".dawn-copy [data-text]");
-        const tag = linesOf(".dawn-tag > *");
-        const gaps = text.flatMap((line) =>
-          tag.map((part) => Math.max(part.left - line.right, part.top - line.bottom, line.top - part.bottom)),
-        );
-        return { gap: Math.round(Math.min(...gaps)), rows: text.length };
-      });
-      expect.soft(gap, `${width}x${height}, ${waited}: gap`).toBeGreaterThanOrEqual(16);
-      // A third line would stand on the chairs.
-      expect.soft(rows, `${width}x${height}, ${waited}: lines`).toBe(2);
+      await sentence.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect(stage.locator(".dawn-pic img")).toHaveJSProperty("complete", true);
+      await stage.locator(".dawn-pic img").evaluate((image: HTMLImageElement) => image.decode());
+      expect.soft(await faintWords(page, sentence, 4.5), `${width}x${height}, ${waited}`).toEqual({});
     }
   }
 });
