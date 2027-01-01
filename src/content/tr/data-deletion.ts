@@ -24,6 +24,7 @@ export const dataDeletion: TextPageCopy = {
               "Talebinizi klinikle birlikte ele alırız ve sonucu size yazarız.",
             ],
           },
+          "Bilgilerinizi görmek ya da düzeltmek için de aynı adrese yazabilirsiniz.",
         ],
       },
       {
@@ -56,6 +57,7 @@ export const dataDeletion: TextPageCopy = {
               "We handle your request together with the clinic and write to you with the result.",
             ],
           },
+          "You can write to the same address to see or correct your information.",
         ],
       },
       {

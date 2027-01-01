@@ -41,6 +41,7 @@ async function read(file: string) {
     data: "",
     englishParts: 0,
     sections: { tr: [], en: [] } as Record<"tr" | "en", string[]>,
+    lines: { tr: [], en: [] } as Record<"tr" | "en", string[]>,
   };
   let english = false;
   await new HTMLRewriter()
@@ -64,6 +65,11 @@ async function read(file: string) {
       element: ({ tagName }) => {
         const sections = page.sections[english ? "en" : "tr"];
         sections[sections.length - 1] += `${tagName.replace(/h[23]/, "title")} `;
+        page.lines[english ? "en" : "tr"].push(`${tagName} `);
+      },
+      text: ({ text }) => {
+        const lines = page.lines[english ? "en" : "tr"];
+        lines[lines.length - 1] += text;
       },
     })
     .on("link[rel=canonical]", { element: (element) => void (page.canonical = element.getAttribute("href") ?? "") })
@@ -71,6 +77,8 @@ async function read(file: string) {
     .transform(new Response(Bun.file(`dist/${file}`)))
     .text();
   for (const link of page.links) link.text = link.text.trim();
+  for (const lines of Object.values(page.lines))
+    for (const [index, line] of lines.entries()) lines[index] = line.replaceAll(/\s+/g, " ").trim();
   return page;
 }
 
@@ -111,6 +119,27 @@ for (const { path, title, english, trail, links } of expected) {
     expect(own).toEqual(links);
   });
 }
+
+test(`${deletion} says directly below the steps where to see or correct the information`, async () => {
+  const { lines } = await read("veri-silme/index.html");
+  for (const [language, sentence] of [
+    ["tr", "Bilgilerinizi görmek ya da düzeltmek için de aynı adrese yazabilirsiniz."],
+    ["en", "You can write to the same address to see or correct your information."],
+  ] as const) {
+    const lastStep = lines[language].findLastIndex((line) => line.startsWith("li "));
+    expect(lines[language].filter((line) => line.startsWith("li "))).toHaveLength(4);
+    expect(lines[language][lastStep + 1]).toBe(`p ${sentence}`);
+  }
+});
+
+test(`${policy} names the comments among what is kept`, async () => {
+  const { lines } = await read("gizlilik/uygulama/index.html");
+  for (const [language, title, start] of [
+    ["tr", "h2 Ne kadar saklanır?", "p Yazışmalar, yorumlar ve form cevapları, klinik ya da siz "],
+    ["en", "h3 How long is it kept?", "p Conversations, comments and form answers are kept "],
+  ] as const)
+    expect(lines[language][lines[language].indexOf(title) + 1]).toStartWith(start);
+});
 
 test("no other page links to the text pages", async () => {
   const own = expected.map(({ path }) => `${path.slice(1)}index.html`);
