@@ -31,6 +31,16 @@ test("the scan covers the built pages", () => {
   expect(files).toContain("404.html");
 });
 
+// It lets the large prices of the home page break after the dot. Anywhere else nobody would see it and copy it along.
+test("only the three prices of the home page carry a zero width space", async () => {
+  const carriers: string[] = [];
+  for (const file of files) {
+    const text = decode(await Bun.file(`dist/${file}`).text());
+    for (const match of text.matchAll(/[^>]*\u200B[^<]*/g)) carriers.push(`${file}: ${match[0]}`);
+  }
+  expect(carriers).toEqual(["index.html: 4.\u200B900", "index.html: 10.\u200B900", "index.html: 23.\u200B900"]);
+});
+
 for (const file of files) {
   for (const [rule, pattern] of forbidden) {
     test(`${file}: no ${rule}`, async () => {

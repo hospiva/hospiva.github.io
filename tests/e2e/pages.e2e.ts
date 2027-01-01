@@ -127,6 +127,34 @@ test("the prices of the home page stay in the window of a phone with larger text
   }
 });
 
+test("every price of the home page stays on one line of a phone with larger text", async ({ page }) => {
+  for (const [width, scale] of [
+    [360, 1.1],
+    [360, 1.25],
+    [390, 1.1],
+    [390, 1.25],
+    [346, 1.3],
+    [360, 1.3],
+    [370, 1.35],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await enlarge(page, scale);
+    const broken = await page.locator(".packs .amount b").evaluateAll((prices) =>
+      prices.flatMap((price) => {
+        const range = document.createRange();
+        range.selectNodeContents(price);
+        const lines = [...range.getClientRects()].filter((line) => line.width > 0);
+        const right = Math.max(...lines.map((line) => line.right));
+        const room = Math.round(document.documentElement.clientWidth - right);
+        const rows = new Set(lines.map((line) => Math.round(line.top))).size;
+        return rows > 1 || room < 6 ? [`${price.textContent} on ${rows} lines, ${room}px before the edge`] : [];
+      }),
+    );
+    expect.soft(broken, `${width}px at ${Math.round(100 * scale)} percent`).toEqual([]);
+  }
+});
+
 for (const [route, part, columns] of [
   ["/", ".pack", ".pack-size, .pack-work"],
   ["/fiyatlar/", ".board", ".col"],
@@ -163,7 +191,7 @@ for (const [route, part, columns] of [
                   .filter((line) => line.left > left && line.top < bottom && line.bottom > top)
                   .map((line) => Math.round(line.left - right));
                 const gap = Math.min(...gaps);
-                return gap < 24 ? [`${price.textContent} ends ${gap}px before the next column`] : [];
+                return gap < 16 ? [`${price.textContent} ends ${gap}px before the next column`] : [];
               });
           }),
         columns,

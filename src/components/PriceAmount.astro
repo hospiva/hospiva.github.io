@@ -11,10 +11,12 @@ interface Props {
 }
 
 const { copy, monthly, gross, oneLine = false } = Astro.props;
+// A zero width space after the dot: the number can break there and stays one text for a screen reader.
+const number = oneLine ? monthly : monthly.replace(".", ".\u200B");
 ---
 
 <p class="amount">
-  <b set:html={oneLine ? monthly : monthly.replace(".", ".<wbr>")} />{" "}
+  <b>{number}</b>{" "}
   <span>
     {copy.unit} {oneLine ? copy.perMonth : <i>{copy.perMonth}</i>}
   </span>

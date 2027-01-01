@@ -17,7 +17,7 @@ jobs:
         include:
           - { name: sentence, run: "bunx playwright test tests/e2e/heads.e2e.ts --project chromium -g 'fiyatlar/ at 1280x800' --repeat-each 200" }
           - { name: tap, run: "bunx playwright test tests/e2e/keyboard.e2e.ts --project chromium -g 'a tap counts' --repeat-each 200" }
-          - { name: lines, run: "cp debug/lines.e2e.ts tests/e2e/zz.e2e.ts; bunx playwright test tests/e2e/zz.e2e.ts --project chromium" }
+          - { name: picture, patch: true, run: "bunx playwright test tests/e2e/heads.e2e.ts --project chromium -g 'fiyatlar/ at 1280x800'" }
           - { name: suite-1, run: "bunx playwright test" }
           - { name: suite-2, run: "bunx playwright test" }
           - { name: suite-3, run: "bunx playwright test" }
