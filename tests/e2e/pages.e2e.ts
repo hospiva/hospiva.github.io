@@ -130,7 +130,34 @@ test("the prices of the home page stay in the window of a phone with larger text
 test("a mail address that stands alone is large enough for a finger", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/gizlilik/uygulama/");
-  const links = await page.locator(".row-text > p > a[href^='mailto:']:only-child").all();
+  const links = await page.locator(".row-text > p > :only-child > a[href^='mailto:']").all();
   expect(links).toHaveLength(2);
   for (const link of links) expect.soft((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+test("a full stop stays on the line of the link before it, with larger text too", async ({ page }) => {
+  for (const route of ["/gizlilik/uygulama/", "/veri-silme/"])
+    for (const scale of [1, 1.25, 1.5, 2]) {
+      await page.goto(route);
+      await enlarge(page, scale);
+      for (const width of [320, 332, 360, 390, 400, 415, 430]) {
+        await page.setViewportSize({ width, height: 844 });
+        const together = await page.locator("main :is(p, li) a").evaluateAll((links) =>
+          links.flatMap((link) => {
+            const next = link.nextSibling;
+            const at = next?.textContent?.search(/\S/) ?? -1;
+            if (!next || !/^[.,;:!?)]/.test(next.textContent?.slice(at) ?? "")) return [];
+            const range = document.createRange();
+            range.setStart(next, at);
+            range.setEnd(next, at + 1);
+            const sign = range.getBoundingClientRect();
+            range.selectNodeContents(link);
+            const line = [...range.getClientRects()].at(-1);
+            return [!!line && sign.top < line.bottom && sign.left >= line.right - 1];
+          }),
+        );
+        // Each of the two pages has one such link.
+        expect.soft(together, `${route} at ${width}px and ${100 * scale} percent`).toEqual([true]);
+      }
+    }
 });
