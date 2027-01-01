@@ -1,8 +1,5 @@
 import { expect, type Page, test } from "./browser.ts";
 
-// A film test once stood still on the CI machine. The trace of a failed test shows what the page did.
-test.use({ trace: "retain-on-failure" });
-
 const filmRequests = (page: Page) => {
   const found: string[] = [];
   page.on("request", (request) => {
