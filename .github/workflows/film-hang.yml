@@ -10,19 +10,29 @@ permissions:
 jobs:
   repeat:
     runs-on: ${{ matrix.os || 'ubuntu-26.04' }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: scroll-1, film: bare-scroll, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: scroll-2, film: bare-scroll, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: scroll-keep, film: bare-scroll, run: "WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: page-keep, film: page, run: "WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: page-again, film: page, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: test-keep, run: "sed -i /test.use/d tests/e2e/film.e2e.ts; WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1 bunx playwright test film -g 'stays stopped' --project webkit --repeat-each 200" }
-          - { name: mac, film: page, os: macos-latest, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
-          - { name: mac-scroll, film: bare-scroll, os: macos-15, run: "bunx playwright test -c debug/hang.config.ts --project webkit --repeat-each 200" }
+          - { name: suite-1, run: "bun run test:e2e" }
+          - { name: suite-2, run: "bun run test:e2e" }
+          - { name: suite-3, run: "bun run test:e2e" }
+          - { name: suite-4, run: "bun run test:e2e" }
+          - { name: suite-5, run: "bun run test:e2e" }
+          - { name: suite-6, run: "bun run test:e2e" }
+          - { name: film-1, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-2, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-3, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-4, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-5, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-6, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-7, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-8, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-9, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: film-10, run: "bunx playwright test tests/e2e/film.e2e.ts --repeat-each 20" }
+          - { name: break-1, break: true, run: "bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 5" }
+          - { name: break-2, break: true, run: "bunx playwright test tests/e2e/film.e2e.ts --project webkit --repeat-each 5" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,6 +47,10 @@ jobs:
         with:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
+      - if: matrix.break
+        run: |
+          sed -i 's/isIntersecting) video.pause();/isIntersecting) void 0;/' src/components/film.ts
+          git diff --exit-code && exit 1 || true
       - run: bun run build
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: sudo apt-get install -y gdb
@@ -49,12 +63,21 @@ jobs:
           if [ "$VARIANT" = page-h264 ]; then sed -i -E 's/<source data-src="[^"]*av1[^>]*>//g' dist/index.html; grep -o '<source[^>]*>' dist/index.html; fi
         env:
           VARIANT: ${{ matrix.film || matrix.name }}
+      - run: |
+          cat > /tmp/watch.sh <<'W'
+          for i in $(seq 120); do
+            for p in $(pgrep WPEWebProcess); do echo "WEBPROCESS $(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep WEBKIT_GST || echo without)"; done
+            sleep 0.5
+          done | sort | uniq -c > /tmp/env.txt
+          W
+          nohup bash /tmp/watch.sh > /dev/null 2>&1 &
       - run: ulimit -c unlimited || true; if [ "$VARIANT" = bare-busy ]; then for i in 1 2 3 4; do (while :; do :; done) & done; fi; ${{ matrix.run }} 2> /tmp/stderr.txt
         env:
           VARIANT: ${{ matrix.film || matrix.name }}
           DEBUG: ${{ matrix.debug }}
       - if: always()
         run: |
+          cat /tmp/env.txt
           echo "CORES $(ls /tmp/cores | wc -l)"; ls /tmp/cores
           grep -a 'assertion failed' /tmp/stderr.txt | sed 's/.*ERROR/ERROR/' | sort | uniq -c
           grep -aE "\[err\]" /tmp/stderr.txt | sed 's/^[^[]*//; s/[0-9]\{3,\}/N/g' | sort | uniq -c | sort -rn | head -40
