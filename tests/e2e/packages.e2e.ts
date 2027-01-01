@@ -6,7 +6,7 @@ for (const route of ["/", "/fiyatlar/"]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route);
     const team = page.getByRole("article", { name: "Geniş Ekip" });
-    const text = (await team.innerText()).replaceAll(/\s+/g, " ");
+    const text = (await team.innerText()).replaceAll("\u200B", "").replaceAll(/\s+/g, " ");
     for (const price of [
       "10.900 TL + KDV / ay KDV dahil 13.080 TL",
       "Yıllık peşin: 109.000 TL + KDV KDV dahil 130.800 TL, kurulum dahil",
@@ -26,6 +26,38 @@ for (const route of ["/", "/fiyatlar/"]) {
     expect(await note.evaluate(size)).toBeGreaterThanOrEqual(await page.locator("body").evaluate(size));
   });
 }
+
+test("a price of the home page is one text for a screen reader and for the search in the page", async ({
+  browserName,
+  page,
+}) => {
+  await page.goto("/");
+  const prices = page.locator(".packs .amount b");
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const nodes = await prices.evaluateAll((all) =>
+      all.map((price) => [...price.childNodes].map((node) => node.nodeName)),
+    );
+    expect(nodes).toEqual([["#text"], ["#text"], ["#text"]]);
+    for (const price of ["4.900", "10.900", "23.900"]) {
+      const found = await page.evaluate((text) => {
+        getSelection()?.collapse(document.querySelector(".packs"), 0);
+        // The search of the browser, which TypeScript does not know.
+        const search = (window as unknown as { find: (text: string) => boolean }).find;
+        return search.call(window, text) && !!getSelection()?.anchorNode?.parentElement?.closest(".packs .amount b");
+      }, price);
+      expect(found, `${price} found at ${width}px`).toBe(true);
+    }
+    // Only Chromium shows the tree that it gives to a screen reader.
+    if (browserName !== "chromium") continue;
+    const session = await page.context().newCDPSession(page);
+    const { nodes: tree } = await session.send("Accessibility.getFullAXTree");
+    const texts = tree
+      .filter((node) => node.role?.value === "StaticText")
+      .map((node) => String(node.name?.value).replaceAll("\u200B", ""));
+    expect(texts).toEqual(expect.arrayContaining(["4.900", "10.900", "23.900"]));
+  }
+});
 
 test("the first screen leads to the packages", async ({ page }) => {
   await page.goto("/");

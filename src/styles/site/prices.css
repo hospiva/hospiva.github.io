@@ -234,8 +234,8 @@
   .packs .amount {
     margin-right: 0;
   }
-  .packs .amount wbr {
-    display: none;
+  .packs .amount b {
+    white-space: nowrap;
   }
   .vat {
     margin-top: 10px;
