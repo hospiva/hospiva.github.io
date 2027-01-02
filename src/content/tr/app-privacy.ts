@@ -45,7 +45,7 @@ export const appPrivacy: TextPageCopy = {
       {
         title: "Nerede durur?",
         blocks: [
-          "Uygulamanın veritabanı ve dosyaları Railway şirketinin Hollanda’daki sunucularındadır. Mesajlar ve form cevapları ayrıca Meta’nın hizmetlerinden geçer, orada Meta’nın kendi gizlilik kuralları geçerlidir.",
+          "Uygulamanın veritabanı ve dosyaları Railway şirketinin Hollanda’daki sunucularındadır. Railway bir ABD şirketidir ve hizmeti verirken bu bilgileri ABD’den de işleyebilir. Mesajlar ve form cevapları ayrıca Meta’nın hizmetlerinden geçer, orada Meta’nın kendi gizlilik kuralları geçerlidir.",
         ],
       },
       {
@@ -64,7 +64,7 @@ export const appPrivacy: TextPageCopy = {
       },
       { title: "İletişim:", blocks: [address] },
     ],
-    updated: "Son güncelleme: 1 Ocak 2027",
+    updated: "Son güncelleme: 2 Ocak 2027",
   },
   english: {
     title: "Hospiva application privacy policy",
@@ -101,7 +101,7 @@ export const appPrivacy: TextPageCopy = {
       {
         title: "Where is it kept?",
         blocks: [
-          "The application’s database and files are on servers of Railway in the Netherlands. Messages and form answers also pass through Meta’s services, where Meta’s own privacy rules apply.",
+          "The application’s database and files are on servers of Railway in the Netherlands. Railway is a company based in the United States and may also process this information from there while it provides the service. Messages and form answers also pass through Meta’s services, where Meta’s own privacy rules apply.",
         ],
       },
       {
@@ -119,6 +119,6 @@ export const appPrivacy: TextPageCopy = {
       { title: "To see, correct or delete your information", blocks: ["The steps are on {deletion}."] },
       { title: "Contact:", blocks: [address] },
     ],
-    updated: "Last updated: 1 January 2027",
+    updated: "Last updated: 2 January 2027",
   },
 };
